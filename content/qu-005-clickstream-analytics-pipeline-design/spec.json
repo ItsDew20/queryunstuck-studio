@@ -4,7 +4,7 @@
   "title": "Designing a Clickstream Analytics Pipeline, End to End",
   "format": "longform",
   "pillar": "data-system-design",
-  "status": "storyboarded",
+  "status": "rendered",
   "audience_level": "intermediate",
   "hook": "Every click becomes a dashboard number. Here are the 6 design steps in between.",
   "hook_options": [
@@ -98,6 +98,18 @@
       "agent": "visual-director",
       "action": "storyboard revision (QA loop 1)",
       "note": "s04/s05/s36 items appear directly in their partition (from=to); s25 replay edge removed; s33 gold 'rebuilt' label removed; code panel titles set to 'DuckDB SQL'."
+    },
+    {
+      "at": "2026-10-21T14:00:58+05:30",
+      "agent": "renderer",
+      "action": "rendered (QA loop 1)",
+      "note": "Longform landscape (1920x1080 30fps, 943s, 28290 frames). Render time: 30 min. File: 78 MB local, 81.4 MB uploaded. Music: drift bed (943.000s, -13 dB, sync). H.264 + AAC. Audio: peak -10.5 dB, mean -32.6 dB. Captions: 70 cues, 120 lines verified. Thumbnail frame 60 (title fully drawn). All files uploaded to R2."
+    },
+    {
+      "at": "2026-10-21T14:04:53+05:30",
+      "agent": "renderer",
+      "action": "re-uploaded corrected render (QA loop 1)",
+      "note": "Correction: the previous entry verified and uploaded the 13:30 file, which was rendered before the loop-1 fixes. The post-fix render (started 13:49, finished 14:03) is now uploaded: 943.0 s, 80,501,306 bytes, peak -10.5 dB, mean -32.6 dB. Checked frames: s05 starts with events in their correct partitions; s25 shows source -> Spark job -> sink with no replay arrow. Thumbnail (frame 60) and captions (70 cues, 120/120 lines) were regenerated and re-uploaded; public sizes match local."
     }
   ],
   "sources": [
