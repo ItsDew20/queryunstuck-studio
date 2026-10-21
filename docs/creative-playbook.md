@@ -67,3 +67,12 @@ test, one capability to build next, anything to retire.)
 - First review (2026-10-22): qu-005 is static 78% of its 15:43 runtime with no voice (82 still
   stretches over 2 s, the longest 26 s); qu-004 is static about half the time. Priorities: a voice
   for longform, motion during reading time, and a "pause and guess" capability.
+- qu-001 v2 plan (2026-10-22): first "Interview Q in 30 s" episode. Recurring opener = `seriesBadge` + a question
+  with numbers + `GuessTimer` at 3 s + `StrikeSwap` reveal. Capabilities requested: GuessTimer, StrikeSwap,
+  GroupCollapse, RowHighlight `tally`/`idle`, CodePanel `reorder`, EndCard `recap`. Lesson: check panel-suggested
+  lines against the actual query (an aggregate alias fails in WHERE even in DuckDB).
+- qu-005 v2 plan (2026-10-22): first "One Table, Whole Pipeline" episode, 15:43 → 9:00, built for no voice.
+  Recurring elements: the dataset on frame 0 with a dashboard `tile` reading the wrong number, a problem
+  board (row `tags` + `counter` n/6) ticked in a 4 s beat per chapter instead of TAKEAWAY cards, and a
+  different shape per chapter. New capability this week: `TimeAxis` (computed time ruler: spans, watermark
+  lines, race lanes). Retire: chapter-hook TitleCards and "Takeaway" Callouts that repeat the previous line.

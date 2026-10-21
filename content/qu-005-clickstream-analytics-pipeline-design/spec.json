@@ -134,6 +134,12 @@
       "agent": "audience-panel",
       "action": "viewer-final",
       "note": "Final watch of the 943 s longform (contact sheets fps=1/3, hook and chapter frames). VIEWER: FAIL: mean overall 3.3, hook 4.0, 0/3 would finish; longest still 26.4 s vs 5 s limit, 10.9 events/min vs 20; no voice. Top fixes: voice track, open on the 4-vs-3 clicks stakes, kill held stills, pause-and-guess interview beats, cut to about 10 min. Status unchanged."
+    },
+    {
+      "at": "2026-10-22T01:46:01+05:30",
+      "agent": "creative-director",
+      "action": "concept-v2",
+      "note": "creative.md: v2 concept and rework plan after VIEWER: FAIL. Hook 'Your dashboard says 4 clicks. There were 3.' on the 9-row table at frame 0; 6 problems, one per chapter, each chapter a different shape (myth-bust, race, failure replay, guess-the-output, build-it-live, debug-this) + lightning round; 15:43 -> 9:00, 46 scenes, no-voice pacing. Signature: TimeAxis 17:40 -> 2:40. 11 NEW LINES for fact-check; capabilities Q5-1..Q5-7 plus reuse of qu-001..004 specs. Status unchanged."
     }
   ],
   "sources": [

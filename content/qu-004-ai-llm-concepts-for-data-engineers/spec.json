@@ -104,6 +104,12 @@
       "agent": "audience-panel",
       "action": "final watch: VIEWER FAIL",
       "note": "Mean overall 4.0, hook 4.7, would_finish 1/3, longest static 4.2 s, 3 FlowGraphs in a row. Blank frame 0, first frame and end card repeat qu-001 to qu-003. Top fixes in viewer.md. Status unchanged."
+    },
+    {
+      "at": "2026-10-22T01:37:52+05:30",
+      "agent": "creative-director",
+      "action": "v2 concept and rework plan",
+      "note": "creative.md: hook 'Temperature 0 can still give different answers.'; angle 'what happens when' (follow one question through a RAG app); 30 s beat map with 15 terms renumbered in path order, ingestion lane before the question, evals/guardrails/off-path terms drawn without false order; final frame = one-screen cheat-sheet; carousel v2 (8 slides). NEW LINES N1-N12 need fact-check. Capabilities requested: startAt, spotlight, FlowGraph steps/camera/packet/strike/bracket, TokenWindow, Comparison stamp, ListCard groups/sweep, carousel scene slide. Status unchanged."
     }
   ],
   "sources": [

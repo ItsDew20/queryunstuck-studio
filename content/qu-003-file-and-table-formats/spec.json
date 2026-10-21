@@ -131,6 +131,12 @@
       "agent": "audience-panel",
       "action": "final watch (VIEWER: FAIL, exempt: already approved)",
       "note": "Local render = R2 size. Mean overall 5.3, hook 6.3 (Working DE 5), 2/3 finish. Pacing misses: ListCard x3, no pattern interrupt 0:02-0:20, static 2.6 s, gap 3.17 s. Carousel reads better than the reel for this topic. Status unchanged. See viewer.md."
+    },
+    {
+      "at": "2026-10-22T01:38:54+05:30",
+      "agent": "creative-director",
+      "action": "v2 concept and rework plan",
+      "note": "creative.md: one-table-story twist on N Must-Know; hook kept ('Parquet is a file format. Iceberg is not.') drawn on frame 0 over a FileLayer teaser; 8 scenes / 29 s (no TitleCard, ListCard once); signature = atomic snapshot swap over Parquet tiles; carousel 7 slides with diagram slides (slide 6 replaces weak file-vs-table slide). 8 NEW LINES flagged for fact-check. Needs FileLayer, StorageLayout + 5 extensions. Status unchanged."
     }
   ],
   "sources": [
@@ -480,5 +486,6 @@
         "00:17 s4-table: third identical ListCard, Switcher saves and drifts"
       ]
     }
-  }
+  },
+  "needs_new_component": "FileLayer (metadata layer over data files, atomic snapshot swap) and StorageLayout (row vs column byte strip); see creative.md Capabilities needed"
 }

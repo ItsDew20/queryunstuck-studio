@@ -162,6 +162,12 @@
       "agent": "audience-panel",
       "action": "final watch: VIEWER FAIL (informational; piece approved and gate-exempt)",
       "note": "Mean overall 5.3, hook 6.0, would_finish 2/3, longest static 4.0 s (s7), 3 PartitionGrids in a row, TitleCard opener on a blank frame 0. Local render byte-identical to R2. Post as is; fixes in viewer.md go to the template. Status unchanged."
+    },
+    {
+      "at": "2026-10-22T01:39:01+05:30",
+      "agent": "creative-director",
+      "action": "v2 concept and rework plan",
+      "note": "creative.md: Interview Q angle (hook 'Interview Q: who moves the rows in a shuffle?'), 8-scene 39 s beat map, signature visual '3 of 200' shuffle partitions, 6 NEW LINES for fact-check (all from existing sources), capabilities list for the animator. Exchange-in-plan beat excluded: not in sources[]. Status unchanged (approved; v1 posts as is)."
     }
   ],
   "sources": [

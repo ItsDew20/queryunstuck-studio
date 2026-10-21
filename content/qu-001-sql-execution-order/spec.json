@@ -153,6 +153,12 @@
       "agent": "audience-panel",
       "action": "final watch: VIEWER FAIL (exempt, already approved)",
       "note": "Render matches R2 byte-for-byte. Mean overall 5.7, hook 6.0 (Working DE 4), would_finish 2/3, longest static 3.8 s x3, 5 RowHighlights in a row, blank frame 0. Strongest reel so far; fine to stay posted. Top fixes in viewer.md. Status unchanged."
+    },
+    {
+      "at": "2026-10-22T01:38:25+05:30",
+      "agent": "creative-director",
+      "action": "creative.md written: v2 concept and rework plan (Interview Q in 30 s, guess-the-output); status unchanged",
+      "note": "Hook: 'Ben's orders total 65. Does HAVING SUM > 50 keep him?' 11 scenes, 35.5 s. Panel's DuckDB/Snowflake alias line rejected (DuckDB rejects aggregate alias in WHERE; Snowflake unverified). NEW LINES flagged for fact-check; 7 capabilities requested."
     }
   ],
   "sources": [
