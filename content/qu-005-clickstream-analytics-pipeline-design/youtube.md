@@ -29,8 +29,6 @@ What you will learn
 - Partition pruning only kicks in when your query filters on the partition column.
 
 Website: https://queryunstuck.in
-Newsletter: [newsletter link: TBD]
-Discord: [Discord link: TBD]
 
 Sources
 - https://kafka.apache.org/43/getting-started/introduction/

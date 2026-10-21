@@ -4,7 +4,7 @@
   "title": "Designing a Clickstream Analytics Pipeline, End to End",
   "format": "longform",
   "pillar": "data-system-design",
-  "status": "copy-ready",
+  "status": "in-review",
   "audience_level": "intermediate",
   "hook": "Every click becomes a dashboard number. Here are the 6 design steps in between.",
   "hook_options": [
@@ -122,6 +122,12 @@
       "agent": "copywriter",
       "action": "copy-ready",
       "note": "youtube.md (3 titles, 8 chapters from landscape timeline, sources) and optional promo caption.md written; wording matches fact-checked on-screen lines. Newsletter/Discord links are TBD placeholders in brand.json."
+    },
+    {
+      "at": "2026-10-21T14:08:46+05:30",
+      "agent": "orchestrator",
+      "action": "in-review",
+      "note": "youtube.md: removed the TBD newsletter/Discord placeholder lines (no links yet). Opening PR content/qu-005."
     }
   ],
   "sources": [
