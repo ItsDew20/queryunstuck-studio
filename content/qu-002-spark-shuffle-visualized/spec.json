@@ -156,6 +156,12 @@
       "agent": "github-actions",
       "action": "approved",
       "note": "PR #10 merged"
+    },
+    {
+      "at": "2026-10-22T01:30:12+05:30",
+      "agent": "audience-panel",
+      "action": "final watch: VIEWER FAIL (informational; piece approved and gate-exempt)",
+      "note": "Mean overall 5.3, hook 6.0, would_finish 2/3, longest static 4.0 s (s7), 3 PartitionGrids in a row, TitleCard opener on a blank frame 0. Local render byte-identical to R2. Post as is; fixes in viewer.md go to the template. Status unchanged."
     }
   ],
   "sources": [
@@ -686,5 +692,27 @@
     "sync": true,
     "rationale": "Dense piece (~67 cues/min): drift is a sparse drumless drone with rare bells that stays under the swooshes. At 60 BPM every scene starts on a whole second and only s5 needs 1 s more for its 9 edges (43 s total, within 45 s).",
     "track": "pieces/qu-002.wav"
+  },
+  "viewer": {
+    "final": {
+      "at": "2026-10-22T01:30:12+05:30",
+      "verdict": "FAIL",
+      "overall": 5.3,
+      "hook": 6.0,
+      "pacing": 6.0,
+      "novelty": 4.7,
+      "clarity": 6.3,
+      "payoff": 6.0,
+      "shareability": 4.0,
+      "would_finish": "2/3",
+      "longest_static_sec": 4.0,
+      "drop_offs": [
+        "00:01 blank frame 0 then a text-only TitleCard question; Working DE already checks the shuffle and swipes",
+        "00:04 s2: two rows hop columns at random, so the definition picture doesn't show regrouping by key",
+        "00:09 s3: third-scene-in-a-row grid held still 3.8 s while reading",
+        "00:14 s4: P→R relabel with no transition; chips overlap mid-move and rows move twice (s4 and s5)",
+        "00:30 s7: one static red callout held 4.0 s; the storyboarded cost badges and spill never appear"
+      ]
+    }
   }
 }

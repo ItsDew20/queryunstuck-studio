@@ -125,6 +125,12 @@
       "agent": "github-actions",
       "action": "approved",
       "note": "PR #12 merged"
+    },
+    {
+      "at": "2026-10-22T01:29:59+05:30",
+      "agent": "audience-panel",
+      "action": "final watch (VIEWER: FAIL, exempt: already approved)",
+      "note": "Local render = R2 size. Mean overall 5.3, hook 6.3 (Working DE 5), 2/3 finish. Pacing misses: ListCard x3, no pattern interrupt 0:02-0:20, static 2.6 s, gap 3.17 s. Carousel reads better than the reel for this topic. Status unchanged. See viewer.md."
     }
   ],
   "sources": [
@@ -453,5 +459,26 @@
       "https://media.queryunstuck.in/qu-003/carousel/slide-05.jpg",
       "https://media.queryunstuck.in/qu-003/carousel/slide-06.jpg"
     ]
+  },
+  "viewer": {
+    "final": {
+      "at": "2026-10-22T01:29:59+05:30",
+      "verdict": "FAIL",
+      "overall": 5.3,
+      "hook": 6.3,
+      "pacing": 5.0,
+      "novelty": 4.0,
+      "clarity": 6.3,
+      "payoff": 5.0,
+      "shareability": 4.3,
+      "would_finish": "2/3",
+      "longest_static_sec": 2.6,
+      "drop_offs": [
+        "00:00 frame 0 is an empty grid; hook sentence complete only at 1.0 s",
+        "00:02 s2-row: CSV/JSON list, Working DE swipes",
+        "00:05 s2-row: 2.6 s static, small grey notes, lower 40% of frame empty",
+        "00:17 s4-table: third identical ListCard, Switcher saves and drifts"
+      ]
+    }
   }
 }

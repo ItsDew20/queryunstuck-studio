@@ -147,6 +147,12 @@
       "agent": "github-actions",
       "action": "approved",
       "note": "PR #11 merged"
+    },
+    {
+      "at": "2026-10-22T01:30:33+05:30",
+      "agent": "audience-panel",
+      "action": "final watch: VIEWER FAIL (exempt, already approved)",
+      "note": "Render matches R2 byte-for-byte. Mean overall 5.7, hook 6.0 (Working DE 4), would_finish 2/3, longest static 3.8 s x3, 5 RowHighlights in a row, blank frame 0. Strongest reel so far; fine to stay posted. Top fixes in viewer.md. Status unchanged."
     }
   ],
   "sources": [
@@ -725,5 +731,27 @@
     "sync": true,
     "rationale": "Dense SFX (~55 cues/min) needs a sparse bed without drums. Drift (60 BPM ambient drone, rare bells) stays out of the way of notes/dings, and its 0.5 s grid keeps every scene at or above its QA-passed length (41.0 s, none stretched, no off-beat cues).",
     "track": "pieces/qu-001.wav"
+  },
+  "viewer": {
+    "final": {
+      "at": "2026-10-22T01:30:33+05:30",
+      "verdict": "FAIL",
+      "overall": 5.7,
+      "hook": 6.0,
+      "pacing": 6.0,
+      "novelty": 4.3,
+      "clarity": 8.0,
+      "payoff": 5.7,
+      "shareability": 4.7,
+      "would_finish": "2/3",
+      "longest_static_sec": 3.8,
+      "drop_offs": [
+        "00:01 s1: Working DE reads 'logical order' as a post he's seen ten times and swipes",
+        "00:03 s2: 23 words in 5 s plus an animating timeline; the order is shown twice",
+        "00:18 s5: GROUP BY collapse isn't animated (7 rows jump to 3), then 3.8 s still",
+        "00:23 s6: third identical table card (5 RowHighlights in a row), 3.8 s still",
+        "00:37 s9: 4 s end card, same as every later reel"
+      ]
+    }
   }
 }
