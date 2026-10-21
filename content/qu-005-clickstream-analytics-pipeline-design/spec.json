@@ -4,7 +4,7 @@
   "title": "Designing a Clickstream Analytics Pipeline, End to End",
   "format": "longform",
   "pillar": "data-system-design",
-  "status": "rendered",
+  "status": "qa-passed",
   "audience_level": "intermediate",
   "hook": "Every click becomes a dashboard number. Here are the 6 design steps in between.",
   "hook_options": [
@@ -110,6 +110,12 @@
       "agent": "renderer",
       "action": "re-uploaded corrected render (QA loop 1)",
       "note": "Correction: the previous entry verified and uploaded the 13:30 file, which was rendered before the loop-1 fixes. The post-fix render (started 13:49, finished 14:03) is now uploaded: 943.0 s, 80,501,306 bytes, peak -10.5 dB, mean -32.6 dB. Checked frames: s05 starts with events in their correct partitions; s25 shows source -> Spark job -> sink with no replay arrow. Thumbnail (frame 60) and captions (70 cues, 120/120 lines) were regenerated and re-uploaded; public sizes match local."
+    },
+    {
+      "at": "2026-10-21T14:06:54+05:30",
+      "agent": "qa-reviewer",
+      "action": "qa-passed",
+      "note": "QA loop 2 PASS on the 14:03 render (80,501,306 bytes = public, 943.0 s). Loop-1 blockers fixed: s05 and s36 PartitionGrid items now start in their own partitions, s25 replay arrow removed (source -> job -> sink). Regression pass clean: 120/120 on-screen lines, 70 captions in order (public = local), numbers match factcheck, all FlowGraph arrows supported, title zones no longer collide, audio peak -10.5 dBFS with steady bed. Minor only: s25 short edges crowd read/write labels, s37 stacked nodes tight, small code/table text. See qa.md."
     }
   ],
   "sources": [
