@@ -98,6 +98,12 @@
       "agent": "orchestrator",
       "action": "opened review PR",
       "note": "branch content/qu-004"
+    },
+    {
+      "at": "2026-10-22T01:09:10+05:30",
+      "agent": "audience-panel",
+      "action": "final watch: VIEWER FAIL",
+      "note": "Mean overall 4.0, hook 4.7, would_finish 1/3, longest static 4.2 s, 3 FlowGraphs in a row. Blank frame 0, first frame and end card repeat qu-001 to qu-003. Top fixes in viewer.md. Status unchanged."
     }
   ],
   "sources": [
@@ -497,5 +503,27 @@
   "thumbnail": {
     "frame": 45,
     "url": "https://media.queryunstuck.in/qu-004/thumbnail.png"
+  },
+  "viewer": {
+    "final": {
+      "at": "2026-10-22T01:09:10+05:30",
+      "verdict": "FAIL",
+      "overall": 4.0,
+      "hook": 4.7,
+      "pacing": 4.0,
+      "novelty": 2.3,
+      "clarity": 5.0,
+      "payoff": 4.0,
+      "shareability": 3.0,
+      "would_finish": "1/3",
+      "longest_static_sec": 4.2,
+      "drop_offs": [
+        "00:01 plain '15 AI/LLM terms' title card after a blank frame 0; Working DE reads it as a glossary and swipes",
+        "00:06 s2: 50 words in 7 s, definitions split between header (1-3) and tiny box text (4-5); 3.4 s still",
+        "00:17 s4: third identical FlowGraph card in a row; Switcher saves and leaves",
+        "00:19 s4: 4.2 s fully static",
+        "00:24 s5: same end card and CTA as qu-001 to qu-003, held 4 s"
+      ]
+    }
   }
 }
