@@ -4,7 +4,7 @@
   "title": "Designing a Clickstream Analytics Pipeline, End to End",
   "format": "longform",
   "pillar": "data-system-design",
-  "status": "qa-passed",
+  "status": "copy-ready",
   "audience_level": "intermediate",
   "hook": "Every click becomes a dashboard number. Here are the 6 design steps in between.",
   "hook_options": [
@@ -116,6 +116,12 @@
       "agent": "qa-reviewer",
       "action": "qa-passed",
       "note": "QA loop 2 PASS on the 14:03 render (80,501,306 bytes = public, 943.0 s). Loop-1 blockers fixed: s05 and s36 PartitionGrid items now start in their own partitions, s25 replay arrow removed (source -> job -> sink). Regression pass clean: 120/120 on-screen lines, 70 captions in order (public = local), numbers match factcheck, all FlowGraph arrows supported, title zones no longer collide, audio peak -10.5 dBFS with steady bed. Minor only: s25 short edges crowd read/write labels, s37 stacked nodes tight, small code/table text. See qa.md."
+    },
+    {
+      "at": "2026-10-21T14:08:00+05:30",
+      "agent": "copywriter",
+      "action": "copy-ready",
+      "note": "youtube.md (3 titles, 8 chapters from landscape timeline, sources) and optional promo caption.md written; wording matches fact-checked on-screen lines. Newsletter/Discord links are TBD placeholders in brand.json."
     }
   ],
   "sources": [
