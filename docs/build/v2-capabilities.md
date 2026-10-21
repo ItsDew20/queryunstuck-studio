@@ -29,11 +29,17 @@ This file says who builds what, settles the overlaps, and sets the shared rules.
 | **C: new components II** | `StorageLayout`, `FileLayer`, `TokenWindow` | new files in `components/` |
 | **D: extensions** | FlowGraph (qu-002, qu-004, qu-005 lists: icons, payload chips, dashed/hidden nodes, steps, focus, warning tone, badges, drops, brackets, tile nodes, fail/loop packets, continuation), PartitionGrid (qu-002 list + Q5-6 `light`, crossing-motion fix), RowHighlight (`tally`, `idle`, `tags`/`retag`, `cells`, `compact`), CodePanel `reorder`, EndCard (`variant: "recap"`, `series`), Callout `strike`, ListCard (`sweep`, `groups`, `headline`, `cta`), Comparison (`stamp`, corner tag, subtitle) | existing files in `components/` |
 
-Track B imports the guess/strike helpers that track A writes. Until A merges, B writes them in
-`lib/guess.tsx` / `lib/strike.tsx` exactly as specified below, and A adopts B's files rather than
-writing its own (whichever lands first wins; the other rebases onto it).
-- `lib/guess.tsx`: `GuessRing({ seconds, start, size })`, `guessCues(seconds, startFrame)`.
-- `lib/strike.tsx`: `Strike({ progress, tone })` (a line drawn across its parent), `strikeCue(frame)`.
+The shared helpers already exist on the base commit; every track uses them, and none rewrites them:
+- `lib/guess.tsx`: `GuessRing`, `guessTicks`, `guessCues` (ring drains every frame, N→1, tick per second, ding at the end).
+- `lib/strike.tsx`: `Strike` (line drawn across its parent), `STRIKE_FRAMES`, `strikeCue` (thud).
+Extend them if needed (add optional props only).
+
+## Working setup
+Each track runs in its own git worktree. Before building, link the dependencies:
+`ln -s /Users/dewangshishodia/Desktop/queryunstuck-studio/video/node_modules video/node_modules`
+(remove the link before your final commit; it must not be committed). Shared registry files
+(`components/index.ts`, the maps in `FromSpec.tsx`, the schema enum, README) will conflict between
+tracks: keep your edits there small and append-only, so the orchestrator can merge them.
 
 ## Rules for every track
 1. **Brand tokens only** (`src/brand.ts`); no new colours or fonts. Deterministic: no
