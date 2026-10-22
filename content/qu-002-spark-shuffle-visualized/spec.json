@@ -211,6 +211,12 @@
       "agent": "orchestrator",
       "action": "script change (viewer preview loop 1)",
       "note": "Per viewer.md Preview fix 3: s7-broadcast cut (a GROUP BY reel never shows a join, so broadcast read as a fix for this shuffle); its 4 s moved to s3 (6 -> 7.5 s, room for the 'Both.' payoff) and s6 (5 -> 7.5 s, signature 3 -> 200). Fix 5: s1 teaser line 'Then: Spark SQL default: 200' reuses the fact-checked s6 line verbatim with an editorial 'Then:'. Total 39.0 s. Visual-director to re-time s3/s6 props; s7 sources stay in sources[] (unused)."
+    },
+    {
+      "at": "2026-10-22T12:45:16+05:30",
+      "agent": "composer",
+      "action": "v2 re-score: bed pulse (120 BPM), sync off; status unchanged (storyboarded)",
+      "note": "v2 re-score: bed 'pulse' (new, 120 BPM drumless plucked eighths), gain -12, duck 4, sync off. 112.3 cues/min, 39 s, nothing stretched. Picked for energy: an interview-question reel with a 3 s countdown. I tested 120 BPM sync and the swoosh beat-multiple rule pushed s3/s8 shuffle moves 0.13-0.9 s late, so sync stays off and steps land at their authored at. Scene starts and countdown ticks (3, 4, 5 s) still fall on pulse beats. Mix peak -11.7 dBFS. Track pieces/qu-002.wav re-rendered at 39 s."
     }
   ],
   "sources": [
@@ -1234,11 +1240,11 @@
     }
   ],
   "music": {
-    "bed": "drift",
+    "bed": "pulse",
     "gain_db": -12,
     "duck_db": 4,
-    "sync": true,
-    "rationale": "Dense piece (~67 cues/min): drift is a sparse drumless drone with rare bells that stays under the swooshes. At 60 BPM every scene starts on a whole second and only s5 needs 1 s more for its 9 edges (43 s total, within 45 s).",
+    "sync": false,
+    "rationale": "Interview-question reel with a 3 s countdown and dense swooshes: pulse (drumless 120 BPM plucked eighths) gives drive under them. sync off: snapping to beats pushed shuffle moves up to 0.9 s late; scene starts and ticks at 3/4/5 s still sit on its beats.",
     "track": "pieces/qu-002.wav"
   },
   "viewer": {

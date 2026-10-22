@@ -183,6 +183,12 @@
       "agent": "creative-director",
       "action": "storyboard audit (v2) added to creative.md; status unchanged (storyboarded)",
       "note": "Pacing passes (97.3 events/min, longest gap 2.5 s, run 2). 6 must-fix before panel preview: M1 cover reads 'BEN 0' (tally at:-1); M2 v1 music grid (0.5 s sync) leaves s5 at 'result rows: 4' and drops s4 badge 7 -> composer re-score + s4 re-time; M3 StrikeSwap centre stamp, s3 3.5 s; M4 GroupCollapse fit + s8 label/title; M5 s10 on_screen_text -> title only, Comparison per-point at, regen captions; M6 GuessTimer teaser + new s2 line for fact-check. s9 rename accepted as highlight-only. First 6 s distinct from qu-002."
+    },
+    {
+      "at": "2026-10-22T12:45:16+05:30",
+      "agent": "composer",
+      "action": "v2 re-score: bed pulse (120 BPM), sync off; status unchanged (storyboarded)",
+      "note": "v2 re-score (audit M2): new bed 'pulse' (added to video/scripts/gen_music.py: original synthesis, A minor/C major, drumless muted-pluck eighths at 120 BPM, seamless 16 s loop, phone_share 0.67). gain -12, duck 4, sync off. 106.5 cues/min, 35.5 s, nothing stretched. Picked for energy: a fast guess-the-output reel, where drift felt flat. I tested a 0.25 s synced grid (120 BPM) and it still put steps up to 0.27 s late (s7 count-up, s4 badges +0.1), so sync stays off and every step lands at its authored at. Scene starts (0.5 s multiples) and countdown ticks (4.0, 5.0 s) still fall on pulse beats. s5 counter reaches 7 at 1.93 s. s4 badge 7 pops at 2.77 s (only 0.23 s before the cut), so the VD must re-time it. Mix peak -9.8 dBFS. Track pieces/qu-001.wav re-rendered at 35.5 s."
     }
   ],
   "sources": [
@@ -1014,11 +1020,11 @@
     "url": "https://media.queryunstuck.in/qu-001/thumbnail.png"
   },
   "music": {
-    "bed": "drift",
-    "gain_db": -11,
+    "bed": "pulse",
+    "gain_db": -12,
     "duck_db": 4,
-    "sync": true,
-    "rationale": "Dense SFX (~55 cues/min) needs a sparse bed without drums. Drift (60 BPM ambient drone, rare bells) stays out of the way of notes/dings, and its 0.5 s grid keeps every scene at or above its QA-passed length (41.0 s, none stretched, no off-beat cues).",
+    "sync": false,
+    "rationale": "Fast guess-the-output reel (3-2-1 freeze, ~100 cues/min): pulse is a drumless 120 BPM pluck ostinato, so it keeps energy without fighting the SFX. sync off: the 0.25 s grid moved steps up to 0.27 s late; scene cuts and countdown ticks still land on its 0.5 s beats.",
     "track": "pieces/qu-001.wav"
   },
   "viewer": {
