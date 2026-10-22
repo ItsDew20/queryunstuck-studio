@@ -249,3 +249,9 @@ export const partitionGridCues: CueFn<PartitionGridProps> = (
     ...(settleAt !== null ? [{ frame: settleAt, sound: "snap" as const }] : []),
   ];
 };
+
+/** Next scene continues the previous one: same partitions and labels, starting where it ended. */
+export const partitionGridContinues = (a: PartitionGridProps, b: PartitionGridProps): boolean =>
+  !!a?.partitions && !!b?.partitions && JSON.stringify(a.partitions) === JSON.stringify(b.partitions) &&
+  a.items?.length === b.items?.length &&
+  a.items.every((it, i) => it.label === b.items[i].label && (it.to ?? it.from) === b.items[i].from);

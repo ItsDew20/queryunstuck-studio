@@ -11,6 +11,8 @@ export interface SceneInfo {
   orientation: "portrait" | "landscape";
   /** Music beat grid, when the piece has music with sync on. */
   grid?: Grid;
+  /** True when this scene continues the previous one (same data / same graph): skip entrances. */
+  continued?: boolean;
 }
 
 const SceneCtx = createContext<SceneInfo | null>(null);
@@ -32,5 +34,6 @@ export const useScene = () => {
     height: ctx?.height ?? height,
     orientation: ctx?.orientation ?? (width >= height ? "landscape" : "portrait"),
     grid: ctx?.grid,
+    continued: ctx?.continued ?? false,
   } as const;
 };

@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, CalculateMetadataFunction, interpolate, Sequence, useCurrentFrame } from "remotion";
 import { alpha, brand, colors, layout } from "../brand";
 import { CodePanel, codePanelCues, CodeStep } from "../components/CodePanel";
-import { cueRegistry, FULL_FRAME, registry } from "../components";
+import { continuesRegistry, cueRegistry, FULL_FRAME, registry } from "../components";
 import { fonts } from "../fonts";
 import { enter, progress } from "../lib/anim";
 import { SceneProvider } from "../lib/scene";
@@ -58,6 +58,9 @@ const sameData = (a?: Scene, b?: Scene) => {
   if (!zoned(a) || !zoned(b)) return false;
   const pa = a!.props ?? {};
   const pb = b!.props ?? {};
+  // Components with their own continuation rule (e.g. same graph, same partitions).
+  const own = a!.component === b!.component ? continuesRegistry[a!.component!] : undefined;
+  if (own && own(pa, pb)) return true;
   return (
     pa.columns !== undefined &&
     JSON.stringify(pa.columns) === JSON.stringify(pb.columns) &&
@@ -220,16 +223,17 @@ const Watermark: React.FC<{ o: Orientation }> = ({ o }) => {
 
 const GridCtx = React.createContext<Grid | undefined>(undefined);
 
-const Box: React.FC<{ r: Rect; o: Orientation; durationInFrames: number; children: React.ReactNode }> = ({
+const Box: React.FC<{ r: Rect; o: Orientation; durationInFrames: number; continued?: boolean; children: React.ReactNode }> = ({
   r,
   o,
   durationInFrames,
+  continued,
   children,
 }) => {
   const grid = React.useContext(GridCtx);
   return (
     <div style={{ position: "absolute", left: r.x, top: r.y, width: r.w, height: r.h }}>
-      <SceneProvider value={{ width: r.w, height: r.h, orientation: o, durationInFrames, grid }}>{children}</SceneProvider>
+      <SceneProvider value={{ width: r.w, height: r.h, orientation: o, durationInFrames, grid, continued }}>{children}</SceneProvider>
     </div>
   );
 };
@@ -415,7 +419,7 @@ const sceneCues = (
 ): Cue[] => {
   const { codeHighlight, sfx, props } = splitProps(scene);
   if (sfx === false) return [];
-  const ctx = { fps, durationInFrames: d, grid };
+  const ctx = { fps, durationInFrames: d, grid, continued: links.prevSameData };
   const block = scene.code_block !== undefined ? codeBlocks[scene.code_block] : undefined;
   const cues: Cue[] = wantsWhoosh(scene, index, links) ? [{ frame: 0, sound: "whoosh" }] : [];
   const name = scene.component;
@@ -500,7 +504,7 @@ const SceneView: React.FC<{
           <SceneTitle r={R.title} o={o} text={scene.on_screen_text} instant={first} />
         </div>
         <div style={{ opacity: animOpacity }}>
-          <Box r={block && R.code ? R.anim : R.animNoCode} o={o} durationInFrames={durationInFrames}>
+          <Box r={block && R.code ? R.anim : R.animNoCode} o={o} durationInFrames={durationInFrames} continued={links.prevSameData}>
             <C {...props} />
           </Box>
         </div>

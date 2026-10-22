@@ -6,10 +6,10 @@ import { CodePanel, codePanelCues } from "./CodePanel";
 import { Comparison, comparisonCues } from "./Comparison";
 import { DataTable, dataTableCues } from "./DataTable";
 import { EndCard, endCardCues } from "./EndCard";
-import { FlowGraph, flowGraphCues } from "./FlowGraph";
+import { FlowGraph, flowGraphContinues, flowGraphCues } from "./FlowGraph";
 import { JoinMatcher, joinMatcherCues } from "./JoinMatcher";
 import { ListCard, listCardCues } from "./ListCard";
-import { PartitionGrid, partitionGridCues } from "./PartitionGrid";
+import { PartitionGrid, partitionGridContinues, partitionGridCues } from "./PartitionGrid";
 import { RowHighlight, rowHighlightCues } from "./RowHighlight";
 import { Timeline, timelineCues } from "./Timeline";
 import { TitleCard, titleCardCues } from "./TitleCard";
@@ -68,3 +68,13 @@ export const cueRegistry: Record<ComponentName, CueFn> = {
 
 /** Components that own the whole frame instead of the title/animation/code zones. */
 export const FULL_FRAME: ReadonlySet<ComponentName> = new Set(["TitleCard", "EndCard", "ListCard"]);
+
+/**
+ * Component-specific continuation rules (FromSpec: no fade, no whoosh, `useScene().continued`).
+ * Tables continue on equal `columns` + `rows` for every component; these add other kinds of data.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const continuesRegistry: Partial<Record<ComponentName, (prev: any, next: any) => boolean>> = {
+  FlowGraph: flowGraphContinues,
+  PartitionGrid: partitionGridContinues,
+};

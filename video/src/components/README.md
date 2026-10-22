@@ -207,10 +207,53 @@ Output values are **computed**, never typed in by hand, so they cannot drift fro
 ## FlowGraph
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `nodes` | `{id, label, sublabel?, x, y, tone?}[]` | required | `x`,`y` = node centre as 0..1 of the box; `tone` = SemanticState |
-| `edges` | `{from, to, label?, dots?, colorIndex?}[]` | required | `dots` travelling dots (default 2, `0` = none); `colorIndex` into `partitionPalette` (default accent) |
-| `reveal` | boolean | `true` | Nodes pop in, then edges draw |
+| `nodes` | `FlowNode[]` | required | see below |
+| `edges` | `FlowEdge[]` | required | see below |
+| `reveal` | `boolean \| "steps"` | `true` | `true`: nodes pop in, then edges draw. `false`: drawn on frame 0. `"steps"`: everything drawn dim (pending outline, 35%) until a step lights it |
 | `dotSpeed` | number | `1.6` | Seconds per edge traversal |
+| `steps` | `FlowStep[]` | `[]` | Timed changes, see below. Negative `at` = applied silently before the scene |
+| `focus` | `{at, nodes: string[] \| null}[]` | `[]` | Nodes not listed, and edges not touching a listed node, fade to 25% over 0.25 s; `null` clears |
+| `tone` | `"default" \| "warning"` | `"default"` | `warning` switches node/edge strokes and arrowheads to `semantic.noMatch` (the colour flip) |
+| `badges` | `{target, text, tone?, at}[]` | `[]` | `target` = node id (chip on its top-right corner) or `"edge:<i>"` (edge midpoint). `tone` = SemanticState or `"warning"` |
+| `drops` | `{from, to, label, at}[]` | `[]` | A block falls from `from` onto `to` (gravity, 0.5 s, small bounce) and stays there. A `hidden` `to` node fades in at `at` |
+
+`FlowNode`: `{id, label, sublabel?, x, y, tone?, icon?, style?, hidden?, kind?, value?}`
+- `x`,`y` = node centre as 0..1 of the box; `tone` = SemanticState.
+- `icon`: `file | disk | table | task | doc | chunks | vector | index | question | model | answer | shield | test` (stroke glyph left of the label, token colours).
+- `style: "dashed"` = off-path/offline. `hidden: true` = in the layout, drawn once a step `show`s it.
+- `kind: "tile"` = dashboard metric tile (small caps label, big value). `value` = value line under the label (big on tiles).
+
+`FlowEdge`: `{from, to, label?, dots?, colorIndex?, payload?, at?, style?}`
+- `dots` travelling dots (default 2, `0` = none); `colorIndex` into `partitionPalette` (default accent).
+- `payload: string[]`: labelled chips travel the edge one after another instead of dots and stack inside the
+  target node, which grows to fit 3 (more show as `+n`). Departures across all edges keep the swoosh gap.
+- `at`: seconds when this edge draws (overrides the even spread). `style: "dashed"`. Labels are ≥ 32 px.
+
+`FlowStep` (cumulative; edge ids are `"from>to"`):
+| Field | Effect | Sound |
+|---|---|---|
+| `light: string[]` | nodes/edges to full opacity with a 1 → 1.08 → 1 pulse | `pop` |
+| `tone: {id: SemanticState}` | animated colour change | `thud` noMatch / `ding` match / `click` |
+| `strike: string[]` | strike line through the label (`lib/strike`), node dims to 60% | `thud` |
+| `show: string[]` | hidden nodes slide in from the nearest frame edge | `slide` |
+| `move: {id: {x, y}}` | node glides to a new centre (12 frames) | `glide` |
+| `packet: {label?, path, colorIndex?, fail?, loop?}` | chip (or dot) hops node to node, one edge per swoosh-safe beat, lighting each node on arrival. `fail: {edge, label}` stops at that edge's midpoint, turns noMatch and shows ✕ label, then fades. `loop: true` = last hop returns to the start on a dashed arc | `swoosh` per hop, `buzz` on fail |
+| `camera: {x, y, zoom}` | viewport pan/zoom over 18 frames (text stays crisp); carries on until changed | `whoosh` if zoom changes by > 0.5 |
+| `bracket: {nodes, label}` | rounded accent outline around the nodes, drawn on, with a label chip | `chime` |
+| `value: {id: value}` | odometer roll of the node value (0.25 s) | `tick` |
+| `strikeValue: string[]` | those nodes' old values are struck before rolling | `thud` |
+
+**Continuation:** consecutive FlowGraph scenes with the same node ids + positions and the same edges are one
+view: no fade, no whoosh, no re-reveal. Carry state over with a negative-`at` first step (lights, tones,
+camera, shown nodes).
+
+```json
+"steps": [
+  { "at": -1, "light": ["q", "q>idx", "idx"], "camera": { "x": 0.3, "y": 0.7, "zoom": 1.6 } },
+  { "at": 1.0, "packet": { "label": "chunk 7", "path": ["idx", "llm", "ans"] } },
+  { "at": 2.4, "bracket": { "nodes": ["llm", "ans"], "label": "generate" } }
+]
+```
 
 ## PartitionGrid
 | Prop | Type | Default | Notes |

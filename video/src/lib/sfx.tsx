@@ -27,6 +27,8 @@ export interface CueContext {
   durationInFrames: number;
   /** Music beat grid for this scene (same object the visuals get), if synced. */
   grid?: Grid;
+  /** True when this scene continues the previous one (no entrance sounds). */
+  continued?: boolean;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
