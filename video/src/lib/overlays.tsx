@@ -396,12 +396,16 @@ export const guessDim = (t: GuessTiming | undefined, frame: number) => {
   return 1 - 0.6 * down * (1 - up);
 };
 
-const OptionChip: React.FC<{ text: string; fs: number; marks: BarMark[]; frame: number; breathe: number }> = ({
+/** Minimum font size of a stamp sticker on a guess-bar option (readable on a phone). */
+export const OPTION_STAMP_FS = { portrait: 40, landscape: 34 } as const;
+
+const OptionChip: React.FC<{ text: string; fs: number; marks: BarMark[]; frame: number; breathe: number; stickerFs: number }> = ({
   text,
   fs,
   marks,
   frame,
   breathe,
+  stickerFs,
 }) => {
   const live = marks.filter((m) => frame >= m.frame);
   const strike = live.find((m) => m.strike);
@@ -431,17 +435,21 @@ const OptionChip: React.FC<{ text: string; fs: number; marks: BarMark[]; frame: 
       {stamp ? (
         <div
           style={{
+            // Hangs from the chip's bottom edge, centred on it, so it never covers the option text.
             position: "absolute",
-            right: -fs * 0.45,
-            top: -fs * 0.7,
-            padding: `${fs * 0.12}px ${fs * 0.35}px`,
+            left: "50%",
+            top: `calc(100% - ${stickerFs * 0.3}px)`,
+            padding: `${stickerFs * 0.12}px ${stickerFs * 0.38}px`,
             borderRadius: radius.chip,
             background: toneColor(stamp.tone),
             color: colors.background,
-            fontSize: fs * 0.62,
+            fontSize: Math.max(stickerFs, fs * 0.62),
             fontWeight: 900,
+            lineHeight: 1.15,
             opacity: stampP,
-            transform: `rotate(-8deg) scale(${mix(1.3, 1, stampP)})`,
+            boxShadow: `0 6px 18px ${alpha(colors.background, 0.7)}, 0 0 ${stickerFs * 0.5}px ${alpha(toneColor(stamp.tone), 0.6 * stampP)}`,
+            transform: `translateX(-50%) rotate(-4deg) scale(${mix(1.5, 1, stampP)})`,
+            zIndex: 2,
           }}
         >
           {stamp.text ?? (stamp.tone === "noMatch" ? "✕" : "✓")}
@@ -682,7 +690,14 @@ export const GuessLayer: React.FC<{
           const breathe = counting ? 1 + 0.04 * Math.sin((since / fps) * Math.PI * 4 + i * Math.PI) : 1;
           return (
             <div key={i} style={{ position: "absolute", left: x, top: optY, transform: "translate(-50%, -50%)" }}>
-              <OptionChip text={text} fs={fs} marks={allMarks.filter((m) => m.option === i)} frame={frame} breathe={breathe} />
+              <OptionChip
+                text={text}
+                fs={fs}
+                marks={allMarks.filter((m) => m.option === i)}
+                frame={frame}
+                breathe={breathe}
+                stickerFs={OPTION_STAMP_FS[o]}
+              />
             </div>
           );
         })}
@@ -691,55 +706,169 @@ export const GuessLayer: React.FC<{
   );
 };
 
-/** A stamp with no guess option: slams into the centre of the box (scale 1.3 -> 1, slight shake). */
-export const CenterStamp: React.FC<{ rect: Rect; o: Orientation; frame: number; at: number; text: string; tone?: StampTone; index: number }> = ({
-  rect,
-  o,
-  frame,
-  at,
-  text,
-  tone,
-  index,
-}) => {
+/** Centre-stamp type: the payoff size (≥ 120 px portrait for short words), and the cap. */
+export const CENTER_STAMP_FS = { portrait: { min: 120, max: 168 }, landscape: { min: 96, max: 140 } } as const;
+/** Frames of the centre stamp's scale-pop (1.6 -> 0.94 -> 1). */
+export const CENTER_POP_FRAMES = 10;
+
+/**
+ * Font size and lines for a centre stamp: one line when it fits at the minimum payoff size,
+ * otherwise words wrap onto up to 3 balanced lines so the type never drops below that size.
+ */
+export const centerStampLayout = (text: string, w: number, o: Orientation) => {
+  const { min, max } = CENTER_STAMP_FS[o];
+  const usable = w * 0.86;
+  const fit = (lines: string[]) => Math.min(max, usable / Math.max(1, Math.max(...lines.map((l) => l.length)) * 0.7));
+  let lines = [text];
+  let fs = fit(lines);
+  const words = text.split(/\s+/).filter(Boolean);
+  for (let k = 2; fs < min && k <= Math.min(3, words.length); k++) {
+    // Balanced greedy split into k lines.
+    const target = text.length / k;
+    const out: string[] = [];
+    let cur = "";
+    for (const wd of words) {
+      if (cur && cur.length + 1 + wd.length > target + 2 && out.length < k - 1) {
+        out.push(cur);
+        cur = wd;
+      } else cur = cur ? `${cur} ${wd}` : wd;
+    }
+    out.push(cur);
+    const f = fit(out);
+    if (f > fs) {
+      lines = out;
+      fs = f;
+    }
+  }
+  return { fs, lines };
+};
+
+/**
+ * A stamp with no guess option: the payoff. It slams into the centre of the component box, large
+ * (`centerStampLayout`), with a scale-pop (1.6 -> 0.94 -> 1), a short shake, a soft dim behind it so
+ * it reads over a busy component, and a tone-coloured glow that keeps breathing while it holds.
+ */
+export const CenterStamp: React.FC<{
+  rect: Rect;
+  o: Orientation;
+  frame: number;
+  fps: number;
+  at: number;
+  text: string;
+  tone?: StampTone;
+  index: number;
+  count: number;
+}> = ({ rect, o, frame, fps, at, text, tone, index, count }) => {
   if (frame < at) return null;
+  const since = at < 0 ? 1e6 : frame - at;
   const p = at < 0 ? 1 : progress(frame, at, STAMP_FRAMES);
-  const shake = at >= 0 && frame - at >= STAMP_FRAMES && frame - at < STAMP_FRAMES + 2 ? (frame % 2 ? 3 : -3) : 0;
+  const scale = interpolate(since, [0, STAMP_FRAMES, CENTER_POP_FRAMES], [1.6, 0.94, 1], {
+    ...clamp,
+    easing: Easing.out(Easing.cubic),
+  });
+  const shake = since >= STAMP_FRAMES && since < STAMP_FRAMES + 3 ? (frame % 2 ? 4 : -4) : 0;
   const c = toneColor(tone);
-  const fs = Math.min(o === "portrait" ? 92 : 80, (rect.w * 0.8) / Math.max(1, text.length * 0.66));
+  // Several centre stamps share the box: each gets an equal band.
+  const band = rect.h / Math.max(1, count);
+  const { fs: fs0, lines } = centerStampLayout(text, rect.w, o);
+  const fs = Math.min(fs0, (band * 0.8) / (lines.length * 1.05 + 0.5));
+  const glow = 0.55 + 0.25 * Math.sin((since / fps) * Math.PI * 2 * 0.7);
   return (
     <div
-      style={abs(rect, {
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        pointerEvents: "none",
-        zIndex: 6,
-      })}
+      style={abs(
+        { x: rect.x, y: rect.y + band * index, w: rect.w, h: band },
+        { display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none", zIndex: 6 },
+      )}
     >
       <div
         style={{
-          marginTop: index * fs * 1.6,
-          padding: `${fs * 0.18}px ${fs * 0.45}px`,
-          border: `${Math.max(5, fs * 0.08)}px solid ${c}`,
+          position: "absolute",
+          inset: -40,
+          background: `radial-gradient(ellipse at 50% 50%, ${alpha(colors.background, 0.7 * p)} 0%, ${alpha(colors.background, 0.4 * p)} 45%, transparent 75%)`,
+        }}
+      />
+      <div
+        style={{
+          position: "relative",
+          padding: `${fs * 0.14}px ${fs * 0.4}px ${fs * 0.18}px`,
+          border: `${Math.max(6, fs * 0.07)}px solid ${c}`,
           borderRadius: radius.card,
-          background: alpha(colors.background, 0.85),
+          background: alpha(colors.background, 0.9),
           color: c,
           fontFamily: fonts.heading,
           fontWeight: 900,
           fontSize: fs,
+          lineHeight: 1.05,
+          textAlign: "center",
           textTransform: "uppercase",
           whiteSpace: "nowrap",
           opacity: p,
-          transform: `translateX(${shake}px) rotate(-6deg) scale(${mix(1.3, 1, p)})`,
+          boxShadow: `0 0 ${fs * 0.5}px ${alpha(c, glow)}, 0 0 ${fs * 1.2}px ${alpha(c, glow * 0.45)}, inset 0 0 ${fs * 0.3}px ${alpha(c, 0.25)}`,
+          textShadow: `0 0 ${fs * 0.25}px ${alpha(c, glow * 0.8)}`,
+          transform: `translateX(${shake}px) rotate(-5deg) scale(${scale})`,
         }}
       >
-        {text}
+        {lines.map((l, i) => (
+          <div key={i}>{l}</div>
+        ))}
       </div>
     </div>
   );
 };
 
 // ---------- fullBleed lower third ----------
+const LT_PAD_BOTTOM = { portrait: 24, landscape: 16 } as const;
+const LT_GAP = 16;
+const LT_CHIP_FS = { portrait: 32, landscape: 28 } as const;
+const LT_CHIP_PAD = { portrait: [10, 20], landscape: [8, 16] } as const;
+
+/**
+ * Lower-third typography and the height it needs at width `w`. Shared by FromSpec's geometry (which
+ * lays the component out above this band) and by LowerThird (which draws into it).
+ */
+export const lowerThirdLayout = (text: string[], w: number, o: Orientation) => {
+  const [title = "", ...rest] = text;
+  const lines = rest.slice(0, 3);
+  const portrait = o === "portrait";
+  const fs = Math.max(portrait ? 52 : 44, Math.min(portrait ? 76 : 64, (w * 1.7) / Math.max(1, title.length * 0.62)));
+  if (!title && !lines.length) return { fs, h: 0 };
+  // Word-wrap estimate (Montserrat Black ~0.64 em per glyph) so a long word never under-counts rows.
+  const rowsOf = (t: string, size: number, glyph: number) => {
+    let rows = 1;
+    let x = 0;
+    for (const wd of t.split(/\s+/).filter(Boolean)) {
+      const ww = (wd.length + 1) * size * glyph;
+      if (x > 0 && x + ww > w) {
+        rows++;
+        x = 0;
+      }
+      x += ww;
+    }
+    return rows;
+  };
+  const titleH = title ? rowsOf(title, fs, 0.64) * fs * 1.08 : 0;
+  const cfs = LT_CHIP_FS[o];
+  const [py, px] = LT_CHIP_PAD[o];
+  const chipH = cfs * 1.25 + py * 2 + 4;
+  let chipRows = 0;
+  if (lines.length) {
+    chipRows = 1;
+    let x = 0;
+    for (const l of lines) {
+      const cw = l.length * cfs * 0.56 + px * 2 + 4;
+      if (x > 0 && x + cw > w) {
+        chipRows++;
+        x = 0;
+      }
+      x += cw + 12;
+    }
+  }
+  const chipsH = chipRows ? chipRows * chipH + (chipRows - 1) * 12 : 0;
+  const h = titleH + (titleH && chipsH ? LT_GAP : 0) + chipsH + LT_PAD_BOTTOM[o] + 8;
+  return { fs, h: Math.ceil(h) };
+};
+
+/** Title (and caption chips) of a `fullBleed` scene, drawn into its own band below the component. No scrim. */
 export const LowerThird: React.FC<{
   rect: Rect;
   o: Orientation;
@@ -752,38 +881,40 @@ export const LowerThird: React.FC<{
   const [title = "", ...lines] = text;
   if (!title && !lines.length) return null;
   const portrait = o === "portrait";
-  const fs = Math.max(portrait ? 52 : 44, Math.min(portrait ? 76 : 64, (rect.w * 1.7) / Math.max(1, title.length * 0.62)));
+  const { fs } = lowerThirdLayout(text, rect.w, o);
+  const [py, px] = LT_CHIP_PAD[o];
   return (
     <div
       style={{
         position: "absolute",
-        left: rect.x - 24,
-        width: rect.w + 48,
-        top: rect.y + rect.h * 0.45,
-        height: rect.h * 0.55,
+        left: rect.x,
+        width: rect.w,
+        top: rect.y,
+        height: rect.h,
         display: "flex",
         flexDirection: "column",
         justifyContent: "flex-end",
-        gap: 16,
-        padding: `0 24px ${portrait ? 24 : 16}px`,
+        gap: LT_GAP,
+        paddingBottom: LT_PAD_BOTTOM[o],
         boxSizing: "border-box",
-        background: `linear-gradient(to bottom, transparent 0%, ${alpha(colors.background, 0.88)} 45%, ${alpha(colors.background, 0.95)} 100%)`,
         zIndex: 4,
       }}
     >
-      <div
-        style={{
-          fontFamily: fonts.heading,
-          fontWeight: 900,
-          fontSize: fs,
-          lineHeight: 1.08,
-          color: colors.text,
-          letterSpacing: -0.5,
-          ...enter(progress(frame, 0, 12), 24),
-        }}
-      >
-        {title}
-      </div>
+      {title ? (
+        <div
+          style={{
+            fontFamily: fonts.heading,
+            fontWeight: 900,
+            fontSize: fs,
+            lineHeight: 1.08,
+            color: colors.text,
+            letterSpacing: -0.5,
+            ...enter(progress(frame, 0, 12), 24),
+          }}
+        >
+          {title}
+        </div>
+      ) : null}
       {lines.length ? (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
           {lines.slice(0, 3).map((l, i) => {
@@ -793,15 +924,16 @@ export const LowerThird: React.FC<{
               <div
                 key={i}
                 style={{
-                  padding: portrait ? "10px 20px" : "8px 16px",
+                  padding: `${py}px ${px}px`,
                   borderRadius: radius.chip,
                   background: alpha(colors.surface, 0.95),
                   border: `2px solid ${colors.border}`,
                   fontFamily: fonts.body,
                   fontWeight: 600,
-                  fontSize: portrait ? 32 : 28,
+                  fontSize: LT_CHIP_FS[o],
+                  lineHeight: 1.25,
                   color: colors.textMuted,
-                  ...enter(p, 16),
+                  ...enter(p, portrait ? 16 : 12),
                 }}
               >
                 {l}
