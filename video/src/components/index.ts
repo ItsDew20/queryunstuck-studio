@@ -14,6 +14,7 @@ import { RowHighlight, rowHighlightCues } from "./RowHighlight";
 import { Timeline, timelineCues } from "./Timeline";
 import { TitleCard, titleCardCues } from "./TitleCard";
 import { WindowFrame, windowFrameCues } from "./WindowFrame";
+import { StorageLayout, storageLayoutCues } from "./StorageLayout";
 
 export {
   Callout,
@@ -29,6 +30,7 @@ export {
   Timeline,
   TitleCard,
   WindowFrame,
+  StorageLayout,
 };
 
 // Keep in sync with the `component` enum in schemas/content-spec.schema.json.
@@ -47,6 +49,7 @@ export const registry: Record<ComponentName, React.FC<any>> = {
   Timeline,
   Callout,
   EndCard,
+  StorageLayout,
 };
 
 /** Sound-effect cues per component, computed from the same timing helpers as the visuals. */
@@ -64,6 +67,7 @@ export const cueRegistry: Record<ComponentName, CueFn> = {
   Timeline: timelineCues,
   Callout: calloutCues,
   EndCard: endCardCues,
+  StorageLayout: storageLayoutCues,
 };
 
 /** Components that own the whole frame instead of the title/animation/code zones. */

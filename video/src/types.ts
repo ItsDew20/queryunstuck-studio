@@ -12,7 +12,8 @@ export type ComponentName =
   | "Comparison"
   | "Timeline"
   | "Callout"
-  | "EndCard";
+  | "EndCard"
+  | "StorageLayout";
 
 export type CodeLang = "sql" | "python" | "dax" | "yaml" | "bash" | "text";
 

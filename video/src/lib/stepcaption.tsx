@@ -76,7 +76,9 @@ export const StepCaption: React.FC<{
   const cur = captionIndexAt(steps, starts, frame);
   if (cur < 0) return null;
   const prev = captionIndexAt(steps, starts, starts[cur] - 1);
-  const p = progress(frame, starts[cur], CAPTION_FADE);
+  // Old caption leaves quickly, then the new one arrives: never two legible captions on top of each other.
+  const pOut = progress(frame, starts[cur], CAPTION_FADE / 2);
+  const pIn = progress(frame, starts[cur] + CAPTION_FADE / 4, CAPTION_FADE);
   const layer = (i: number, o: number, dy: number) => (
     <div
       key={i}
@@ -98,8 +100,8 @@ export const StepCaption: React.FC<{
   );
   return (
     <>
-      {prev >= 0 && p < 1 ? layer(prev, 1 - p, -12 * s * p) : null}
-      {layer(cur, p, 12 * s * (1 - p))}
+      {prev >= 0 && pOut < 1 ? layer(prev, 1 - pOut, -12 * s * pOut) : null}
+      {layer(cur, pIn, 12 * s * (1 - pIn))}
     </>
   );
 };

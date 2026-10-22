@@ -1,0 +1,51 @@
+{
+  "id": "qu-000",
+  "slug": "demo-track-c",
+  "title": "Track C components: StorageLayout, FileLayer, TokenWindow (engine demo)",
+  "format": "reel-list",
+  "pillar": "data-engineering",
+  "status": "storyboarded",
+  "scheduled_for": "2026-10-22T12:00:00+05:30",
+  "history": [],
+  "scenes": [
+    {
+      "id": "c2-rows",
+      "duration_sec": 4,
+      "on_screen_text": ["Row-based files", "Row formats store whole records"],
+      "component": "StorageLayout",
+      "props": {
+        "title": "orders",
+        "columns": ["order_id", "customer", "amount"],
+        "rows": [[1, "A", 9.5], [2, "B", "4.0"], [3, "A", "7.0"]],
+        "layout": "rows",
+        "steps": [
+          {"at": 0.6, "label": "CSV", "note": "plain-text rows, comma-separated"},
+          {"at": 1.5, "label": "JSON", "note": "text format for structured data"},
+          {"at": 2.4, "label": "JSON Lines", "note": "one JSON value per line"},
+          {"at": 3.3, "label": "Avro", "note": "binary rows, schema embedded", "header": "schema"}
+        ]
+      }
+    },
+    {
+      "id": "c3-columns",
+      "duration_sec": 5.5,
+      "on_screen_text": ["Parquet and ORC store columns on disk"],
+      "component": "StorageLayout",
+      "props": {
+        "title": "orders",
+        "columns": ["order_id", "customer", "amount"],
+        "rows": [[1, "A", 9.5], [2, "B", "4.0"], [3, "A", "7.0"]],
+        "layout": "rows",
+        "showTable": false,
+        "tierLabels": ["on disk", "in memory"],
+        "steps": [
+          {"at": -1, "header": "schema"},
+          {"at": 0.2, "label": "Parquet", "note": "column-oriented file, built-in compression", "layout": "columns", "header": null},
+          {"at": 1.5, "label": "ORC", "note": "columnar file, created for Hive"},
+          {"at": 2.8, "label": "SUM(amount) can skip the other columns", "read": ["amount"]},
+          {"at": 4.2, "label": "Arrow", "note": "columnar in memory, built for compute", "tier": "memory"}
+        ]
+      }
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 import React from "react";
 import { alpha, colors, partitionColor, radius } from "../brand";
 import { fonts } from "../fonts";
-import { activeStep, coarseGrid, mix, progress, stepStarts, type Grid, type Timed } from "../lib/anim";
+import { activeStep, mix, progress, stepStarts, type Grid, type Timed } from "../lib/anim";
 import { useScene } from "../lib/scene";
 import { useScale } from "../lib/ui";
 import { fmt, type Cell } from "../lib/table";
-import { minGapFrames, type Cue, type CueFn } from "../lib/sfx";
+import { type Cue, type CueFn } from "../lib/sfx";
 import { captionCues, StepCaption } from "../lib/stepcaption";
 
 export interface StorageStep extends Timed {
@@ -86,9 +86,9 @@ const orderFor = (layout: "rows" | "columns", R: number, C: number): number[][] 
     ? Array.from({ length: R }, (_, r) => Array.from({ length: C }, (_, c) => r * C + c))
     : Array.from({ length: C }, (_, c) => Array.from({ length: R }, (_, r) => r * C + c));
 
-const G_IN = 0.12; // gap inside a record / column block, in chip widths
+const G_IN = 0.18; // gap inside a record / column block, in chip widths
 const G_OUT = 0.5; // gap between blocks
-const HEADER_W = 1.9;
+const HEADER_W = 1.6;
 
 const lineCoef = (els: number[]) => els.reduce((a, n) => a + n, 0) + Math.max(0, els.length - 1) * G_OUT;
 const blockW = (n: number) => n + (n - 1) * G_IN;
@@ -120,7 +120,7 @@ const geometry = (p: StorageLayoutProps, width: number, height: number, s0: numb
     const coef1 = Math.max(...both.map(lineCoef));
     let lines = 1;
     let w = width / coef1;
-    if (w < 72 * s && both[0].length > 1) {
+    if (w < 60 * s && both[0].length > 1) {
       lines = 2;
       w = width / Math.max(...both.map((e) => bestBreak(e).w));
     }
@@ -144,12 +144,17 @@ const geometry = (p: StorageLayoutProps, width: number, height: number, s0: numb
   };
   let g = build(s0);
   if (g.total > height) g = build(s0 * (height / g.total));
-  const top = Math.max(0, (height - g.total) / 2);
+  // Spread spare height: some above, some between caption and table, some between table and strip.
+  const extra = Math.max(0, height - g.total);
+  const share = Math.min(extra * 0.25, 150 * g.s);
+  const top = share;
+  const capGap = share;
+  g = { ...g, gap: g.gap + share };
   const tw = Math.min(200 * g.s, (width * 0.78) / C);
   const tableX = (width - tw * C) / 2;
-  const tableY = top + g.capH + (g.upperH - g.tableH) / 2;
-  const upperLaneY = top + g.capH + g.upperH - g.laneH;
-  const lowerLaneY = top + g.capH + g.upperH + g.gap;
+  const tableY = top + g.capH + capGap + (g.upperH - g.tableH) / 2;
+  const upperLaneY = top + g.capH + capGap + g.upperH - g.laneH;
+  const lowerLaneY = top + g.capH + capGap + g.upperH + g.gap;
   return { ...g, R, C, top, tw, tableX, tableY, upperLaneY, lowerLaneY, width };
 };
 type Geo = ReturnType<typeof geometry>;
@@ -232,7 +237,7 @@ export const StorageLayout: React.FC<StorageLayoutProps> = (props) => {
   const C = columns.length;
   const si = activeStep(starts, frame);
   const cur = states[si + 1];
-  const prev = states[si];
+  const prev = states[Math.max(0, si)];
   const stepF = si >= 0 ? starts[si] : -Infinity;
   const P = place(cur, g);
   const Pp = place(prev, g);
@@ -263,9 +268,10 @@ export const StorageLayout: React.FC<StorageLayoutProps> = (props) => {
   const valueFs = (v: Cell) => Math.min(34 * s, g.chipH * 0.42, (g.w - 12 * s) / Math.max(1, fmt(v).length * 0.62));
 
   // ---- table ----
-  const tierActive = cur.tier !== null || prev.tier !== null;
-  const tableFade = tierActive ? 1 - (cur.tier !== prev.tier ? tierP : 1) * (cur.tier === "memory" || prev.tier === "memory" ? 1 : 0) : 1;
-  const tableOpacity = showTable ? (cur.tier === "memory" ? Math.max(0, tableFade) : 1) : 0;
+  // The upper lane is where the table sits: lifting the strip "into memory" fades the source table.
+  const memP =
+    cur.tier === "memory" ? (prev.tier !== "memory" ? tierP : 1) : prev.tier === "memory" ? 1 - tierP : 0;
+  const tableOpacity = showTable ? 1 - memP : 0;
   const cellRect = (id: number) => {
     const r = Math.floor(id / C);
     const c = id % C;
@@ -511,7 +517,7 @@ export const StorageLayout: React.FC<StorageLayoutProps> = (props) => {
               justifyContent: "center",
               fontFamily: fonts.heading,
               fontWeight: 800,
-              fontSize: Math.min(28 * s, (h.w - 14 * s) / Math.max(1, text.length * 0.66)),
+              fontSize: Math.min(28 * s, (h.w - 16 * s) / Math.max(1, text.length * 0.76)),
               color: colors.text,
               opacity: hp * (cur.read ? 0.3 : 1),
               zIndex: 2,
@@ -661,8 +667,6 @@ export const storageLayoutCues: CueFn<StorageLayoutProps> = (props, { fps, durat
     if (f !== null) cues.push({ frame: f + FLY_FRAMES, sound: "tick" });
   }
   cues.push(...captionCues(steps, starts));
-  const swooshGap = coarseGrid(grid, minGapFrames("swoosh", fps));
-  void swooshGap;
   steps.forEach((_, i) => {
     const f = starts[i];
     const a = states[i];

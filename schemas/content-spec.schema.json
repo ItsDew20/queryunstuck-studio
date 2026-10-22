@@ -175,7 +175,8 @@
               "Comparison",
               "Timeline",
               "Callout",
-              "EndCard"
+              "EndCard",
+              "StorageLayout"
             ]
           },
           "props": {
