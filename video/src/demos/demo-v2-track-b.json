@@ -28,7 +28,8 @@
     ],
     "seconds": 3,
     "label": "PAUSE AND GUESS",
-    "fill": "primary"
+    "fill": "primary",
+    "teaser": "Then: why WHERE beat HAVING to it"
    }
   },
   {

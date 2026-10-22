@@ -6,6 +6,7 @@ import { interpolate } from "remotion";
 import { alpha, colors, radius } from "../brand";
 import { fonts } from "../fonts";
 import { GuessRing, guessCues } from "../lib/guess";
+import { progress } from "../lib/anim";
 import { useScene } from "../lib/scene";
 import { Chip, useScale } from "../lib/ui";
 import type { CueFn } from "../lib/sfx";
@@ -29,12 +30,17 @@ export interface GuessTimerProps {
   pointAt?: "options" | number;
   /** "none" stops the option cards breathing once the countdown is over (default "pulse"). */
   idle?: "pulse" | "none";
+  /** Muted line in the empty bottom of the frame during the countdown, e.g. "Then: the 200 default". */
+  teaser?: string;
+  /** Seconds when the teaser fades in (default 0.5). */
+  teaserAt?: number;
 }
 
 /** Timing shared by the visuals and the cues. */
-export const guessTimerTiming = (seconds: number, fps: number) => ({
+export const guessTimerTiming = (seconds: number, fps: number, teaserAt = 0.5) => ({
   start: 0,
   end: Math.round(seconds * fps),
+  teaser: Math.round(teaserAt * fps),
 });
 
 const MAX_OPTIONS = 3;
@@ -48,12 +54,14 @@ export const GuessTimer: React.FC<GuessTimerProps> = ({
   speaker,
   pointAt = "options",
   idle = "pulse",
+  teaser,
+  teaserAt,
 }) => {
   const { frame, fps, width, height, orientation } = useScene();
   const s = useScale();
   const portrait = orientation === "portrait";
   const opts = options.slice(0, MAX_OPTIONS);
-  const { end } = guessTimerTiming(seconds, fps);
+  const { end, teaser: teaserFrame } = guessTimerTiming(seconds, fps, teaserAt);
   const done = frame >= end;
 
   // Option cards breathe 1 <-> 1.05 with a 0.5 s period, neighbours out of phase.
@@ -192,10 +200,32 @@ export const GuessTimer: React.FC<GuessTimerProps> = ({
         </div>
         {!portrait ? ring : null}
       </div>
+      {teaser ? (
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: (portrait ? 40 : 24) * s,
+            textAlign: "center",
+            fontFamily: fonts.body,
+            fontWeight: 600,
+            fontSize: 34 * s,
+            lineHeight: 1.3,
+            color: colors.textMuted,
+            opacity: progress(frame, teaserFrame, 12),
+            transform: `translateY(${(1 - progress(frame, teaserFrame, 12)) * 14}px)`,
+          }}
+        >
+          {teaser}
+        </div>
+      ) : null}
     </div>
   );
 };
 
-/** A tick on every whole second (N -> 1), and a pop when the numeral turns into "?". */
-export const guessTimerCues: CueFn<GuessTimerProps> = ({ seconds = 3 }, { fps }) =>
-  guessCues(seconds, guessTimerTiming(seconds, fps).start, fps, "pop");
+/** A tick on every whole second (N -> 1), a pop when the numeral turns into "?", and a pop as the teaser appears. */
+export const guessTimerCues: CueFn<GuessTimerProps> = ({ seconds = 3, teaser, teaserAt }, { fps }) => {
+  const T = guessTimerTiming(seconds, fps, teaserAt);
+  return [...guessCues(seconds, T.start, fps, "pop"), ...(teaser ? [{ frame: T.teaser, sound: "pop" as const }] : [])];
+};

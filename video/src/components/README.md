@@ -608,6 +608,8 @@ Everything is drawn on frame 0.
 | `speaker` | string | – | Question drawn in a speech bubble with this chip, e.g. `"Interviewer"`; 2 px wobble with each numeral pop |
 | `pointAt` | `"options" \| number` | `"options"` | Bubble tail target: the option row or option `n` (0-based) |
 | `idle` | `"pulse" \| "none"` | `"pulse"` | `none` stops the cards breathing after the countdown |
+| `teaser` | string | – | Muted line (34 px, `textMuted`) centred in the empty bottom of the frame, fading in at `teaserAt`; gives the viewer who already knows the answer a reason to wait. On-screen copy, so it goes through fact-check |
+| `teaserAt` | number (s) | `0.5` | When the teaser fades in |
 
 ```json
 { "component": "GuessTimer", "duration_sec": 4, "on_screen_text": ["Keep Ben or drop him?"],
@@ -616,7 +618,7 @@ Everything is drawn on frame 0.
 | Sound | When |
 |---|---|
 | `tick` | each whole second (N → 1) |
-| `pop` | numeral turns into "?" |
+| `pop` | numeral turns into "?"; the teaser appears |
 
 ## StrikeSwap
 Crossed-out wrong answer → right answer. The strike is the shared `lib/strike.tsx` helper.
