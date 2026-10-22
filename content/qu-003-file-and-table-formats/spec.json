@@ -185,6 +185,12 @@
       "agent": "visual-director",
       "action": "v2 storyboarded",
       "note": "8 scenes / 28.2 s: s1 FileLayer teaser, s2-s3 StorageLayout (continuation), s4 Callout strike, s5-s6 FileLayer (snapshot swap, continuation), s7 ListCard sweep, s8 EndCard series. Badge N MUST-KNOW + counter 0/10 to 10/10 on s1-s7. on_screen_text trimmed to title/definition where chips already draw the lines. Carousel slides 2-6 are kind scene. Stats: 80.9 events/min, longest gap 2.7 s (s8), max 2 same component in a row. Carousel slide 2 unnumbered (gotcha line would read as item 5). Stills in viewer/sb. Gaps: s6 reader glyph overlaps end of its label; carousel slide 5 diagram small."
+    },
+    {
+      "at": "2026-10-22T12:41:16+05:30",
+      "agent": "creative-director",
+      "action": "v2 storyboard audit (reel + carousel)",
+      "note": "creative.md ## Storyboard audit. Pacing passes (28.2 s, 80.9 events/min, gap 2.7 s, max 2 in a row); all 36 fact-checked reel lines still drawn after the on_screen_text trim. Must fix before panel preview: M1 s4 to 3.5 s (detail line visible ~0.1 s); M2 FileLayer centre stamp for the s5 snapshot swap; M3 remove _delta_log during the Iceberg/Hudi steps (implies they use it); M4 s6 reader glyph/label overlap; M5 fill frame (cover, s2/s3, s5/s6, carousel slide 5, tile label gaps); M6 carousel slide 4 title 'So what is Iceberg?' (fact-checker text check). 7 should-fixes listed. Status stays storyboarded."
     }
   ],
   "sources": [

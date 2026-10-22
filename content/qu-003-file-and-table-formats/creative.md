@@ -127,9 +127,46 @@ Lead with the carousel for reach-by-saves (viewer.md). The reel is the discovery
 - Status stays as is. This plan is for a v2 re-cut.
 
 ## Storyboard audit
-Pending: run after the v2 storyboard exists (`scripts/engagement_stats.py` + stills). Targets: first motion
-0.0 s with the hook text complete on frame 0, gap ≤ 3 s, ≥ 30 events/min, ≤ 2 same component, interrupts ≤ 5 s
-apart, signature swap present in s5, total ≤ 30 s. No pacing exceptions granted.
+Creative-director, 2026-10-22 12:41. Inputs: `engagement_stats.py` (28.2 s, 38 events, 80.9/min, longest gap 2.7 s
+in s8, max 2 same component, 72 words), 22 fresh reel stills and a fresh carousel render from the current spec.json
+(most stills in `viewer/sb/` are from 12:33-12:34, before the on_screen_text trim at 12:35; `sb/s1c.png` still shows
+the removed "Iceberg ?" title line). Checked against `docs/build/storyboard-lessons.md` and the playbook.
+
+**Pacing:** passes every limit (first motion 0.0 s, gap 2.7 s ≤ 3, 80.9/min ≥ 30, max 2 in a row, the longest scene
+s5 is 6.4 s so interrupts stay inside 5-8 s). No pacing exceptions are granted. After fix M1 the total is about 29.7 s,
+still ≤ 30.
+
+**VD report item 1 (trimmed on_screen_text):** confirmed safe. All 36 fact-checked reel lines are still drawn. s2/s3
+chips draw name and note as two lines ("CSV" / "plain-text rows, comma-separated"), with the same words and no colon,
+and s7 repeats all ten verbatim. s1 "Iceberg ?" is drawn in the layer. The s4-s6 lines are drawn by props. The one
+exception is visibility, not presence: the s4 detail line appears about 0.1 s before the cut (see M1).
+
+**Payoff:** the end line "Files store data. Tables track files." is centred, large and held 2.7 s, so it works. The
+snapshot swap (s5, 4.0 s) is **not** the biggest moment yet. It is a layer glow plus a 22 px note, smaller than the
+title above it (lesson 1). **Frame 0:** hook complete, question, badge, counter and moving layer are all there, so it
+works as a cover, but the bottom 30% is empty and the tiles are small (lesson 4). **Carousel alone:** the story reads
+(cover → rows → columns → myth → layer → file vs table → takeaway), but slide 4's title contradicts the slide and
+the slide 5 diagram can't be read.
+
+| # | issue | scene | owner | fix | when |
+|---|---|---|---|---|---|
+| **M1** | Surprise not readable: s4 is 1.83 s on the timeline; correction lands at ~1.0 s, the detail line "Iceberg's spec allows Parquet, Avro or ORC files" is visible only ~0.1 s before the cut | s4-myth | visual-director | `duration_sec` 2.0 → 3.5 (correction held ≥ 2 s, detail ≥ 1.5 s). Nothing else changes; total ≈ 29.7 s | **must, before panel** |
+| **M2** | Signature swap is not the biggest moment (lesson 1): a glow plus a 22 px note | s5-layer | animator + visual-director | Animator: add a FileLayer step `stamp` (centre stamp, same look as the Comparison/RowHighlight stamp, one `ding`). VD: at 4.0 s stamp "atomic metadata swap" (a fragment of the checked s5 line), held to 5.8 s, then the ghost step | **must** |
+| **M3** | Accuracy implication: the `_delta_log` box stays inside the layer through the Iceberg and Hudi steps, so it reads as if Iceberg and Hudi keep a `_delta_log` (lesson 8) | s5, s6, carousel 5 | animator + visual-director | Animator: step field `log: null` fades the log box out (one cue). VD: set it on the s5 Iceberg step (3.4 s); s6 starts without the log; carousel slide 5 without the log | **must** |
+| **M4** | Reader glyph overlaps "…since a given time" (VD #2); the label runs edge to edge in small yellow type | s6-hudi | animator | Put the glyph left of the label (or the label above the glyph), keep 16 px clear, wrap the label to 2 lines at ≥ 30 px | **must** |
+| **M5** | Empty lower thirds and small diagrams (lesson 4, VD #3/#4/#5): frame 0/s1 bottom 30% empty; s5/s6 bottom 25-30% empty with 22 px notes; tile labels "part-0.parquet part-1.parquet" read as one string; s2/s3 strip chips small with the bottom third empty; carousel slide 5 diagram unreadable | s1, s2, s3, s5, s6, carousel 5 | animator + visual-director | Animator: `fit: "content"` on FileLayer and StorageLayout (scale to fill the anim zone; tiles about 1.5×, step-chip note ≥ 32 px, tile gap ≥ 28 px or labels wrap under each tile). VD: s1 tiles to ~60-75% of the frame height so the cover is full; carousel slide 5 = s6 end state (with the Hudi "changes" file, no log, no step chip) at full width, lines below | **must** |
+| **M6** | Carousel slide 4 title "Iceberg vs Parquet" (VD's wording, VD #6) frames them as rivals, which is the myth the slide crosses out | carousel 4 | visual-director → fact-checker | Title "So what is Iceberg?" (echoes the reel's "So what is it?"; no claim). Fact-checker text-only check | **must** |
+| S1 | Slide 2 lines are unnumbered while slides 3 and 5 are numbered 5-7 and 8-10, so 1-4 look missing | carousel 2 | visual-director | `start: 1` on lines 1-4; move "CSV gotcha: RFC 4180 is 'Informational', not a standard" to the slide `subtitle` (the scene kind renders it) | should |
+| S2 | Slide 3 dims order_id/customer with nothing on the slide saying why (the SUM line was cut; lesson 6) | carousel 3 | visual-director | Drop the `read` step on slide 3; show the plain column blocks | should |
+| S3 | "Myth" title plus the "MYTH" card label say the same word twice | s4 | visual-director | Remove the Callout `label` (keep the title as the colour-flip beat) | should |
+| S4 | After the Arrow lift the "on disk" lane is empty, which suggests the file left disk | s3 | animator | Leave a dimmed copy of the blocks in the on-disk lane when `tier: memory` | should |
+| S5 | "upsert" note floats above the layer, away from the update #2 / insert #4 tags; the "FILE FORMAT" region tag sits at the far left, away from the tiles | s5, s6 | animator | Anchor the note beside the tag stack; anchor the region tag to the tile row | should |
+| S6 | Slide 6 leader line ends on the "part-0.parquet" text | carousel 6 | animator | Anchor the annotation at the tile's top-right corner | should |
+| S7 | Stale stills in `viewer/sb/` (pre-trim); `carousel.urls` lists 6 slides for 7 | viewer/sb, spec | visual-director; renderer | VD: re-render `sb/` after fixes. Renderer: 7 urls at render | should (urls at render) |
+
+Kept as is: s7 cheat sheet (dense, sweep moves, all 10 verbatim), s8 EndCard (payoff line centred, series chip). The
+ending fades rather than cutting back to the hook, so the lesson 5 loop match does not apply. Re-run the stats and
+stills after M1-M5, then go to the panel preview.
 
 ## Capabilities needed
 Seven items. Two are new components, five are small extensions. All use brand tokens only (`partitionPalette`
