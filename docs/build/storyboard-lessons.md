@@ -18,3 +18,9 @@ Read before storyboarding any v2 piece. Each item cost a fix loop once.
    extra boxes read as "7 partitions").
 9. **Check the stats and stills yourself before handing off:** `scripts/engagement_stats.py`, frame 0,
    3 stills per scene, and the playbook limits.
+10. **Music sync can move your steps.** A v1 `music` block (0.5 s grid, written for another length)
+    snaps v2 steps late: counters cut off mid-count, last badges never appear. Until the composer
+    re-scores the piece, check the real timeline (`npm run -s timeline -- <spec> --json`), not the
+    authored `at` values. Composer: re-score every v2 piece after its storyboard (grid ≤ 0.25 s or sync off).
+11. **The cover must agree with the hook.** Frame 0 showing "Ben 0" under "Ben's orders total 65" is a
+    contradiction in the feed. Use a negative first-step `at` (or `startAt`) so frame 0 shows the hook's state.
