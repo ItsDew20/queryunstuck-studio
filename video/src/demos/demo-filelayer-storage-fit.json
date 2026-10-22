@@ -1,0 +1,446 @@
+{
+  "id": "qu-000",
+  "slug": "demo-filelayer-storage-fit",
+  "title": "FileLayer + StorageLayout: fit content, filesAt, log null, reader wrap, keepDiskCopy (engine demo)",
+  "format": "reel-list",
+  "pillar": "data-engineering",
+  "status": "storyboarded",
+  "scheduled_for": "2026-10-22T12:00:00+05:30",
+  "history": [],
+  "scenes": [
+    {
+      "id": "s1-hook",
+      "duration_sec": 2.0,
+      "on_screen_text": [
+        "Parquet is a file format. Iceberg is not.",
+        "So what is it?"
+      ],
+      "beat": "Hook, complete on frame 0 (no TitleCard). Contradiction + open question. Two Parquet file tiles (sample names part-0.parquet, part-1.parquet, 3 column stripes each) in the lower half; a dashed 'Iceberg ?' layer is already moving down on frame 0, stops ~70% of the way, '?' pulses, arrow stubs flicker twice. Badge 'N MUST-KNOW' + counter pill '0/10' top-left on frame 0.",
+      "component": "FileLayer",
+      "props": {
+        "badge": "N MUST-KNOW",
+        "counter": {
+          "value": 0,
+          "total": 10
+        },
+        "files": [
+          {
+            "id": "p0",
+            "label": "part-0.parquet"
+          },
+          {
+            "id": "p1",
+            "label": "part-1.parquet"
+          }
+        ],
+        "layer": {
+          "label": "Iceberg"
+        },
+        "layerAt": 0,
+        "teaser": true,
+        "idle": "pulse",
+        "fit": "content",
+        "filesAt": 0.62
+      }
+    },
+    {
+      "id": "s2-rows",
+      "duration_sec": 4.0,
+      "on_screen_text": [
+        "Row-based files",
+        "Row formats store whole records"
+      ],
+      "beat": "Tension 1, items 1-4. Mini 'orders' table (order_id, customer, amount; rows (1, A, 9.5) (2, B, 4.0) (3, A, 7.0)) flies cell by cell into one horizontal strip in record order, colours interleaved with record dividers (done by 0.6 s). Step chip every ~0.9 s: CSV, JSON, JSON Lines, Avro. At Avro a neutral 'schema' block slides into the front of the strip and pushes the chips right. Counter 1->4.",
+      "component": "StorageLayout",
+      "props": {
+        "badge": "N MUST-KNOW",
+        "counter": {
+          "value": 0,
+          "total": 10,
+          "steps": [
+            {
+              "at": 0.6,
+              "value": 1
+            },
+            {
+              "at": 1.5,
+              "value": 2
+            },
+            {
+              "at": 2.4,
+              "value": 3
+            },
+            {
+              "at": 3.3,
+              "value": 4
+            }
+          ]
+        },
+        "title": "orders",
+        "columns": [
+          "order_id",
+          "customer",
+          "amount"
+        ],
+        "rows": [
+          [
+            1,
+            "A",
+            9.5
+          ],
+          [
+            2,
+            "B",
+            "4.0"
+          ],
+          [
+            3,
+            "A",
+            "7.0"
+          ]
+        ],
+        "layout": "rows",
+        "idle": "pulse",
+        "steps": [
+          {
+            "at": 0.6,
+            "label": "CSV",
+            "note": "plain-text rows, comma-separated"
+          },
+          {
+            "at": 1.5,
+            "label": "JSON",
+            "note": "text format for structured data"
+          },
+          {
+            "at": 2.4,
+            "label": "JSON Lines",
+            "note": "one JSON value per line"
+          },
+          {
+            "at": 3.3,
+            "label": "Avro",
+            "note": "binary rows, schema embedded",
+            "header": "schema"
+          }
+        ],
+        "fit": "content"
+      }
+    },
+    {
+      "id": "s3-columns",
+      "duration_sec": 5.5,
+      "on_screen_text": [
+        "Parquet and ORC store columns on disk"
+      ],
+      "beat": "Reveal 1, items 5-7. Same strip, same data: 0.2 s every chip arcs to its column slot -> three solid colour blocks with brackets order_id / customer / amount (Parquet, ORC chips). 2.8 s the amount block brightens and scales up, the other two dim to 30% with a cursor sweep (visual only, NO text chip: the 'SUM(amount) can skip the other columns' line was cut per creative.md fallback because parquet.apache.org/docs/overview does not state it). 4.2 s strip lifts from the 'on disk' lane to the 'in memory' lane (Arrow chip). Counter 5->7.",
+      "component": "StorageLayout",
+      "props": {
+        "badge": "N MUST-KNOW",
+        "counter": {
+          "value": 4,
+          "total": 10,
+          "steps": [
+            {
+              "at": 0.3,
+              "value": 5
+            },
+            {
+              "at": 1.4,
+              "value": 6
+            },
+            {
+              "at": 4.2,
+              "value": 7
+            }
+          ]
+        },
+        "title": "orders",
+        "columns": [
+          "order_id",
+          "customer",
+          "amount"
+        ],
+        "rows": [
+          [
+            1,
+            "A",
+            9.5
+          ],
+          [
+            2,
+            "B",
+            "4.0"
+          ],
+          [
+            3,
+            "A",
+            "7.0"
+          ]
+        ],
+        "layout": "rows",
+        "showTable": false,
+        "idle": "pulse",
+        "steps": [
+          {
+            "at": -1,
+            "header": "schema"
+          },
+          {
+            "at": 0.3,
+            "label": "Parquet",
+            "note": "column-oriented file, built-in compression",
+            "layout": "columns",
+            "header": null
+          },
+          {
+            "at": 1.4,
+            "label": "ORC",
+            "note": "columnar file, created for Hive"
+          },
+          {
+            "at": 2.8,
+            "read": [
+              "amount"
+            ]
+          },
+          {
+            "at": 4.2,
+            "label": "Arrow",
+            "note": "columnar in memory, built for compute",
+            "read": null,
+            "tier": "memory"
+          }
+        ],
+        "fit": "content",
+        "keepDiskCopy": true
+      }
+    },
+    {
+      "id": "s5-layer",
+      "duration_sec": 6.5,
+      "on_screen_text": [
+        "Table formats: metadata over data files"
+      ],
+      "beat": "Reveal 2, SIGNATURE. Vertical stack: dashed table-format layer drops onto Parquet tiles part-0, part-1 at 0.2 s, pointer arrows draw (snapshot S1). 0.8 s small region tags pop: 'file format' on the tiles, 'table format' on the layer (labels from the checked v1 lines 'File format: how bytes sit in a file' / 'Table format: which files form the table'). 1.6 s Delta step: a '_delta_log' stack in the layer gains 'commit 1' (note line). 3.4 s Iceberg step: part-2.parquet slides up. 4.0 s ALL arrows switch to S2 (part-0, part-1, part-2) in ONE frame, layer flashes. 4.8 s S1 arrows remain as dashed ghosts labelled 'S1 · time travel'. Counter 8->9.",
+      "narration": "A table format is metadata over data files. Delta keeps an ACID transaction log. Iceberg commits each write as a new snapshot, with one atomic metadata swap, and the old one is still there for time travel.",
+      "component": "FileLayer",
+      "props": {
+        "badge": "N MUST-KNOW",
+        "counter": {
+          "value": 7,
+          "total": 10,
+          "steps": [
+            {
+              "at": 1.6,
+              "value": 8
+            },
+            {
+              "at": 3.4,
+              "value": 9
+            }
+          ]
+        },
+        "files": [
+          {
+            "id": "p0",
+            "label": "part-0.parquet"
+          },
+          {
+            "id": "p1",
+            "label": "part-1.parquet"
+          },
+          {
+            "id": "p2",
+            "label": "part-2.parquet",
+            "hidden": true
+          },
+          {
+            "id": "p3",
+            "label": "changes",
+            "stripes": 3,
+            "hidden": true
+          }
+        ],
+        "layer": {
+          "label": "Table format"
+        },
+        "layerAt": 0.2,
+        "snapshots": [
+          {
+            "id": "s1",
+            "label": "S1",
+            "files": [
+              "p0",
+              "p1"
+            ]
+          },
+          {
+            "id": "s2",
+            "label": "S2",
+            "files": [
+              "p0",
+              "p1",
+              "p2"
+            ]
+          }
+        ],
+        "snapshot": "s1",
+        "log": {
+          "title": "_delta_log"
+        },
+        "regionTags": {
+          "files": "file format",
+          "layer": "table format"
+        },
+        "idle": "pulse",
+        "steps": [
+          {
+            "at": 1.6,
+            "label": "Delta Lake: ACID transaction log",
+            "note": "Readers see a consistent snapshot",
+            "logEntry": "commit 1"
+          },
+          {
+            "at": 3.4,
+            "label": "Iceberg: snapshots, schema evolution, time travel",
+            "note": "A write commits a new snapshot via atomic metadata swap",
+            "addFiles": [
+              "p2"
+            ],
+            "log": null
+          },
+          {
+            "at": 4.0,
+            "snapshot": "s2"
+          },
+          {
+            "at": 4.8,
+            "ghost": {
+              "snapshot": "s1",
+              "label": "S1 · time travel"
+            }
+          }
+        ],
+        "fit": "content"
+      }
+    },
+    {
+      "id": "s6-hudi",
+      "duration_sec": 4.0,
+      "on_screen_text": [
+        "Table formats: metadata over data files"
+      ],
+      "beat": "Payoff, item 10. Continuation: opens in s5's end state (same files and layer). 0.3 s Hudi chip. 0.9 s a small new 'changes' file slides in with tags 'update #2' and 'insert #4' under the label 'upsert'. 1.6 s a reader glyph labelled 'Hudi incremental query: new data since a given time' enters from the right; its arrow travels only to the new file, older tiles dim. Counter 10/10 with a tick burst. The upsert tags and reader label are sourced (Hudi write_operations, table_types; added 2026-10-22).",
+      "narration": "Hudi does upserts and deletes, and a Hudi incremental query reads only new data since a given time.",
+      "component": "FileLayer",
+      "props": {
+        "badge": "N MUST-KNOW",
+        "counter": {
+          "value": 9,
+          "total": 10,
+          "steps": [
+            {
+              "at": 0.3,
+              "value": 10
+            }
+          ]
+        },
+        "files": [
+          {
+            "id": "p0",
+            "label": "part-0.parquet"
+          },
+          {
+            "id": "p1",
+            "label": "part-1.parquet"
+          },
+          {
+            "id": "p2",
+            "label": "part-2.parquet",
+            "hidden": true
+          },
+          {
+            "id": "p3",
+            "label": "changes",
+            "stripes": 3,
+            "hidden": true
+          }
+        ],
+        "layer": {
+          "label": "Table format"
+        },
+        "layerAt": -1,
+        "snapshots": [
+          {
+            "id": "s1",
+            "label": "S1",
+            "files": [
+              "p0",
+              "p1"
+            ]
+          },
+          {
+            "id": "s2",
+            "label": "S2",
+            "files": [
+              "p0",
+              "p1",
+              "p2"
+            ]
+          }
+        ],
+        "snapshot": "s2",
+        "regionTags": {
+          "files": "file format",
+          "layer": "table format"
+        },
+        "idle": "pulse",
+        "steps": [
+          {
+            "at": -1,
+            "addFiles": [
+              "p2"
+            ],
+            "snapshot": "s2",
+            "ghost": {
+              "snapshot": "s1",
+              "label": "S1 · time travel"
+            }
+          },
+          {
+            "at": 0.3,
+            "label": "Hudi: upserts, deletes, incremental processing"
+          },
+          {
+            "at": 0.9,
+            "note": "upsert",
+            "addFiles": [
+              "p3"
+            ],
+            "tagFiles": [
+              {
+                "id": "p3",
+                "text": "update #2"
+              },
+              {
+                "id": "p3",
+                "text": "insert #4"
+              }
+            ]
+          },
+          {
+            "at": 1.7,
+            "reader": {
+              "label": "Hudi incremental query: new data since a given time",
+              "files": [
+                "p3"
+              ]
+            }
+          }
+        ],
+        "fit": "content"
+      }
+    }
+  ]
+}
