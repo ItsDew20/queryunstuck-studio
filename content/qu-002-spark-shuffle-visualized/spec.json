@@ -14,7 +14,7 @@
     "One groupBy, and every row in your cluster changes machines.",
     "What actually happens between Spark stages? Watch the rows move."
   ],
-  "target_duration_sec": 39,
+  "target_duration_sec": 39.0,
   "scheduled_for": "2026-10-22T19:00:00+05:30",
   "render": {
     "reel_url": "https://media.queryunstuck.in/qu-002/reel.mp4",
@@ -205,6 +205,12 @@
       "agent": "audience-panel",
       "action": "viewer preview (v2): VIEWER FAIL",
       "note": "Preview of v2 storyboard (unrendered; 50 stills + 0.25-scale muted contact sheets in viewer/preview). Mean overall 6.3 (v1 final 5.3), hook 7.3 (Fresher 8, Working DE 6, Switcher 8), stops 3/3, finish 2/3. All pacing limits pass (first event 0.5 s, longest static 1.6 s, gap 2.5 s, 110.8 events/min, run 2). Fails on Working DE hook < 7 and mean overall < 7. Top fixes: M1 big centred answer reveal; s8 loop rebuild (M4 + rewind contradicts thesis, overlaps); scope/cut broadcast (no join in a GROUP BY reel); s6 M2/M3 + merge mustn't read as a count; teaser during guess freeze for Working DE. Fresh vs v1/qu-003/qu-004; don't post back to back with qu-001 v2 (same Interview Q opener). Preview loop 1 of 2. Status unchanged."
+    },
+    {
+      "at": "2026-10-22T12:25:51+05:30",
+      "agent": "orchestrator",
+      "action": "script change (viewer preview loop 1)",
+      "note": "Per viewer.md Preview fix 3: s7-broadcast cut (a GROUP BY reel never shows a join, so broadcast read as a fix for this shuffle); its 4 s moved to s3 (6 -> 7.5 s, room for the 'Both.' payoff) and s6 (5 -> 7.5 s, signature 3 -> 200). Fix 5: s1 teaser line 'Then: Spark SQL default: 200' reuses the fact-checked s6 line verbatim with an editorial 'Then:'. Total 39.0 s. Visual-director to re-time s3/s6 props; s7 sources stay in sources[] (unused)."
     }
   ],
   "sources": [
@@ -299,7 +305,8 @@
       "duration_sec": 6,
       "on_screen_text": [
         "Interview Q: who moves the rows in a Spark shuffle?",
-        "GROUP BY customer_id"
+        "GROUP BY customer_id",
+        "Then: Spark SQL default: 200"
       ],
       "beat": "Hook + guess freeze. Series badge 'INTERVIEW Q'. Full-bleed grid P0-P2 with 9 chips drawn on frame 0, jitter from 0.1; A/B/C pulse at 0.4/1.1/1.8; dashed 'must meet' links on the A chips at 2.3. Grid caption '9 orders, 3 partitions' then 'All A rows must meet'. At 3.0 guess overlay dims the grid to 40%: 'Pause and guess' / 'Map tasks?' / 'Reduce tasks?', 3-2-1 ring (ticks 3/4/5), pop at 5.9.",
       "narration": "Interview question: who moves the rows in a Spark shuffle? Every A row has to meet. Pause and guess. Map tasks, or reduce tasks?",
@@ -539,7 +546,7 @@
     },
     {
       "id": "s3-reduce",
-      "duration_sec": 6,
+      "duration_sec": 7.5,
       "on_screen_text": [
         "Reduce side: fetch your blocks",
         "Each task pulls its blocks from the map outputs",
@@ -1014,7 +1021,7 @@
     },
     {
       "id": "s6-check-200",
-      "duration_sec": 5,
+      "duration_sec": 7.5,
       "on_screen_text": [
         "What to check: shuffle partitions",
         "Spark SQL default: 200",
@@ -1119,109 +1126,6 @@
             ]
           ]
         }
-      }
-    },
-    {
-      "id": "s7-broadcast",
-      "duration_sec": 4,
-      "on_screen_text": [
-        "Small side? Broadcast it (auto ≤ 10 MB by default)",
-        "Big side stays put"
-      ],
-      "beat": "Fix. FlowGraph: 'small table' top centre, executor 1/2/3 at the bottom each holding a big-table chip. Copies fan out at 0.4/0.85/1.3; 2.0 'stays put' badge on each big-table chip; 2.8 '≤ 10 MB' badge on the small table.",
-      "narration": "Small side? Broadcast it. Up to 10 megabytes is automatic by default. The big side stays put.",
-      "component": "FlowGraph",
-      "props": {
-        "badge": "INTERVIEW Q",
-        "nodes": [
-          {
-            "id": "small",
-            "label": "small table",
-            "icon": "table",
-            "x": 0.5,
-            "y": 0.05,
-            "tone": "active"
-          },
-          {
-            "id": "e0",
-            "label": "exec 1",
-            "sublabel": "big table",
-            "icon": "task",
-            "x": 0.17,
-            "y": 0.5
-          },
-          {
-            "id": "e1",
-            "label": "exec 2",
-            "sublabel": "big table",
-            "icon": "task",
-            "x": 0.83,
-            "y": 0.5
-          },
-          {
-            "id": "e2",
-            "label": "exec 3",
-            "sublabel": "big table",
-            "icon": "task",
-            "x": 0.5,
-            "y": 0.88
-          }
-        ],
-        "edges": [
-          {
-            "from": "small",
-            "to": "e0",
-            "payload": [
-              "copy"
-            ],
-            "colorIndex": 0,
-            "at": 0.4
-          },
-          {
-            "from": "small",
-            "to": "e1",
-            "payload": [
-              "copy"
-            ],
-            "colorIndex": 0,
-            "at": 0.85
-          },
-          {
-            "from": "small",
-            "to": "e2",
-            "payload": [
-              "copy"
-            ],
-            "colorIndex": 0,
-            "at": 1.3
-          }
-        ],
-        "badges": [
-          {
-            "target": "e0",
-            "text": "stays put",
-            "tone": "match",
-            "at": 2.0
-          },
-          {
-            "target": "e1",
-            "text": "stays put",
-            "tone": "match",
-            "at": 2.15
-          },
-          {
-            "target": "e2",
-            "text": "stays put",
-            "tone": "match",
-            "at": 2.3
-          },
-          {
-            "target": "small",
-            "text": "≤ 10 MB",
-            "tone": "active",
-            "at": 2.8
-          }
-        ]
       }
     },
     {
