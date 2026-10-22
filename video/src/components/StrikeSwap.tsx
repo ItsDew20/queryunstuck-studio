@@ -86,13 +86,14 @@ export const StrikeSwap: React.FC<StrikeSwapProps> = ({
 
   const maxW = width * 0.92;
   const fromFs = claimSize(from, maxW, 230, 64) * s;
-  const toFs = claimSize(to, maxW, 230, 56) * s;
   const toColor = stateColor(toTone);
 
   const labelH = label ? 90 * s : 0;
-  const fromY0 = labelH + (height - labelH) * 0.36;
-  const fromY1 = labelH + (height - labelH) * 0.14;
-  const toY = labelH + (height - labelH) * 0.5;
+  // `to` and its note take the lower ~70% of the box; `from` parks above it.
+  const fromY0 = labelH + (height - labelH) * 0.42;
+  const fromY1 = labelH + (height - labelH) * 0.13;
+  const toY = labelH + (height - labelH) * 0.3;
+  const toFs = Math.min(claimSize(to, maxW, 230, 56) * s, (height - labelH) * 0.3);
 
   return (
     <div style={{ position: "absolute", inset: 0 }}>
@@ -182,7 +183,7 @@ export const StrikeSwap: React.FC<StrikeSwapProps> = ({
               textAlign: "center",
               fontFamily: fonts.body,
               fontWeight: 600,
-              fontSize: 38 * s,
+              fontSize: 34 * s,
               lineHeight: 1.3,
               color: colors.textMuted,
               opacity: noteP,

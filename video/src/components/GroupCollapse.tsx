@@ -416,7 +416,7 @@ export const GroupCollapse: React.FC<GroupCollapseProps> = (props) => {
                     alignItems: "center",
                     whiteSpace: "nowrap",
                     fontFamily: fonts.code,
-                    fontSize: 30 * s,
+                    fontSize: 26 * s,
                     color: colors.textMuted,
                     opacity: progress(frame, T.mergeStarts[gi], 8) * (g.passes ? 1 : 1 - closeP),
                   }}

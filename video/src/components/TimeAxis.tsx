@@ -143,6 +143,8 @@ const MORPH = 18;
 const RUN = 18;
 
 const BEFORE = -100000;
+/** "Never happens" frame: finite, so it is safe inside interpolate(). */
+const NEVER = 1e9;
 
 /** Snap a set of frames to the beat grid in time order, keeping each one's identity. */
 const snapAll = (frames: number[], grid: Grid | undefined, d: number): number[] => {
@@ -209,6 +211,21 @@ export const timeAxisTiming = (p: TimeAxisProps, fps: number, d: number, grid?: 
     }
   }
   const cursorFirst = cursorChanges.length ? cursorChanges[0].frame : Infinity;
+  // Max event time seen when each cursor-lane marker arrived (itself included), in arrival order:
+  // the same rule as MAX(event_time) OVER (ORDER BY ingest_time). Markers are judged against it.
+  const seenAtArrival = markers.map(() => -Infinity);
+  if (p.cursor) {
+    const li = laneOf(p.cursor.lane);
+    let max = -Infinity;
+    markers
+      .map((_, i) => i)
+      .filter((i) => laneIdx[i] === li)
+      .sort((a, b) => appear[a] - appear[b] || a - b)
+      .forEach((i) => {
+        max = Math.max(max, tOf[i]);
+        seenAtArrival[i] = max;
+      });
+  }
   /** Target max at frame f (undefined before the first visible marker). */
   const cursorTarget = (f: number) => {
     let t: number | undefined;
@@ -229,26 +246,26 @@ export const timeAxisTiming = (p: TimeAxisProps, fps: number, d: number, grid?: 
 
   const thresholds = p.thresholds ?? [];
   const thrRaw = snapAll(thresholds.map((th) => sec(th.at ?? 0)!), grid, d);
-  const thrAt = thrRaw.map((f) => (Number.isFinite(cursorFirst) ? Math.max(f, cursorFirst) : Infinity));
+  const thrAt = thrRaw.map((f) => (Number.isFinite(cursorFirst) ? Math.max(f, cursorFirst) : NEVER));
 
   const windows = p.windows ?? [];
   const winAt = snapAll(windows.map((w) => sec(w.at ?? 0)!), grid, d);
-  const winClose = windows.map((w) => (w.closeAt !== undefined ? snapToGrid([sec(w.closeAt)!], grid, d)[0] : Infinity));
+  const winClose = windows.map((w) => (w.closeAt !== undefined ? snapToGrid([sec(w.closeAt)!], grid, d)[0] : NEVER));
 
   const buckets = p.buckets ?? [];
   const bucketAt = buckets.map((b) => sec(b.at ?? 0)!);
 
   const spans = p.spans ?? [];
   const spanAt = snapAll(spans.map((s) => sec(s.at)!), grid, d);
-  const spanStrike = spans.map((s) => (s.strikeAt !== undefined ? snapToGrid([sec(s.strikeAt)!], grid, d)[0] : Infinity));
-  const spanMorph = spans.map((s) => (s.morph ? snapToGrid([sec(s.morph.at)!], grid, d)[0] : Infinity));
+  const spanStrike = spans.map((s) => (s.strikeAt !== undefined ? snapToGrid([sec(s.strikeAt)!], grid, d)[0] : NEVER));
+  const spanMorph = spans.map((s) => (s.morph ? snapToGrid([sec(s.morph.at)!], grid, d)[0] : NEVER));
 
   const runs = p.runs ?? [];
   const runAt = snapAll(runs.map((r) => sec(r.at)!), grid, d);
   const badges = p.badges ?? [];
   const badgeAt = snapAll(badges.map((b) => sec(b.at)!), grid, d);
 
-  const finite = (xs: number[]) => xs.filter((x) => Number.isFinite(x));
+  const finite = (xs: number[]) => xs.filter((x) => x < NEVER);
   const lastEvent = Math.max(
     0,
     ...finite(appear).map((f) => f + POP),
@@ -275,6 +292,7 @@ export const timeAxisTiming = (p: TimeAxisProps, fps: number, d: number, grid?: 
     clockAt,
     cursorChanges,
     cursorFirst,
+    seenAtArrival,
     cursorTarget,
     cursorDrawn,
     thrAt,
@@ -315,9 +333,13 @@ export const TimeAxis: React.FC<TimeAxisProps> = (props) => {
   // Vertical layout: chip rows on top, lanes, tick labels at the bottom.
   const ROW = 58 * s;
   const chipRows = (cursor ? 1 : 0) + thresholds.length + (clock ? 1 : 0);
-  const top = Math.max(50 * s, 20 * s + chipRows * ROW);
-  const bottom = height - 64 * s;
-  const laneH = (bottom - top) / lanes.length;
+  // The block (chip rows + lanes + tick labels) is centred; lanes are at most 300 px apart.
+  const chipBand = Math.max(50 * s, 20 * s + chipRows * ROW);
+  const tickBand = 64 * s;
+  const lanesH = Math.min(height - chipBand - tickBand, lanes.length * 300 * s);
+  const top = Math.max(0, (height - chipBand - lanesH - tickBand) / 2) + chipBand;
+  const bottom = top + lanesH;
+  const laneH = lanesH / lanes.length;
   const laneY = (i: number) => top + (i + 0.62) * laneH;
   const rowY = (k: number) => top - 34 * s - k * ROW; // k = 0 is the row nearest the lanes
   const clockRow = (cursor ? 1 : 0) + thresholds.length;
@@ -359,8 +381,8 @@ export const TimeAxis: React.FC<TimeAxisProps> = (props) => {
     if (T.laneIdx[i] !== cursorLane) return undefined;
     const k = activeThr(f);
     if (k < 0) return undefined;
-    const wm = watermarkAt(T, thresholds, k, f)!;
-    return T.tOf[i] > wm ? semantic.match : semantic.pending;
+    // Guaranteed if it was less late than the threshold when it arrived; otherwise best effort.
+    return T.tOf[i] > T.seenAtArrival[i] - thresholds[k].seconds ? semantic.match : semantic.pending;
   };
   const markerColor = (i: number) => {
     const m = markers[i];
@@ -467,7 +489,7 @@ export const TimeAxis: React.FC<TimeAxisProps> = (props) => {
           }}
         />
         {w.label ? (
-          <div style={{ position: "absolute", left: 10 * s, top: 8 * s, fontFamily: fonts.code, fontSize: 24 * s, color: colors.accent, whiteSpace: "nowrap" }}>
+          <div style={{ position: "absolute", left: 10 * s, bottom: 8 * s, fontFamily: fonts.code, fontSize: 24 * s, color: colors.accent, whiteSpace: "nowrap" }}>
             {w.label}
           </div>
         ) : null}
@@ -490,7 +512,7 @@ export const TimeAxis: React.FC<TimeAxisProps> = (props) => {
     const done = progress(frame, T.runAt[k] + RUN, 8);
     if (done > 0)
       els.push(
-        <div key={`rl${k}`} style={chip(r.label, colors.accent, { left: clampX(x1 - chipW(r.label) / 2, r.label), top: y0 + 22 * s, opacity: done })}>
+        <div key={`rl${k}`} style={chip(r.label, colors.accent, { left: clampX(x1 - chipW(r.label) / 2, r.label), top: laneY(li) + 52 * s, opacity: done })}>
           {r.label}
         </div>,
       );
@@ -566,7 +588,10 @@ export const TimeAxis: React.FC<TimeAxisProps> = (props) => {
     const xa = xOf(ta);
     const xb = mix(xa, xOf(tb), drawP);
     const morphed = frame >= T.spanMorph[k];
-    const struck = progress(frame, T.spanStrike[k], STRIKE_FRAMES) * (1 - progress(frame, T.spanMorph[k], 6));
+    // The strike draws in, then fades (it clears) when the span morphs.
+    const strikeDrawn = progress(frame, T.spanStrike[k], STRIKE_FRAMES);
+    const strikeClear = 1 - progress(frame, T.spanMorph[k], 6);
+    const struck = strikeDrawn * strikeClear;
     const dur = morphed ? mix(A.b - A.a, B.b - B.a, mp) : (A.b - A.a) * drawP;
     const custom = morphed && mp > 0.5 ? sp.morph?.label : sp.label;
     const text = custom !== undefined ? custom : fmtDuration(dur);
@@ -581,13 +606,15 @@ export const TimeAxis: React.FC<TimeAxisProps> = (props) => {
           <div style={chip(text, tone, { left: clampX((xa + xb) / 2, text), top: y + 38 * s, fontSize: 28 * s })}>
             <span style={{ position: "relative", display: "inline-block" }}>
               {text}
-              <Strike progress={struck} thickness={5 * s} />
+              <span style={{ opacity: strikeClear }}>
+                <Strike progress={strikeDrawn} thickness={5 * s} />
+              </span>
             </span>
           </div>
         ) : null}
         {struck > 0 ? (
-          <div style={{ position: "absolute", left: xa, top: y - 20 * s, width: xb - xa, height: 40 * s }}>
-            <Strike progress={struck} thickness={6 * s} angle={0} />
+          <div style={{ position: "absolute", left: xa, top: y - 20 * s, width: xb - xa, height: 40 * s, opacity: strikeClear }}>
+            <Strike progress={strikeDrawn} thickness={6 * s} angle={0} />
           </div>
         ) : null}
       </div>,
@@ -722,9 +749,12 @@ export const TimeAxis: React.FC<TimeAxisProps> = (props) => {
     const si = spans.findIndex((sp) => sp.id === b.target);
     let tx: number;
     let ty: number;
+    let cyOverride: number | undefined;
     if (mi >= 0) {
       tx = xOf(T.tOf[mi]);
       ty = laneY(T.laneIdx[mi]) - 16 * s;
+      // above the marker's label stack
+      cyOverride = laneY(T.laneIdx[mi]) - (40 + (markers[mi].label ? levels[mi] + 1 : 0) * 30 + 34) * s;
     } else if (si >= 0) {
       const sp = spans[si];
       const morphed = sp.morph && frame >= T.spanMorph[si];
@@ -733,7 +763,7 @@ export const TimeAxis: React.FC<TimeAxisProps> = (props) => {
       ty = laneY(T.laneOf(ends.lane ?? sp.lane)) + 30 * s;
     } else return;
     const color = b.tone ? stateColor(b.tone) : colors.accent;
-    const cyB = Math.max(rowY(0), ty - 110 * s);
+    const cyB = cyOverride ?? Math.max(rowY(0), ty - 110 * s);
     els.push(
       <div key={`bl${k}`} style={{ position: "absolute", left: tx - 1.5 * s, top: cyB + 18 * s, width: 3 * s, height: Math.max(0, ty - cyB - 18 * s), background: color, opacity: op, zIndex: 4 }} />,
       <div key={`bc${k}`} style={chip(b.text, color, { left: clampX(tx, b.text), top: cyB, opacity: op, zIndex: 4, transform: `translate(-50%, -50%) scale(${mix(0.8, 1, op)})` })}>
@@ -759,9 +789,9 @@ export const timeAxisCues: CueFn<TimeAxisProps> = (props, { fps, durationInFrame
     if (T.appear[i] >= 0) out.push(ordered ? { frame: T.appear[i], ...noteFor(T.rank[i]) } : { frame: T.appear[i], sound: "pop" });
   });
   T.cursorChanges.forEach((c) => out.push({ frame: c.frame, sound: "glide" }));
-  T.thrAt.forEach((f) => Number.isFinite(f) && out.push({ frame: f, sound: "slide" }));
+  T.thrAt.forEach((f) => f < NEVER && out.push({ frame: f, sound: "slide" }));
   T.winAt.forEach((f) => out.push({ frame: f, sound: "pop" }));
-  T.winClose.forEach((f) => Number.isFinite(f) && out.push({ frame: f, sound: "snap" }));
+  T.winClose.forEach((f) => f < NEVER && out.push({ frame: f, sound: "snap" }));
   (props.buckets ?? []).forEach((b, k) => {
     const li = T.laneOf(b.lane);
     const at = T.bucketAt[k];
@@ -774,8 +804,8 @@ export const timeAxisCues: CueFn<TimeAxisProps> = (props, { fps, durationInFrame
     if (before) out.push({ frame: at, sound: "tick" });
   });
   T.spanAt.forEach((f) => out.push({ frame: f, sound: "slide" }));
-  T.spanStrike.forEach((f) => Number.isFinite(f) && out.push(strikeCue(f)));
-  T.spanMorph.forEach((f) => Number.isFinite(f) && out.push({ frame: f, sound: "swoosh" }));
+  T.spanStrike.forEach((f) => f < NEVER && out.push(strikeCue(f)));
+  T.spanMorph.forEach((f) => f < NEVER && out.push({ frame: f, sound: "swoosh" }));
   T.runAt.forEach((f) => out.push({ frame: f, sound: "swoosh" }, { frame: f + RUN, sound: "chime" }));
   (props.badges ?? []).forEach((b, k) => out.push({ frame: T.badgeAt[k], sound: b.tone === "noMatch" ? "buzz" : "sparkle" }));
   if (props.clock) out.push({ frame: Math.round(props.clock.start * fps), sound: "tick" });
