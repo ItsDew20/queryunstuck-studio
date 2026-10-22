@@ -38,7 +38,10 @@ skips the end fade, so a looping piece can end on a full frame without an EndCar
 A scene never fades through the empty background. The outgoing scene keeps drawing for `XFADE`
 (8) frames after its slot while the incoming scene fades in on top of it; parts that carry on
 (continuation tables, code panels, and the persistent overlays below) are drawn only by the incoming
-scene, at full opacity. Timing and cues are unchanged by this: only the 8 frames around each change look different.
+scene, at full opacity. Text zones (the title or lower third, and a code panel that doesn't carry on) never
+overprint: the outgoing one is gone by the middle of the overlap (4 frames) and the incoming one fades in over
+the second half. Components keep the full 8-frame crossfade. Timing and cues are unchanged by this: only the
+8 frames around each change look different.
 
 ### Reserved props (v2 engine): overlays, layout, clock
 These keys in `scene.props` are handled by `FromSpec` (timing helpers in `lib/reserved.ts`, visuals in
@@ -53,10 +56,10 @@ component gets its props. Overlays draw over any non-full-frame component (CodeP
 | `tile` | `{label, steps: [{at?, value, tone?, strike?, note?}], position?: "right" \| "topRight"}` | Dashboard metric card. `right` (default without `code_block`) is vertically centred; `topRight` (default with one) is top-aligned. Either way the component narrows so the tile never covers it. Value rolls like an odometer; `strike: true` strikes the old value first; `note` pops a chip under it. After the last step the value breathes (unless the component's `idle` is `"none"`) | roll `tick` (`ding` when the new tone is `match`), strike `thud`, note `pop` |
 | `spotlight` | `{total, badge?, items: [{at?, n, term, def, note?}]}` | Lower-third term card (bottom zone; the component box shrinks to make room) plus a `badge · n/total` chip that ticks and turns `match` at `n = total`. `n` carries across scenes. An `on_screen_text` line equal to `"<n>. <term>: <def>"` is drawn only through the spotlight | `note` rising with `n`; `ding` at `n = total` |
 | `guess` | `{at, options (≤ 3), seconds? (3), prompt? ("Pause and guess"), persist? (true), speaker?, pointAt?}` or `null` | Dims the component to 40% (it keeps animating) and shows a countdown panel: prompt, `GuessRing` from `lib/guess.tsx` (drains every frame, N→1), option chips. Then the options shrink into a **guess bar** at the top of the anim box, and the component glides down to make room. The bar persists into later scenes until a scene sets `guess: null`; `persist: false` drops it at the scene end. `speaker` draws the prompt as a speech bubble with that chip, its tail pointing at the options or at option `pointAt` | `guessCues`: `tick` per second, `ding` at the end |
-| `stamp` | `{at, text?, tone? ("noMatch"), option?, strike?}` or a list | With `option` (and a guess bar): lands on that bar chip, or with `strike: true` crosses it out (`lib/strike.tsx`). Bar stamps carry with the bar. Without `option`: slams into the centre of the anim box (scale 1.3 → 1, short shake) | `ding` (match) / `thud` (noMatch, strikes) / `pop` (active) |
+| `stamp` | `{at, text?, tone? ("noMatch"), option?, strike?}` or a list | With `option` (and a guess bar): a sticker (≥ 40 px portrait, 34 px landscape) hangs from that bar chip's bottom edge, or with `strike: true` crosses it out (`lib/strike.tsx`). Bar stamps carry with the bar. Without `option`: **the payoff**: slams into the centre of the component box, large (120–168 px portrait, 96–140 px landscape; words wrap onto up to 3 lines rather than drop below the minimum), scale-pop 1.6 → 0.94 → 1, a short shake, a soft dim behind it, and a tone glow that breathes while it holds to the scene end. Several centre stamps split the box into equal bands | `ding` (match) / `thud` (noMatch, strikes) / `pop` (active) |
 | `camera` | `[{at, to: {x?, y?, scale?}, dur? (0.6)}]` | Pan/zoom of the anim box (plus a tile): `x, y` = focus point 0..1, `scale` 1–2.5, ease in-out; `scale: 1` returns. A negative `at` starts the scene already zoomed | `glide` per move |
 | `lineAt` | `number[]` | Reveal time (s) for each supporting line `on_screen_text[1..]` (default: the usual stagger at the start). Space is reserved, so nothing jumps | `pop` per line after 0 |
-| `layout` | `"standard" \| "codeTop" \| "fullBleed"` | `codeTop`: the code panel sits above the component. `fullBleed`: no title zone; the component fills the safe area, `on_screen_text[0]` is a large lower third and the other lines are caption chips. On a continuation the table glides to its new box. Other values (e.g. StorageLayout's `"rows"`) are left to the component | – |
+| `layout` | `"standard" \| "codeTop" \| "fullBleed"` | `codeTop`: the code panel sits above the component. `fullBleed`: no title zone; `on_screen_text[0]` is a large lower third and the other lines are caption chips, in their own band at the bottom of the safe area (above a spotlight, if any; height from `lowerThirdLayout`). The component is laid out only in the area above that band, with no scrim over it. On a continuation the table glides to its new box. Other values (e.g. StorageLayout's `"rows"`) are left to the component | – |
 | `startAt` | seconds | The component's clock starts this far in, so frame 0 shows a built state; its cues before that are dropped. Overlays keep scene time. Components must read time through `useScene()` | – |
 
 `stamp` is a component prop for `Comparison` and `StrikeSwap`, so on those scenes it is passed through
@@ -342,15 +345,17 @@ camera, shown nodes).
 | `moveAt` | number | ⅓ of the scene | Seconds when the move starts. Negative = already moved (continuations) |
 | `moveSpan` | number | `0.35` | Fraction of the scene (0.1–0.8) over which partition-crossing moves are staggered |
 | `colorByDestination` | boolean | `true` | `false` = source colour until halfway |
-| `maxInFlight` | number | – (v1 motion) | **Crossing fix**, v2 specs set `2`. Crossers travel on separate arcs (lanes), land below their target's original stack, never overlap another chip in flight on any frame (departures pushed later until clear), fly opaque with a background-coloured outline, then each column compacts upwards. End order per partition: stayers, then arrivals, each in item order |
-| `fit` | `"box" \| "content"` | `"box"` | `content`: columns hug their stacks and the grid is centred (v1 filled the box) |
+| `maxInFlight` | number | – (v1 motion) | **Collision-free moves**, v2 specs set `2`. A short sequence of moves is searched on the grid's cells (columns × rows plus 2 empty transit rows under the stacks; the bins grow to show them while chips move, inside the grid), each chip following free adjacent cells; a chip whose goal is still taken first steps aside. Every cell is reserved only while a chip touches it, so no two chips overlap on any frame and none leaves the grid. At most `maxInFlight` move at once; crossings depart at least the swoosh gap (and `moveSpan × duration / crossings`) apart. Chips keep their **origin colour** while waiting and moving and take the destination colour as they land. After the last landing the bins ease to the end-state row count, so the last frame equals a freshly drawn grid of the end state. If the plan would overrun the scene it is compressed in time (the engine may then stretch the scene for the swoosh gap). End order per partition: stayers, then arrivals, each in item order, unless items set `toSlot` |
+| `fit` | `"box" \| "content"` | `"box"` | `content`: columns hug their stacks and the grid is centred (v1 filled the box). Chips may grow past the 84 px cap up to 150 px to use the box height (type grows with them, up to 1.6×); with `maxInFlight` the grid is centred on the end state and grows downwards. With `expand`, the expanded columns use the full box height |
+| `enter` | `"stagger" \| "none"` | `"stagger"` | `none`: headers and items are drawn on frame 0, no appear ticks. Use it to start a scene in a carried-over state (e.g. R0–R2 grouped) that then moves |
+| `items[].toSlot` | number | – | `maxInFlight` only: the item's end slot in its column (others fill the remaining slots in the default order) |
 | `idle` | `"none" \| "jitter"` | `"none"` | Items not moving wobble ±3 px at ~1.5 Hz (seeded per item) from frame 1 |
 | `pulse` | `{key, at, until?}[]` | `[]` | Accent ring pulse (scale 1 → 1.08, glow, 0.6 s period) on items with that key |
 | `links` | `{key, at}[]` | `[]` | Dashed connector drawn through all items of the key over 0.4 s; stays |
 | `tag` | `{targets, start?, span?, sortAt?, fileAt?, fileLabel?}` | – | **Tag-in-place:** items never leave their column. Over `span` s from `start` each item gets a `→targets[to]` badge and recolours to `partitionPalette[to]`; at `sortAt` items re-order in their column by `to`; at `fileAt` an outline snaps round each column's stack labelled `fileLabel` (default "map output") |
 | `relabelAt` + `relabelTo` | number + string[] | – | Column headers flip (0.3 s) to new labels |
 | `expand` | `{at, total, slots, counterLabel?, dur?}` | – | Pull back to `total` columns (200 fit portrait at ≥ 3 px). Existing columns move to `slots`, chips shrink to glowing dots, new columns draw muted; a counter chip `"{counterLabel} {n}"` counts up over `dur` (1.2 s) |
-| `coalesce` | `{at, groups: [from, to][]}` | – | Each inclusive index range (in expanded space when expanded) merges into one wider accent column (0.5 s). Ranges are explicit, not computed |
+| `coalesce` | `{at, groups: [from, to][]}` | – | Each inclusive index range (in expanded space when expanded) merges into one wider column (0.5 s), drawn **muted** (`textMuted` outline, surface fill) so the partition-coloured data columns stay the focus and the merged blocks don't read as extra partitions. Ranges are explicit, not computed |
 | `light` | `{at, partitions: number[] \| "all", state: SemanticState \| "dim", sweep?}[]` | `[]` | Tint whole columns (cumulative); `dim` fades column + items to 30%; `sweep` applies left → right 80 ms apart |
 
 Only items that **cross partitions** are staggered and get a swoosh; items that just slide to a new
@@ -363,8 +368,8 @@ before the engine slows it down.
 
 | Sound | When |
 |---|---|
-| `tick` | item appears, tag, `light` column, `links` |
-| `swoosh` | each crossing |
+| `tick` | item appears (not with `enter: "none"` or a continuation), tag, `light` column, `links` |
+| `swoosh` | each move that changes column (in-column slides are silent) |
 | `snap` | settled; each `fileAt` outline; coalesce |
 | `glide` | `sortAt`; `expand` |
 | `click` | relabel |
