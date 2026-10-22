@@ -8,6 +8,7 @@ import { mix, progress, snapToGrid, type Grid } from "../lib/anim";
 import { useScene } from "../lib/scene";
 import { Strike, strikeCue, STRIKE_FRAMES } from "../lib/strike";
 import { Chip, useScale } from "../lib/ui";
+import { CenterStamp } from "../lib/overlays";
 import type { Cue, CueFn } from "../lib/sfx";
 
 export interface StrikeSwapProps {
@@ -22,6 +23,12 @@ export interface StrikeSwapProps {
   /** Rotated chip next to `to`, e.g. "DROPPED". */
   stamp?: string;
   stampTone?: SemanticState;
+  /**
+   * "corner" (default): small rotated chip by `to`. "center": the payoff treatment, same as the
+   * reserved centre stamp: large (>= 120 px portrait), scale-pop, held glow, centred in the space
+   * under `to` (and its note), or over the whole box when that space is too small.
+   */
+  stampPosition?: "corner" | "center";
   /** Muted line under `to`. */
   note?: string;
   /** Seconds (default 0.4 / 1.0). */
@@ -57,12 +64,13 @@ export const StrikeSwap: React.FC<StrikeSwapProps> = ({
   toTone = "match",
   stamp,
   stampTone = "noMatch",
+  stampPosition = "corner",
   note,
   strikeAt,
   swapAt,
   idle = "pulse",
 }) => {
-  const { frame, fps, width, height, durationInFrames, grid } = useScene();
+  const { frame, fps, width, height, durationInFrames, grid, orientation } = useScene();
   const s = useScale();
   const T = strikeSwapTiming({ strikeAt, swapAt }, fps, durationInFrames, grid);
 
@@ -159,7 +167,7 @@ export const StrikeSwap: React.FC<StrikeSwapProps> = ({
           >
             {to}
           </div>
-          {stamp ? (
+          {stamp && stampPosition !== "center" ? (
             <div
               style={{
                 position: "absolute",
@@ -194,6 +202,17 @@ export const StrikeSwap: React.FC<StrikeSwapProps> = ({
           </div>
         ) : null}
       </div>
+      {stamp && stampPosition === "center"
+        ? (() => {
+            // Space under `to` and its note (estimated: ~2 lines of note); else the whole box.
+            const noteH = note ? 36 * s + 2 * 34 * s * 1.3 : 0;
+            const y = toY + toFs * 1.1 + noteH + 16 * s;
+            const rect = height - y >= 200 * s ? { x: 0, y, w: width, h: height - y } : { x: 0, y: 0, w: width, h: height };
+            return (
+              <CenterStamp rect={rect} o={orientation} frame={frame} fps={fps} at={T.stamp} text={stamp} color={stateColor(stampTone)} />
+            );
+          })()
+        : null}
     </div>
   );
 };

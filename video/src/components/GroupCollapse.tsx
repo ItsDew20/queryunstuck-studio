@@ -48,6 +48,11 @@ export interface GroupCollapseProps {
   gate?: GroupGate;
   /** "none" disables the idle tint pulse after the last step (default "pulse"). */
   idle?: "pulse" | "none";
+  /**
+   * "content": once grouped, the table grows to use the box (rows >= 56 px, table >= 70% of the
+   * zone width when the box allows), easing up as the other columns fold away. Default "box" (v1 size).
+   */
+  fit?: "box" | "content";
 }
 
 // ---------- model: everything shown is computed here ----------
@@ -197,8 +202,8 @@ const AGG_NAME: Record<Aggregate, string> = { sum: "SUM", count: "COUNT", min: "
 
 // ---------- component ----------
 export const GroupCollapse: React.FC<GroupCollapseProps> = (props) => {
-  const { columns, rows, title, label, aggregate = "sum", showFormula = true, gate, idle = "pulse" } = props;
-  const { frame, fps, height, durationInFrames, grid } = useScene();
+  const { columns, rows, title, label, aggregate = "sum", showFormula = true, gate, idle = "pulse", fit = "box" } = props;
+  const { frame, fps, width, height, durationInFrames, grid } = useScene();
   const s = useScale();
   const T = groupCollapseTiming(props, fps, durationInFrames, grid);
   const { groups, groupOf, gathered, ki, vi, format } = T.model;
@@ -219,6 +224,21 @@ export const GroupCollapse: React.FC<GroupCollapseProps> = (props) => {
   const colW = M.widths.map((w, ci) => (keep(ci) ? w : w * (1 - foldP)));
   const colX = colW.map((_, ci) => colW.slice(0, ci).reduce((a, b) => a + b, 0));
   const tableW = colW.reduce((a, b) => a + b, 0) + 4;
+  const tableH = (n: number) => rh * (1 + n) + 4;
+
+  // fit "content": scale of the grouped table (key + value columns, one row per group) so it uses
+  // the box: as wide as the formulas beside it allow, as tall as the box allows (capped at 1.8x v1).
+  let zoom = 1;
+  if (fit === "content") {
+    const keptW = M.widths.reduce((a, w, ci) => a + (keep(ci) ? w : 0), 0) + 4;
+    // Formulas keep their size and sit right of the (centred) table, so it may grow only into what
+    // they leave free. The gate chip moves onto the bar when there's no room left of the table.
+    const formulaW = showFormula ? Math.max(0, ...groups.map((g) => g.formula.length)) * 26 * s * 0.62 + 18 * s : 0;
+    const availW = width * 0.98 - 2 * formulaW;
+    const end = Math.min(availW / keptW, (height - reserve - 8) / tableH(G), (1.8 * 84 * s) / rh);
+    // Only ever grow: rows reach >= 56 px and the table >= 70% of the width whenever the box allows.
+    zoom = 1 + (Math.max(1, end) - 1) * foldP;
+  }
 
   const lastLanding = Math.max(...T.landings.map((l) => l[l.length - 1]));
   const passIndex = (() => {
@@ -277,6 +297,8 @@ export const GroupCollapse: React.FC<GroupCollapseProps> = (props) => {
     : 0;
   const barOpacity = gate ? progress(frame, T.gateStart - 4, 6) * (1 - progress(frame, T.gateEnd + 4, 8)) : 0;
   const gateLabel = gate ? gate.label ?? `${gate.op} ${gate.value}` : "";
+  const gateChipW = gateLabel.length * 28 * s * 0.66 + 40 * s + 12 + 40 * s;
+  const gateChipInside = zoom !== 1 && (width - tableW * zoom) / 2 < gateChipW;
 
   const cellStyle = (ci: number): React.CSSProperties => ({
     position: "absolute",
@@ -301,11 +323,16 @@ export const GroupCollapse: React.FC<GroupCollapseProps> = (props) => {
         {label ? <Chip>{label}</Chip> : null}
       </div>
       {title ? <Label>{title}</Label> : null}
+      <div style={{ position: "relative", width: tableW * zoom, height: tableH(bodyRows) * zoom }}>
       <div
         style={{
-          position: "relative",
+          position: "absolute",
+          left: 0,
+          top: 0,
+          transform: zoom !== 1 ? `scale(${zoom})` : undefined,
+          transformOrigin: "0 0",
           width: tableW,
-          height: rh * (1 + bodyRows) + 4,
+          height: tableH(bodyRows),
           background: colors.surface,
           border: `2px solid ${colors.border}`,
           borderRadius: radius.card,
@@ -385,18 +412,26 @@ export const GroupCollapse: React.FC<GroupCollapseProps> = (props) => {
           <div
             style={{
               position: "absolute",
-              left: -40 * s,
-              right: -40 * s,
-              top: barY - 4 * s,
-              height: 8 * s,
-              borderRadius: 4 * s,
+              left: (-40 * s) / zoom,
+              right: (-40 * s) / zoom,
+              top: barY - (4 * s) / zoom,
+              height: (8 * s) / zoom,
+              borderRadius: (4 * s) / zoom,
               background: colors.accent,
               boxShadow: `0 0 ${24 * s}px ${alpha(colors.accent, 0.7)}`,
               opacity: barOpacity,
               zIndex: 5,
             }}
           >
-            <div style={{ position: "absolute", right: "100%", top: "50%", transform: "translate(-12px, -50%)", whiteSpace: "nowrap" }}>
+            <div
+              style={{
+                position: "absolute",
+                ...(gateChipInside
+                  ? { left: (40 * s) / zoom, bottom: "100%", transform: `translateY(-6px) scale(${1 / zoom})`, transformOrigin: "0 100%" }
+                  : { right: "100%", top: "50%", transform: `translate(-12px, -50%) scale(${1 / zoom})`, transformOrigin: "100% 50%" }),
+                whiteSpace: "nowrap",
+              }}
+            >
               <Chip style={{ background: colors.background, fontSize: 28 * s }}>{gateLabel}</Chip>
             </div>
           </div>
@@ -409,14 +444,14 @@ export const GroupCollapse: React.FC<GroupCollapseProps> = (props) => {
                   key={gi}
                   style={{
                     position: "absolute",
-                    left: tableW + 18 * s,
+                    left: tableW + (18 * s) / zoom,
                     top: rh * (1 + rowSlot(g.rows[0])),
                     height: rh,
                     display: "flex",
                     alignItems: "center",
                     whiteSpace: "nowrap",
                     fontFamily: fonts.code,
-                    fontSize: 26 * s,
+                    fontSize: (26 * s) / zoom,
                     color: colors.textMuted,
                     opacity: progress(frame, T.mergeStarts[gi], 8) * (g.passes ? 1 : 1 - closeP),
                   }}
@@ -426,6 +461,7 @@ export const GroupCollapse: React.FC<GroupCollapseProps> = (props) => {
               ) : null,
             )
           : null}
+      </div>
       </div>
     </Fill>
   );

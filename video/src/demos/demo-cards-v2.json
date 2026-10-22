@@ -280,7 +280,7 @@
           "subtitle": "Same prompt · temperature 0",
           "tag": "illustrative",
           "points": [
-            "\"Paris, France\"",
+            { "text": "\"Paris, France\"", "at": 1.2 },
             "14 tokens"
           ]
         },

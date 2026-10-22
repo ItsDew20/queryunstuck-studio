@@ -25,6 +25,7 @@ import {
   GuessLayer,
   guessDim,
   LowerThird,
+  lowerThirdLayout,
   RowParts,
   Spotlight,
   TileCard,
@@ -552,14 +553,16 @@ const wantsWhoosh = (scene: Scene, index: number, links: Links): boolean => {
 // ---------- geometry (all rects derived from brand.layout) ----------
 /** Extra top inset for the landscape title when the top-left chip row is shown. */
 const ROW_INSET = 52;
+/** Space between a fullBleed component and its lower third. */
+const LOWER_GAP = { portrait: 28, landscape: 20 } as const;
 const TILE_GAP = 32;
 
 interface Geo {
   boxed: boolean;
   full: Rect;
   title: Rect | null;
-  /** fullBleed: the title draws as a lower third over the bottom of `anim`. */
-  lowerThird: boolean;
+  /** fullBleed: the band the title draws into as a lower third (below `anim`, never over it). */
+  lower: Rect | null;
   anim: Rect;
   code: Rect | null;
   tile: Rect | null;
@@ -592,7 +595,7 @@ const geometry = (scene: Scene, r: Reserved, o: Orientation, hasCode: boolean, f
   const { text, textLineFrames } = titleText(scene, r, fps, d, grid);
   const isBoxed = boxed(scene);
   if (!isBoxed) {
-    return { boxed: false, full: base.full, title: null, lowerThird: false, anim: base.full, code: null, tile: null, tileCentre: false, spot: null, content: base.full, text, textLineFrames };
+    return { boxed: false, full: base.full, title: null, lower: null, anim: base.full, code: null, tile: null, tileCentre: false, spot: null, content: base.full, text, textLineFrames };
   }
   const portrait = o === "portrait";
   const isCodeMain = scene.component === "CodePanel";
@@ -637,6 +640,16 @@ const geometry = (scene: Scene, r: Reserved, o: Orientation, hasCode: boolean, f
     spot = { ...anim, y: anim.y + anim.h - sh, h: sh };
     anim = { ...anim, h: anim.h - sh - 24 };
   }
+  // fullBleed: the lower third gets its own band at the bottom (above a spotlight), and the
+  // component is laid out only in the area above it, so nothing sits under the title text.
+  let lower: Rect | null = null;
+  if (lay === "fullBleed") {
+    const lh = lowerThirdLayout(text, anim.w, o).h;
+    if (lh > 0) {
+      lower = { ...anim, y: anim.y + anim.h - lh, h: lh };
+      anim = { ...anim, h: anim.h - lh - LOWER_GAP[o] };
+    }
+  }
   let tile: Rect | null = null;
   let tileCentre = false;
   let content = anim;
@@ -662,7 +675,7 @@ const geometry = (scene: Scene, r: Reserved, o: Orientation, hasCode: boolean, f
       tileCentre = pos === "right";
     }
   }
-  return { boxed: true, full: base.full, title, lowerThird: lay === "fullBleed", anim, code, tile, tileCentre, spot, content, text, textLineFrames };
+  return { boxed: true, full: base.full, title, lower, anim, code, tile, tileCentre, spot, content, text, textLineFrames };
 };
 
 const lerpRect = (a: Rect, b: Rect, t: number): Rect => ({
@@ -792,6 +805,16 @@ const SceneView: React.FC<{
   // Parts that carry on into the neighbouring scene stay put instead of blinking.
   const fade = (keepIn: boolean, keepOut: boolean) => Math.min(keepIn ? 1 : fadeIn, keepOut ? (frame >= d ? 0 : 1) : fadeOut);
   const opacity = fade(false, false);
+  // Text zones (title, lower third, code panel) don't crossfade into each other: the outgoing one
+  // is gone by the middle of the overlap and the incoming one fades in over the second half.
+  const half = XFADE / 2;
+  const textIn = first || cut ? 1 : interpolate(frame, [half, XFADE], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const textOut =
+    frame >= d
+      ? interpolate(frame - d, [0, Math.max(1, Math.min(half, plan.tail))], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+      : fadeOut;
+  const textFade = (keepIn: boolean, keepOut: boolean) => Math.min(keepIn ? 1 : textIn, keepOut ? (frame >= d ? 0 : 1) : textOut);
+  const textOpacity = textFade(false, false);
   const block = scene.code_block !== undefined ? codeBlocks[scene.code_block] : undefined;
   const G = geometry(scene, r, o, !!block, fps, d, grid);
   const name = scene.component;
@@ -857,7 +880,7 @@ const SceneView: React.FC<{
   const room = barSpace(o) * (r.guess ? progress(frame, guessTiming(r.guess, fps, d, grid).barAt, BAR_FRAMES) : carry.bar ? 1 : 0);
   const compRect: Rect = room ? { ...anim, y: anim.y + room, h: anim.h - room } : anim;
   const animOpacity = fade(links.prevSameData, links.nextSameData);
-  const codeOpacity = fade(links.prevSameCode, links.nextSameCode);
+  const codeOpacity = textFade(links.prevSameCode, links.nextSameCode);
   const s = startFrames(r, fps);
   const timing = r.guess ? guessTiming(r.guess, fps, d, grid) : undefined;
   const dim = guessDim(timing, frame);
@@ -889,12 +912,24 @@ const SceneView: React.FC<{
   const hasBar = !!r.guess || !!carry.bar;
   const barMarks: BarMark[] = [];
   const centre: React.ReactNode[] = [];
+  const centreCount = r.stamps.filter((st) => !(st.option !== undefined && hasBar) && st.text).length;
   r.stamps.forEach((st, i) => {
     if (st.option !== undefined && hasBar) {
       barMarks.push({ option: st.option, text: st.text, tone: st.tone, strike: st.strike, frame: stampAt[i] });
     } else if (st.text) {
       centre.push(
-        <CenterStamp key={i} rect={anim} o={o} frame={frame} at={stampAt[i]} text={st.text} tone={st.tone} index={centre.length} />,
+        <CenterStamp
+          key={i}
+          rect={compRect}
+          o={o}
+          frame={frame}
+          fps={fps}
+          at={stampAt[i]}
+          text={st.text}
+          tone={st.tone}
+          index={centre.length}
+          count={centreCount}
+        />,
       );
     }
   });
@@ -903,7 +938,7 @@ const SceneView: React.FC<{
   return (
     <AbsoluteFill>
       {G.title ? (
-        <div style={{ opacity }}>
+        <div style={{ opacity: textOpacity }}>
           <SceneTitle r={G.title} o={o} text={G.text} instant={first} lineFrames={G.textLineFrames} />
         </div>
       ) : null}
@@ -945,9 +980,9 @@ const SceneView: React.FC<{
           </Box>
         </div>
       ) : null}
-      {G.lowerThird ? (
-        <div style={{ opacity }}>
-          <LowerThird rect={anim} o={o} frame={frame} text={G.text} lineFrames={G.textLineFrames} instant={first} />
+      {G.lower ? (
+        <div style={{ opacity: textOpacity }}>
+          <LowerThird rect={G.lower} o={o} frame={frame} text={G.text} lineFrames={G.textLineFrames} instant={first} />
         </div>
       ) : null}
       {r.spotlight && G.spot ? (

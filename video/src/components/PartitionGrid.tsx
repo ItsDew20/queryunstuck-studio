@@ -17,6 +17,8 @@ export interface PartitionItem {
   to?: number;
   /** Group key (e.g. "A"), used by `pulse` and `links`. */
   key?: string;
+  /** maxInFlight mode: end slot in its column (default: stayers first, then arrivals, in item order). */
+  toSlot?: number;
 }
 
 export interface PartitionTag {
@@ -53,6 +55,8 @@ export interface PartitionGridProps {
   maxInFlight?: number;
   /** "content": columns hug their stacks and the grid is centred; "box" (default, v1) fills the box. */
   fit?: "box" | "content";
+  /** "none": headers and items are drawn on frame 0 (a built start state, e.g. a loop rewinding from it). */
+  enter?: "stagger" | "none";
   /** "jitter": idle items wobble ±3 px (deterministic). */
   idle?: "none" | "jitter";
   pulse?: Array<{ key: string; at: number; until?: number }>;
@@ -69,6 +73,10 @@ export interface PartitionGridProps {
   light?: Array<{ at: number; partitions: number[] | "all"; state: SemanticState | "dim"; sweep?: boolean }>;
 }
 
+/** fit "content": chip height cap (px at scale 1); v1 / fit "box" keep 84. */
+const CONTENT_CHIP_CAP = 150;
+/** maxInFlight: frames over which a landing chip takes its destination colour. */
+const LAND_FRAMES = 4;
 /** Frames an item takes to travel to its new partition. */
 const MOVE_FRAMES = 18;
 const TAG_FRAMES = 8;
@@ -134,45 +142,302 @@ export const partitionTiming = (
   return { start, end, moveStart, moveStartFor, crossers, lastCross, settleAt, appearAt: (i: number) => 4 + i * 2 };
 };
 
-const easeOut = Easing.out(Easing.cubic);
-const LANES = [-0.85, 0.85, -1.95, 1.95];
+const easeInOut = Easing.inOut(Easing.cubic);
 
-/** One leg of an item's motion: from (bin, slot) to (bin, slot) starting at `start`. */
-interface Leg {
-  start: number;
-  dur: number;
-  a: { bin: number; slot: number };
-  b: { bin: number; slot: number };
-  /** Arc height in slot units (negative = up). */
-  arc: number;
+/** A cell of the grid in unit space: column `bin`, row `slot`. */
+interface Cell {
+  bin: number;
+  slot: number;
 }
 
-/** Position of an item in unit space (x = column, y = slot) at `frame`, given its legs. */
-const legPos = (legs: Leg[], rest: { bin: number; slot: number }, frame: number) => {
-  let cur = { x: rest.bin, y: rest.slot, t: 0, moving: false };
-  for (const L of legs) {
-    if (frame < L.start) break;
-    const raw = Math.min(1, (frame - L.start) / L.dur);
-    const t = easeOut(raw);
-    cur = {
-      x: L.a.bin + (L.b.bin - L.a.bin) * t,
-      y: L.a.slot + (L.b.slot - L.a.slot) * t + Math.sin(raw * Math.PI) * L.arc,
-      t: raw,
-      moving: raw > 0 && raw < 1,
-    };
-  }
+/** One move of an item along a path of adjacent cells (maxInFlight mode). */
+export interface PathMove {
+  start: number;
+  dur: number;
+  cells: Cell[];
+  /** The path visits another column (a crossing: swoosh). */
+  cross: boolean;
+  /** The move ends on the item's goal cell (it takes its destination colour on landing). */
+  final: boolean;
+}
+
+/** Position along a move at `frame`, in unit space (x = column, y = row). */
+const movePos = (m: PathMove, frame: number) => {
+  const raw = Math.min(1, Math.max(0, (frame - m.start) / m.dur));
+  const L = m.cells.length - 1;
+  const p = easeInOut(raw) * L;
+  const k = Math.min(L, Math.floor(p));
+  const f = p - k;
+  const a = m.cells[k];
+  const b = m.cells[Math.min(L, k + 1)];
+  return { x: a.bin + (b.bin - a.bin) * f, y: a.slot + (b.slot - a.slot) * f, raw };
+};
+
+/** Where an item is at `frame` given its moves (rest = start cell). */
+const pathPos = (moves: PathMove[], rest: Cell, frame: number) => {
+  let cur = { x: rest.bin, y: rest.slot, t: 0, moving: false, crossing: false, move: -1 };
+  moves.forEach((m, k) => {
+    if (frame < m.start) return;
+    const q = movePos(m, frame);
+    cur = { x: q.x, y: q.y, t: q.raw, moving: q.raw > 0 && q.raw < 1, crossing: m.cross && q.raw < 1, move: k };
+  });
   return cur;
 };
 
+/** Rows of empty "transit" space added under the stacks while chips are moving (inside the grid). */
+export const TRANSIT_ROWS = 2;
+
+/** Goal slot of every item: per column, stayers (by start slot) then arrivals (item order); `toSlot` wins. */
+export const goalSlots = (items: PartitionItem[], n: number) => {
+  const { start } = partitionSlots(items, n);
+  const finalBin = items.map((it) => it.to ?? it.from);
+  const out = new Array(items.length).fill(0);
+  for (let b = 0; b < n; b++) {
+    const here = items.map((_, i) => i).filter((i) => finalBin[i] === b);
+    const stay = here.filter((i) => items[i].from === b).sort((x, y) => start[x].slot - start[y].slot);
+    const arrive = here.filter((i) => items[i].from !== b);
+    const order = [...stay, ...arrive];
+    const fixed = here.filter((i) => items[i].toSlot !== undefined);
+    const wanted = fixed.map((i) => items[i].toSlot!);
+    const valid = wanted.every((s, k) => Number.isInteger(s) && s >= 0 && s < here.length && wanted.indexOf(s) === k);
+    if (valid && fixed.length) {
+      const free = here.map((_, s) => s).filter((s) => !wanted.includes(s));
+      fixed.forEach((i) => (out[i] = items[i].toSlot!));
+      order.filter((i) => items[i].toSlot === undefined).forEach((i, k) => (out[i] = free[k]));
+    } else order.forEach((i, k) => (out[i] = k));
+  }
+  return { start, finalBin, goal: out as number[] };
+};
+
+interface Interval {
+  a: number;
+  b: number;
+  who: number;
+}
+
+const planCache = new Map<string, ReturnType<typeof simulateCrossing>>();
+
+/** One macro-move of the search: chip `who` follows `path` (free cells) to its last cell. */
+interface Step {
+  who: number;
+  path: Cell[];
+}
+
 /**
- * Collision-free crossing plan (maxInFlight mode). Works in unit space (columns x slots) so the
- * visuals and the cue function agree without knowing the box size. Stayers hold their slots, each
- * crosser lands below the target's original stack (in arrival order), departures are spaced by at least
- * travel / maxInFlight and the swoosh gap, and a departure is pushed later until its chip box never
- * intersects another in-flight chip on any frame. Finally every column compacts upwards (a quiet,
- * order-preserving glide) and settles with a snap. End order per partition: stayers, then arrivals,
- * each in item order.
+ * Best-first search for a short sequence of moves that takes every chip to its goal, where a move
+ * carries one chip along free adjacent cells. Cheap at reel sizes (a few columns, a few rows); the
+ * result is cached by the caller. Returns null if no sequence is found within the budget.
  */
+const searchMoves = (start: Cell[], goals: Cell[], n: number, H: number): Step[] | null => {
+  const N = start.length;
+  const idx = (c: Cell) => c.bin * H + c.slot;
+  const cellOf = (k: number): Cell => ({ bin: Math.floor(k / H), slot: k % H });
+  const goalIdx = goals.map(idx);
+  const h = (pos: number[]) => {
+    let miss = 0;
+    let dist = 0;
+    pos.forEach((p, i) => {
+      if (p !== goalIdx[i]) {
+        miss++;
+        const a = cellOf(p);
+        dist += Math.abs(a.bin - goals[i].bin) + Math.abs(a.slot - goals[i].slot);
+      }
+    });
+    return miss + 0.15 * dist;
+  };
+  /** Shortest paths from `from` over free cells (vertical first, so ties stay in the column). */
+  const reach = (from: number, occ: Set<number>) => {
+    const prev = new Map<number, number>([[from, -1]]);
+    const q = [from];
+    while (q.length) {
+      const k = q.shift()!;
+      const c = cellOf(k);
+      for (const d of [
+        { bin: c.bin, slot: c.slot + 1 },
+        { bin: c.bin, slot: c.slot - 1 },
+        { bin: c.bin + 1, slot: c.slot },
+        { bin: c.bin - 1, slot: c.slot },
+      ]) {
+        if (d.bin < 0 || d.bin >= n || d.slot < 0 || d.slot >= H) continue;
+        const dk = idx(d);
+        if (prev.has(dk) || occ.has(dk)) continue;
+        prev.set(dk, k);
+        q.push(dk);
+      }
+    }
+    return prev;
+  };
+  const pathTo = (prev: Map<number, number>, to: number) => {
+    const out: Cell[] = [];
+    for (let k = to; k !== -1; k = prev.get(k)!) out.unshift(cellOf(k));
+    return out;
+  };
+  interface Node {
+    pos: number[];
+    g: number;
+    f: number;
+    parent: Node | null;
+    step: Step | null;
+  }
+  const s0 = start.map(idx);
+  const open: Node[] = [{ pos: s0, g: 0, f: h(s0), parent: null, step: null }];
+  const seen = new Map<string, number>([[s0.join(","), 0]]);
+  // Binary heap on f.
+  const push = (x: Node) => {
+    open.push(x);
+    let i = open.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (open[p].f <= open[i].f) break;
+      [open[p], open[i]] = [open[i], open[p]];
+      i = p;
+    }
+  };
+  const pop = () => {
+    const top = open[0];
+    const last = open.pop()!;
+    if (open.length) {
+      open[0] = last;
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1;
+        const r = l + 1;
+        let m = i;
+        if (l < open.length && open[l].f < open[m].f) m = l;
+        if (r < open.length && open[r].f < open[m].f) m = r;
+        if (m === i) break;
+        [open[m], open[i]] = [open[i], open[m]];
+        i = m;
+      }
+    }
+    return top;
+  };
+  const W = 1.2;
+  for (let expanded = 0; open.length && expanded < 40000; expanded++) {
+    const cur = pop();
+    if (cur.pos.every((p, i) => p === goalIdx[i])) {
+      const steps: Step[] = [];
+      for (let x: Node | null = cur; x && x.step; x = x.parent) steps.unshift(x.step);
+      return steps;
+    }
+    const occ = new Set(cur.pos);
+    for (let i = 0; i < N; i++) {
+      occ.delete(cur.pos[i]);
+      const prev = reach(cur.pos[i], occ);
+      occ.add(cur.pos[i]);
+      const atGoal = cur.pos[i] === goalIdx[i];
+      // A chip that can reach its goal goes there; otherwise it may step aside to any free cell.
+      const targets = !atGoal && prev.has(goalIdx[i]) ? [goalIdx[i]] : [...prev.keys()].filter((k) => k !== cur.pos[i]);
+      for (const t of targets) {
+        const pos = cur.pos.slice();
+        pos[i] = t;
+        const path = pathTo(prev, t);
+        const crosses = path.some((c) => c.bin !== path[0].bin);
+        // Each move costs 1; crossings (a swoosh each) and disturbing a placed chip cost extra.
+        const g = cur.g + 1 + (crosses ? 1 : 0) + (atGoal ? 1 : 0) + 0.02 * path.length;
+        const key = pos.join(",");
+        const best = seen.get(key);
+        if (best !== undefined && best <= g) continue;
+        seen.set(key, g);
+        push({ pos, g, f: g + W * h(pos), parent: cur, step: { who: i, path } });
+      }
+    }
+  }
+  return null;
+};
+
+/**
+ * Collision-free crossing plan (maxInFlight mode). Works on a grid of cells (columns x rows, plus
+ * TRANSIT_ROWS empty rows under the stacks, still inside the grid) so visuals and cues agree without
+ * knowing the box size. A best-first search finds a short sequence of moves (each chip follows free
+ * adjacent cells; a chip whose goal is taken may first step aside), then the moves are scheduled in
+ * order: every cell a moving chip touches is reserved for exactly the frames it touches it, so no
+ * two chips (moving or resting) ever overlap and no chip leaves the grid. Up to `maxInFlight` chips
+ * move at once; crossings depart at least the swoosh gap (and `moveSpan / crossings`) apart. Everything
+ * ends on the goal slots (`goalSlots`), so the last frame equals a freshly drawn grid of the end state.
+ */
+const simulateCrossing = (
+  items: PartitionItem[],
+  n: number,
+  maxInFlight: number,
+  moveStart: number,
+  spacing: number,
+  speed: number,
+  fps: number,
+  coarse: Grid | undefined,
+  searched?: Step[] | null,
+) => {
+  const { start, finalBin, goal } = goalSlots(items, n);
+  const startRows = Math.max(1, ...start.map((c) => c.slot + 1));
+  const endRows = Math.max(1, ...goal.map((s) => s + 1));
+  const restRows = Math.max(startRows, endRows);
+  const H = restRows + TRANSIT_ROWS;
+  const goals = items.map((_, i) => ({ bin: finalBin[i], slot: goal[i] }));
+  const steps = searched !== undefined ? searched : searchMoves(start, goals, n, H);
+  const key = (c: Cell) => c.bin * 1000 + c.slot;
+  const occ = new Map<number, Interval[]>();
+  const add = (c: Cell, iv: Interval) => {
+    const k = key(c);
+    if (!occ.has(k)) occ.set(k, []);
+    occ.get(k)!.push(iv);
+  };
+  items.forEach((_, i) => add(start[i], { a: -Infinity, b: Infinity, who: i }));
+  const moves: PathMove[][] = items.map(() => []);
+  const MARGIN = 1;
+  const durFor = (L: number) => Math.max(6, Math.round(fps * (0.22 + 0.1 * L) * speed));
+  /** Frames during which the chip overlaps each path cell when moving at t0. */
+  const touches = (path: Cell[], t0: number, dur: number) => {
+    const L = path.length - 1;
+    const out = path.map(() => ({ a: Infinity, b: -Infinity }));
+    for (let f = 0; f <= dur; f++) {
+      const p = easeInOut(f / dur) * L;
+      for (let k = Math.max(0, Math.floor(p) - 1); k <= Math.min(L, Math.ceil(p) + 1); k++) {
+        if (Math.abs(p - k) < 1) {
+          out[k].a = Math.min(out[k].a, t0 + f);
+          out[k].b = Math.max(out[k].b, t0 + f);
+        }
+      }
+    }
+    out[L].b = Infinity;
+    return out;
+  };
+  const clear = (path: Cell[], iv: { a: number; b: number }[], self: number) =>
+    path.every((c, k) =>
+      (occ.get(key(c)) ?? []).every((o) => o.who === self || o.b + MARGIN < iv[k].a || iv[k].b + MARGIN < o.a),
+    );
+  const onGrid = (t: number) => !coarse || snapToGrid([t], coarse, Infinity)[0] === t;
+  if (!steps) {
+    return { start, goal, finalBin, moves, startRows, endRows, restRows, H, lastLand: moveStart, ok: false, steps };
+  }
+  let t = moveStart;
+  let lastCross = -Infinity;
+  let lastEnd = moveStart;
+  const ends: number[] = [];
+  steps.forEach((st, k) => {
+    const i = st.who;
+    const dur = durFor(st.path.length - 1);
+    const cross = st.path.some((c) => c.bin !== st.path[0].bin);
+    // A chip's own previous move must have finished.
+    const own = moves[i].length ? moves[i][moves[i].length - 1] : null;
+    t = Math.max(t, own ? own.start + own.dur : -Infinity);
+    for (let guard = 0; guard < 100000; guard++, t++) {
+      if (cross && (t < lastCross + spacing || !onGrid(t))) continue;
+      if (ends.filter((e) => e > t).length >= maxInFlight) continue;
+      if (clear(st.path, touches(st.path, t, dur), i)) break;
+    }
+    const iv = touches(st.path, t, dur);
+    const rest = occ.get(key(st.path[0]))!.find((o) => o.who === i && o.b === Infinity)!;
+    rest.b = iv[0].b;
+    st.path.forEach((c, j) => (j === 0 ? null : add(c, { a: iv[j].a, b: iv[j].b, who: i })));
+    const final = !steps.slice(k + 1).some((x) => x.who === i);
+    moves[i].push({ start: t, dur, cells: st.path, cross, final });
+    ends.push(t + dur);
+    lastEnd = Math.max(lastEnd, t + dur);
+    if (cross) lastCross = t;
+  });
+  return { start, goal, finalBin, moves, startRows, endRows, restRows, H, lastLand: lastEnd, ok: true, steps };
+};
+
 export const crossingPlan = (
   items: PartitionItem[],
   n: number,
@@ -183,76 +448,90 @@ export const crossingPlan = (
   durationInFrames: number,
   grid?: Grid,
 ) => {
-  const { start } = partitionSlots(items, n);
-  const moveStart = Math.round((moveAt ?? durationInFrames / fps / 3) * fps);
+  const ck = JSON.stringify([items, n, maxInFlight, moveAt, moveSpan, fps, durationInFrames, grid]);
+  let sim = planCache.get(ck);
   const span = Math.max(1, Math.round(durationInFrames * Math.min(0.8, Math.max(0.1, moveSpan ?? 0.35))));
-  const crossers = items.map((_, i) => i).filter((i) => (items[i].to ?? items[i].from) !== items[i].from);
   const coarse = coarseGrid(grid, minGapFrames("swoosh", fps));
   const gapStep = coarse ? coarse.step : Math.ceil(minGapFrames("swoosh", fps));
-  const minSpacing = Math.max(Math.ceil(MOVE_FRAMES / Math.max(1, maxInFlight)), gapStep);
-  const nominal = snapToGrid(
-    crossers.map((_, k) => Math.round(moveStart + (k * span) / Math.max(1, crossers.length))),
-    coarse,
-    durationInFrames,
-  );
-  const legs: Leg[][] = items.map(() => []);
-  const departAt = new Map<number, number>();
-  const startCount = new Array(n).fill(0);
-  start.forEach((x) => startCount[x.bin]++);
-  const arrivals = new Array(n).fill(0);
-  const landSlot = new Map<number, number>();
-  const intersects = (i: number, s0: number, leg: Leg) => {
-    for (let f = s0; f <= s0 + MOVE_FRAMES; f++) {
-      const me = legPos([leg], start[i], f);
-      for (const j of crossers) {
-        if (j === i || !departAt.has(j)) continue;
-        const L = legs[j][0];
-        if (f < L.start || f > L.start + L.dur) continue;
-        const o = legPos(legs[j], start[j], f);
-        if (Math.abs(o.x - me.x) < 0.98 && Math.abs(o.y - me.y) < 0.98) return true;
-      }
+  const crossCount = items.filter((it) => (it.to ?? it.from) !== it.from).length;
+  const spacing0 = Math.max(gapStep, Math.round(span / Math.max(1, crossCount)));
+  const moveStart0 = Math.round((moveAt ?? durationInFrames / fps / 3) * fps);
+  // Negative moveAt: everything happened before the scene (continuations).
+  const moveStart = moveStart0 < 0 ? -100 * fps : moveStart0;
+  if (!sim) {
+    // Tighten (spacing, then speed) until the last chip lands inside the scene, leaving time to settle.
+    const tries: Array<[number, number]> = [
+      [spacing0, 1],
+      [gapStep, 1],
+      [gapStep, 0.8],
+      [gapStep, 0.65],
+      [gapStep, 0.5],
+    ];
+    let steps: Step[] | null | undefined;
+    for (const [sp, speed] of tries) {
+      sim = simulateCrossing(items, n, Math.max(1, maxInFlight), moveStart, sp, speed, fps, coarse, steps);
+      steps = sim.steps;
+      if (!sim.ok || moveStart < 0 || sim.lastLand + SETTLE_FRAMES < durationInFrames) break;
     }
-    return false;
-  };
-  let prev = -Infinity;
-  crossers.forEach((i, k) => {
-    const d = items[i].to!;
-    // Arrivals land below everything that started in the target (always free), in arrival order.
-    const slot = startCount[d] + arrivals[d]++;
-    let s0 = Math.max(nominal[k], prev + minSpacing);
-    const lane = LANES[k % Math.min(LANES.length, Math.max(1, maxInFlight) * 2)];
-    const mk = (f: number): Leg => ({ start: f, dur: MOVE_FRAMES, a: start[i], b: { bin: d, slot }, arc: lane });
-    const cap = Math.max(0, durationInFrames - MOVE_FRAMES - 1);
-    if (moveStart < 0) s0 = -4 * MOVE_FRAMES; // negative moveAt: already moved before the scene (continuations)
-    else {
-      while (s0 < cap && intersects(i, s0, mk(s0))) s0 += coarse ? coarse.step : 2;
-      s0 = Math.min(s0, cap);
+    // Still too long: compress the whole schedule in time so the last chip lands before the end.
+    // Uniform time scaling keeps every path and their order, so it stays collision-free (the scene's
+    // swoosh check may then stretch the scene, which only helps).
+    const endBy = durationInFrames - 1 - SETTLE_FRAMES;
+    if (sim!.ok && moveStart >= 0 && sim!.lastLand > endBy && endBy > moveStart) {
+      const k = (endBy - moveStart) / (sim!.lastLand - moveStart);
+      sim!.moves.forEach((ms) =>
+        ms.forEach((m) => {
+          m.start = moveStart + (m.start - moveStart) * k;
+          m.dur = Math.max(1, m.dur * k);
+        }),
+      );
+      sim!.lastLand = endBy;
     }
-    legs[i].push(mk(s0));
-    departAt.set(i, s0);
-    landSlot.set(i, slot);
-    prev = s0;
-  });
-  const lastLand = crossers.length ? Math.max(...crossers.map((i) => departAt.get(i)! + MOVE_FRAMES)) : null;
-  // Compaction: per column, order by current slot, glide to 0..k-1.
-  const compactAt = lastLand === null ? null : lastLand + 2;
-  const finalSlot = items.map((_, i) => (landSlot.has(i) ? landSlot.get(i)! : start[i].slot));
-  const finalBin = items.map((it) => it.to ?? it.from);
-  const compacted = new Array(items.length).fill(0);
-  for (let b = 0; b < n; b++) {
-    const here = items.map((_, i) => i).filter((i) => finalBin[i] === b).sort((x, y) => finalSlot[x] - finalSlot[y]);
-    here.forEach((i, k) => (compacted[i] = k));
+    if (planCache.size > 200) planCache.clear();
+    planCache.set(ck, sim!);
   }
-  if (compactAt !== null)
-    items.forEach((_, i) => {
-      if (compacted[i] !== finalSlot[i])
-        legs[i].push({ start: compactAt, dur: MOVE_FRAMES, a: { bin: finalBin[i], slot: finalSlot[i] }, b: { bin: finalBin[i], slot: compacted[i] }, arc: 0 });
-    });
-  const anyCompaction = items.some((_, i) => compacted[i] !== finalSlot[i]);
-  const settleAt = compactAt === null ? null : anyCompaction ? compactAt + MOVE_FRAMES : lastLand;
-  const maxSlot = Math.max(1, ...finalSlot.map((s) => s + 1), ...start.map((s) => s.slot + 1));
-  return { start, legs, crossers, departAt, settleAt, maxSlot, moveStart, compacted, finalBin };
+  const s = sim!;
+  const departs = s.moves.map((ms) => (ms.length ? ms[0].start : null));
+  const firstDepart = Math.min(...departs.filter((x): x is number => x !== null), Infinity);
+  const crossStarts = s.moves.flatMap((ms) => ms.filter((m) => m.cross).map((m) => Math.round(m.start))).sort((a, b) => a - b);
+  const anyMove = s.moves.some((ms) => ms.length);
+  const usedRows = Math.max(s.restRows, ...s.moves.flatMap((ms) => ms.flatMap((m) => m.cells.map((c) => c.slot + 1))));
+  const settleAt = anyMove ? Math.ceil(s.lastLand) : null;
+  /** Rows the bins show at `frame`: start rows, grown for transit while moving, eased to the end rows after the last landing. */
+  const rowsAt = (frame: number) => {
+    if (!anyMove) return s.restRows;
+    const grow = usedRows > s.startRows ? progress(frame, firstDepart - GROW_FRAMES, GROW_FRAMES) : 0;
+    const during = s.startRows + (usedRows - s.startRows) * grow;
+    // The ease always completes by the last frame, so the final frame is the end-state grid.
+    const back = progress(frame, s.lastLand, Math.max(1, Math.min(SETTLE_FRAMES, durationInFrames - 1 - s.lastLand)));
+    return during + (s.endRows - during) * back;
+  };
+  /** Frame the item finally lands on its goal (it takes the destination colour then), or null if it never moves. */
+  const landAt = s.moves.map((ms) => {
+    const f = ms[ms.length - 1];
+    return f && f.final ? f.start + f.dur : null;
+  });
+  const pos = (i: number, frame: number) => pathPos(s.moves[i], s.start[i], frame);
+  return {
+    start: s.start,
+    moves: s.moves,
+    crossStarts,
+    settleAt,
+    firstDepart,
+    rowsAt,
+    usedRows,
+    restRows: s.restRows,
+    endRows: s.endRows,
+    landAt,
+    pos,
+    finalBin: s.finalBin,
+    goal: s.goal,
+  };
 };
+
+/** Frames bins take to grow before the first move / ease to the end rows after the last landing. */
+const GROW_FRAMES = 8;
+const SETTLE_FRAMES = 10;
 
 /** Everything timed in a PartitionGrid; the component and its cues both read this. */
 export const partitionPlan = (p: PartitionGridProps, fps: number, durationInFrames: number, grid?: Grid) => {
@@ -311,6 +590,8 @@ export const PartitionGrid: React.FC<PartitionGridProps> = (props) => {
     light = [],
   } = props;
   const { frame, fps, durationInFrames, width, height, grid, continued } = useScene();
+  /** Drawn on frame 0: a continuation, or `enter: "none"`. */
+  const built = continued || props.enter === "none";
   const s = useScale();
   const n = partitions.length;
   const gap = 24 * s;
@@ -321,35 +602,52 @@ export const PartitionGrid: React.FC<PartitionGridProps> = (props) => {
   const legacyT = plan.legacy ?? partitionTiming(items, n, moveAt, moveSpan, fps, durationInFrames, grid);
   const { start, end, moveStart, moveStartFor, appearAt } = legacyT;
 
-  const maxSlots = plan.crossing
-    ? plan.crossing.maxSlot
+  const cross = plan.crossing;
+  const maxSlots = cross
+    ? cross.restRows
     : Math.max(
         ...partitions.map((_, b) => Math.max(start.filter((x) => x.bin === b).length, end.filter((x) => x.bin === b).length)),
         1,
       );
   const itemGap = 12 * s;
-  let binTop = captionH + headerH;
+  const binTop0 = captionH + headerH;
+  let binTop = binTop0;
   let binH = height - binTop;
   let itemH = Math.min(84 * s, (binH - 24 * s) / maxSlots - 12 * s);
   let top = 0;
+  /** Bin height for `rows` rows of chips. */
+  const binHFor = (rows: number) => 28 * s + rows * (itemH + itemGap) - itemGap;
   if (fit === "content") {
-    itemH = Math.min(84 * s, (height - binTop - 28 * s) / maxSlots - itemGap);
-    binH = 28 * s + maxSlots * (itemH + itemGap) - itemGap;
-    top = Math.max(0, (height - binTop - binH) / 2);
-    binTop += top;
+    // Chips may grow past the 84 px cap to use the box height (up to CONTENT_CHIP_CAP).
+    const avail = height - binTop0 - 28 * s;
+    itemH = Math.min(CONTENT_CHIP_CAP * s, avail / maxSlots - itemGap);
+    // maxInFlight: the transit row must fit too (the grid grows downwards while chips move).
+    const peak = cross ? cross.usedRows : maxSlots;
+    if (peak > maxSlots && binHFor(peak) > avail + 28 * s) itemH = avail / peak - itemGap;
+    // Centre on the end state, so the last frame equals a freshly drawn grid of the same items.
+    binH = binHFor(cross ? cross.endRows : maxSlots);
+    top = Math.max(0, (height - binTop0 - binH) / 2);
+    if (cross && top + binTop0 + binHFor(peak) > height) top = Math.max(0, height - binTop0 - binHFor(peak));
   }
-  const fs = Math.min(32 * s, itemH * 0.45);
+  // Type grows with the chip (up to 1.6x) when content-fit chips exceed the old 84 px cap.
+  const fs = Math.min(itemH * 0.45, 32 * s * Math.max(1, Math.min(1.6, itemH / (84 * s))));
   const pitchY = itemH + itemGap;
 
   // ---- column geometry (with expand) ----
   const ex = expand && plan.expandAt !== null ? Easing.inOut(Easing.cubic)(progress(frame, plan.expandAt, plan.expandDur) === 0 ? 0 : Math.min(1, (frame - plan.expandAt) / plan.expandDur)) : 0;
+  // Expanded columns use the full box height: caption/headers move to the top, bins stretch down.
+  top = top * (1 - ex);
+  binTop = binTop0 + top;
+  if (fit === "content") binH = binH + (height - binTop0 - binH) * ex;
+  // maxInFlight: bins grow by the transit row while chips move, then ease to the end-state rows.
+  if (cross) binH = binHFor(cross.rowsAt(frame));
   const total = expand?.total ?? n;
   const pitch2 = width / Math.max(1, total);
   const gap2 = pitch2 > 12 ? pitch2 * 0.2 : Math.min(1, pitch2 * 0.25);
   const w2 = pitch2 - gap2;
   const colX = (b: number) => b * (colW + gap) + ((expand?.slots[b] ?? b) * pitch2 - b * (colW + gap)) * ex;
   const colWidth = () => colW + (w2 - colW) * ex;
-  const dotH = Math.max(8 * s, itemH * 0.3);
+  const dotH = Math.max(8 * s, Math.min(itemH, 84 * s) * 0.3);
   const chipH = itemH + (dotH - itemH) * ex;
   const pitchYNow = pitchY + (dotH + 2 - pitchY) * ex;
   const inset = 14 * s * (1 - ex) + (w2 * 0.1) * ex;
@@ -368,7 +666,7 @@ export const PartitionGrid: React.FC<PartitionGridProps> = (props) => {
     return { x: xb + inset, y: binTop + 14 * s * (1 - ex) + sy * pitchYNow };
   };
 
-  const anyMoving = plan.crossing ? frame >= (plan.crossing.departAt.size ? Math.min(...plan.crossing.departAt.values()) : Infinity) : frame >= moveStart;
+  const anyMoving = cross ? frame >= cross.firstDepart : frame >= moveStart;
   const caption = anyMoving && afterLabel ? afterLabel : beforeLabel;
 
   // ---- light (cumulative per column) ----
@@ -404,17 +702,15 @@ export const PartitionGrid: React.FC<PartitionGridProps> = (props) => {
   };
 
   // Item position in px + motion state.
-  const itemPos = (i: number) => {
+  const itemPos = (i: number): { x: number; y: number; t: number; moving: boolean; crossing: boolean; col?: number } => {
     if (tag) {
       const t = plan.sortAt !== null ? progress(frame, plan.sortAt, MOVE_FRAMES) : 0;
       const sy = start[i].slot + (tagSlot(i) - start[i].slot) * t;
       return { ...placeU(items[i].from, sy), t: t > 0 && t < 1 ? t : 0, moving: t > 0 && t < 1, crossing: false };
     }
-    if (plan.crossing) {
-      const c = plan.crossing;
-      const u = legPos(c.legs[i], c.start[i], frame);
-      const crossingNow = u.moving && c.departAt.has(i) && frame < c.departAt.get(i)! + MOVE_FRAMES;
-      return { ...placeU(u.x, u.y), t: u.t, moving: u.moving, crossing: crossingNow };
+    if (cross) {
+      const u = cross.pos(i, frame);
+      return { ...placeU(u.x, u.y), t: u.t, moving: u.moving, crossing: u.crossing, col: Math.round(u.x) };
     }
     const ms = moveStartFor(i);
     const t = ms === null ? 0 : progress(frame, ms, MOVE_FRAMES);
@@ -527,7 +823,7 @@ export const PartitionGrid: React.FC<PartitionGridProps> = (props) => {
                 fontWeight: 700,
                 fontSize: 30 * s,
                 color: pc,
-                ...(continued ? {} : enter(progress(frame, b * 3, 10), 10)),
+                ...(built ? {} : enter(progress(frame, b * 3, 10), 10)),
                 ...(ex > 0 ? { opacity: 1 - ex } : {}),
                 ...(headerFlip !== 1 ? { transform: `scaleY(${headerFlip})` } : {}),
                 whiteSpace: "nowrap",
@@ -567,8 +863,10 @@ export const PartitionGrid: React.FC<PartitionGridProps> = (props) => {
                   width: (x1 - x0) * coalesceT,
                   height: binH,
                   borderRadius: Math.min(radius.card, (x1 - x0) / 2),
-                  border: `2px solid ${colors.accent}`,
-                  background: alpha(colors.accent, 0.14),
+                  // Muted (textMuted outline, surface fill): merged empties must not read as extra
+                  // partitions next to the partition-coloured data columns.
+                  border: `2px solid ${alpha(colors.textMuted, 0.55)}`,
+                  background: alpha(colors.surface, 0.85),
                   boxSizing: "border-box",
                   opacity: coalesceT,
                 }}
@@ -667,9 +965,14 @@ export const PartitionGrid: React.FC<PartitionGridProps> = (props) => {
           tagP = progress(frame, plan.tagAt[i], TAG_FRAMES);
           c = mixColor(partitionColor(it.from), partitionColor(dest), tagP);
         }
-        const appear = continued ? 1 : progress(frame, appearAt(i), 10);
-        const bin = tag ? it.from : plan.crossing ? (P.crossing ? dest : plan.crossing.finalBin[i]) : t > 0.5 ? dest : it.from;
-        const dim = dimOf(tag ? it.from : t >= 1 || (plan.crossing && !P.crossing && (plan.crossing.departAt.get(i) ?? Infinity) <= frame) ? bin : it.from);
+        if (cross) {
+          // Origin colour while it waits and moves; the destination colour only as it lands.
+          const la = cross.landAt[i];
+          c = la === null ? partitionColor(it.from) : mixColor(partitionColor(it.from), partitionColor(dest), progress(frame, la - LAND_FRAMES, LAND_FRAMES));
+        }
+        const appear = built ? 1 : progress(frame, appearAt(i), 10);
+        const bin = tag ? it.from : t > 0.5 ? dest : it.from;
+        const dim = dimOf(cross ? Math.min(n - 1, Math.max(0, P.col ?? it.from)) : tag ? it.from : t >= 1 ? bin : it.from);
         const j = jitter(i);
         // Pulse: accent ring on items with a pulsing key.
         let ring = 0;
@@ -747,7 +1050,7 @@ export const partitionGridCues: CueFn<PartitionGridProps> = (props, { fps, durat
   const plan = partitionPlan(props, fps, durationInFrames, grid);
   const out: Cue[] = [];
   const { appearAt } = partitionTiming(items, partitions.length, moveAt, moveSpan, fps, durationInFrames, grid);
-  if (!continued) out.push(...items.map((_, i) => ({ frame: appearAt(i), sound: "tick" as const })));
+  if (!continued && props.enter !== "none") out.push(...items.map((_, i) => ({ frame: appearAt(i), sound: "tick" as const })));
   if (plan.legacy) {
     const { moveStartFor, crossers, settleAt } = plan.legacy;
     // One swoosh per item that actually crosses partitions; quiet slides and static items are silent.
@@ -756,7 +1059,8 @@ export const partitionGridCues: CueFn<PartitionGridProps> = (props, { fps, durat
     if (settleAt !== null) out.push({ frame: settleAt, sound: "snap" });
   }
   if (plan.crossing) {
-    plan.crossing.crossers.forEach((i) => out.push({ frame: plan.crossing!.departAt.get(i)!, sound: "swoosh" }));
+    // One swoosh per departure that crosses columns (step-asides included); in-column slides are silent.
+    plan.crossing.crossStarts.forEach((f) => out.push({ frame: f, sound: "swoosh" }));
     if (plan.crossing.settleAt !== null) out.push({ frame: plan.crossing.settleAt, sound: "snap" });
   }
   plan.tagAt.forEach((f) => out.push({ frame: f, sound: "tick" }));

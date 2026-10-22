@@ -28,7 +28,8 @@
     ],
     "seconds": 3,
     "label": "PAUSE AND GUESS",
-    "fill": "primary"
+    "fill": "primary",
+    "teaser": "Then: why WHERE beat HAVING to it"
    }
   },
   {
@@ -189,6 +190,7 @@
    "component": "GroupCollapse",
    "code_block": 0,
    "props": {
+    "fit": "content",
     "title": "after WHERE",
     "columns": [
      "order_id",
@@ -251,6 +253,7 @@
     "from": "Kafka orders your topic.",
     "to": "Kafka orders each partition.",
     "stamp": "MYTH",
+    "stampPosition": "center",
     "stampTone": "active",
     "strikeAt": 0.5,
     "swapAt": 1.2,
