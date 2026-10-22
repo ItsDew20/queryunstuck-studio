@@ -4,7 +4,7 @@
   "title": "How a Spark Shuffle Works, Visualized",
   "format": "reel-animated",
   "pillar": "data-engineering",
-  "status": "fact-checked",
+  "status": "storyboarded",
   "audience_level": "intermediate",
   "hook": "Interview Q: who moves the rows in a Spark shuffle?",
   "hook_options": [
@@ -187,6 +187,12 @@
       "agent": "fact-checker",
       "action": "v2 fact-check pass 2: VERDICT PASS (fact-checked)",
       "note": "Pass 1 (FAIL) fixes verified on disk at 200945b: hook/s1 scoped to 'Spark shuffle'; s2 'groups rows by target' (true on both sort and bypass-merge write paths); BroadcastHashJoinExec v4.2.0 source supports 'Big side stays put' (streamed side UnspecifiedDistribution, URL re-opened). All 8 scenes, beats/props and narration re-checked. code_blocks[0] re-run via run_snippet.py --write: matches, verified true. Non-blocking: stale internal notes in script.md (s7 source cell, old hook quote, 'sort' claim note)."
+    },
+    {
+      "at": "2026-10-22T12:16:29+05:30",
+      "agent": "visual-director",
+      "action": "v2 storyboarded",
+      "note": "8 scenes: s1 PartitionGrid (fullBleed, badge INTERVIEW Q, guess at 3.0, startAt so frame 0 shows chips), s2 PartitionGrid continuation (tag-in-place, code panel, stamp Map writes), s3 FlowGraph (payload+focus, stamp Both.), s4 RowHighlight (codeTop, tally-free, cells pulse), s5 FlowGraph warning (badges, spill drop), s6 PartitionGrid expand 3->200 + coalesce (Illustrative kept in caption), s7 FlowGraph broadcast, s8 PartitionGrid rewind loop with transition cut. Stats: first motion 0, max gap 2.5 s, 75 events (115/min), max same-component run 2. Gaps: s1 pulse/link timing shifted by startAt; s6 empty-column flash at 2.6 not expressible; s5 spill drops from R2 not R0 (layout)."
     }
   ],
   "sources": [
@@ -284,7 +290,120 @@
         "GROUP BY customer_id"
       ],
       "beat": "Hook + guess freeze. Series badge 'INTERVIEW Q'. Full-bleed grid P0-P2 with 9 chips drawn on frame 0, jitter from 0.1; A/B/C pulse at 0.4/1.1/1.8; dashed 'must meet' links on the A chips at 2.3. Grid caption '9 orders, 3 partitions' then 'All A rows must meet'. At 3.0 guess overlay dims the grid to 40%: 'Pause and guess' / 'Map tasks?' / 'Reduce tasks?', 3-2-1 ring (ticks 3/4/5), pop at 5.9.",
-      "narration": "Interview question: who moves the rows in a Spark shuffle? Every A row has to meet. Pause and guess. Map tasks, or reduce tasks?"
+      "narration": "Interview question: who moves the rows in a Spark shuffle? Every A row has to meet. Pause and guess. Map tasks, or reduce tasks?",
+      "component": "PartitionGrid",
+      "props": {
+        "badge": "INTERVIEW Q",
+        "layout": "fullBleed",
+        "guess": {
+          "at": 3.0,
+          "seconds": 3,
+          "prompt": "Pause and guess",
+          "options": [
+            "Map tasks?",
+            "Reduce tasks?"
+          ]
+        },
+        "partitions": [
+          "P0",
+          "P1",
+          "P2"
+        ],
+        "items": [
+          {
+            "label": "A·10",
+            "key": "A",
+            "from": 0,
+            "to": 0
+          },
+          {
+            "label": "B·20",
+            "key": "B",
+            "from": 0,
+            "to": 1
+          },
+          {
+            "label": "C·5",
+            "key": "C",
+            "from": 0,
+            "to": 2
+          },
+          {
+            "label": "B·3",
+            "key": "B",
+            "from": 1,
+            "to": 1
+          },
+          {
+            "label": "A·7",
+            "key": "A",
+            "from": 1,
+            "to": 0
+          },
+          {
+            "label": "C·12",
+            "key": "C",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "label": "C·6",
+            "key": "C",
+            "from": 2,
+            "to": 2
+          },
+          {
+            "label": "B·9",
+            "key": "B",
+            "from": 2,
+            "to": 1
+          },
+          {
+            "label": "A·4",
+            "key": "A",
+            "from": 2,
+            "to": 0
+          }
+        ],
+        "beforeLabel": "9 orders, 3 partitions",
+        "moveAt": 3.3,
+        "fit": "content",
+        "idle": "jitter",
+        "pulse": [
+          {
+            "key": "A",
+            "at": 1.4,
+            "until": 2.0
+          },
+          {
+            "key": "B",
+            "at": 2.1,
+            "until": 2.7
+          },
+          {
+            "key": "C",
+            "at": 2.8,
+            "until": 3.4
+          }
+        ],
+        "links": [
+          {
+            "key": "A",
+            "at": 3.3
+          }
+        ],
+        "afterLabel": "All A rows must meet",
+        "tag": {
+          "targets": [
+            "R0",
+            "R1",
+            "R2"
+          ],
+          "start": 60,
+          "span": 1
+        },
+        "startAt": 1.0
+      }
     },
     {
       "id": "s2-map",
@@ -294,7 +413,117 @@
         "Each map task groups rows by target, writes one file"
       ],
       "beat": "Reveal half 1 (grid continuation, code_blocks[0] panel, GROUP BY line active). No row leaves its column: 0.3-2.3 each chip gets a ->R0/R1/R2 badge and recolours; 2.6 group by target in each column; 3.1 'map output' outline snaps around each stack; 3.6 camera push-in on P0's file, back by 4.6; 4.0 stamp 'Map writes ✓' on 'Map tasks?'. Grid caption 'target = hash(key) mod N' then 'Illustrative: A→R0, B→R1, C→R2'.",
-      "narration": "Map side first. Each map task tags its rows by key, groups them by target, and writes one file."
+      "narration": "Map side first. Each map task tags its rows by key, groups them by target, and writes one file.",
+      "component": "PartitionGrid",
+      "code_block": 0,
+      "props": {
+        "badge": "INTERVIEW Q",
+        "codeHighlight": {
+          "activeLines": [
+            3
+          ]
+        },
+        "stamp": {
+          "at": 4.0,
+          "text": "Map writes ✓",
+          "tone": "match",
+          "option": 0
+        },
+        "camera": [
+          {
+            "at": 3.6,
+            "to": {
+              "x": 0.2,
+              "y": 0.45,
+              "scale": 1.15
+            }
+          },
+          {
+            "at": 4.4,
+            "to": {
+              "scale": 1
+            }
+          }
+        ],
+        "partitions": [
+          "P0",
+          "P1",
+          "P2"
+        ],
+        "items": [
+          {
+            "label": "A·10",
+            "key": "A",
+            "from": 0,
+            "to": 0
+          },
+          {
+            "label": "B·20",
+            "key": "B",
+            "from": 0,
+            "to": 1
+          },
+          {
+            "label": "C·5",
+            "key": "C",
+            "from": 0,
+            "to": 2
+          },
+          {
+            "label": "B·3",
+            "key": "B",
+            "from": 1,
+            "to": 1
+          },
+          {
+            "label": "A·7",
+            "key": "A",
+            "from": 1,
+            "to": 0
+          },
+          {
+            "label": "C·12",
+            "key": "C",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "label": "C·6",
+            "key": "C",
+            "from": 2,
+            "to": 2
+          },
+          {
+            "label": "B·9",
+            "key": "B",
+            "from": 2,
+            "to": 1
+          },
+          {
+            "label": "A·4",
+            "key": "A",
+            "from": 2,
+            "to": 0
+          }
+        ],
+        "beforeLabel": "target = hash(key) mod N",
+        "afterLabel": "Illustrative: A→R0, B→R1, C→R2",
+        "moveAt": 2.6,
+        "fit": "content",
+        "idle": "jitter",
+        "tag": {
+          "targets": [
+            "R0",
+            "R1",
+            "R2"
+          ],
+          "start": 0.3,
+          "span": 2.0,
+          "sortAt": 2.6,
+          "fileAt": 3.1,
+          "fileLabel": "map output"
+        }
+      }
     },
     {
       "id": "s3-reduce",
@@ -305,7 +534,183 @@
         "Often over the network"
       ],
       "beat": "Reveal half 2. FlowGraph: P0-P2 file nodes ('map output') left, R0-R2 right ('pulls A/B/C'). Focus R0 at 0.4 (others dim), chips A·10/A·7/A·4 travel and stack; R1 at 2.0 (B); R2 at 3.6 (C); 4.9 clear focus, all 9 edges glow; 5.2 stamp 'Both.' on 'Reduce tasks?'.",
-      "narration": "Then each reduce task pulls its blocks from those map outputs, often over the network. So who moves the rows? Both."
+      "narration": "Then each reduce task pulls its blocks from those map outputs, often over the network. So who moves the rows? Both.",
+      "component": "FlowGraph",
+      "props": {
+        "badge": "INTERVIEW Q",
+        "nodes": [
+          {
+            "id": "P0",
+            "label": "P0",
+            "sublabel": "map output",
+            "icon": "file",
+            "x": 0.1,
+            "y": 0.08
+          },
+          {
+            "id": "P1",
+            "label": "P1",
+            "sublabel": "map output",
+            "icon": "file",
+            "x": 0.1,
+            "y": 0.46
+          },
+          {
+            "id": "P2",
+            "label": "P2",
+            "sublabel": "map output",
+            "icon": "file",
+            "x": 0.1,
+            "y": 0.84
+          },
+          {
+            "id": "R0",
+            "label": "R0",
+            "sublabel": "pulls A",
+            "icon": "task",
+            "x": 0.88,
+            "y": 0.08
+          },
+          {
+            "id": "R1",
+            "label": "R1",
+            "sublabel": "pulls B",
+            "icon": "task",
+            "x": 0.88,
+            "y": 0.46
+          },
+          {
+            "id": "R2",
+            "label": "R2",
+            "sublabel": "pulls C",
+            "icon": "task",
+            "x": 0.88,
+            "y": 0.84
+          },
+          {
+            "id": "disk",
+            "label": "disk",
+            "icon": "disk",
+            "x": 0.88,
+            "y": 1.0,
+            "hidden": true,
+            "style": "dashed"
+          }
+        ],
+        "edges": [
+          {
+            "from": "P0",
+            "to": "R0",
+            "payload": [
+              "A·10"
+            ],
+            "colorIndex": 0,
+            "at": 0.4
+          },
+          {
+            "from": "P1",
+            "to": "R0",
+            "payload": [
+              "A·7"
+            ],
+            "colorIndex": 0,
+            "at": 0.85
+          },
+          {
+            "from": "P2",
+            "to": "R0",
+            "payload": [
+              "A·4"
+            ],
+            "colorIndex": 0,
+            "at": 1.3
+          },
+          {
+            "from": "P0",
+            "to": "R1",
+            "payload": [
+              "B·20"
+            ],
+            "colorIndex": 1,
+            "at": 2.0
+          },
+          {
+            "from": "P1",
+            "to": "R1",
+            "payload": [
+              "B·3"
+            ],
+            "colorIndex": 1,
+            "at": 2.45
+          },
+          {
+            "from": "P2",
+            "to": "R1",
+            "payload": [
+              "B·9"
+            ],
+            "colorIndex": 1,
+            "at": 2.9
+          },
+          {
+            "from": "P0",
+            "to": "R2",
+            "payload": [
+              "C·5"
+            ],
+            "colorIndex": 2,
+            "at": 3.6
+          },
+          {
+            "from": "P1",
+            "to": "R2",
+            "payload": [
+              "C·12"
+            ],
+            "colorIndex": 2,
+            "at": 4.05
+          },
+          {
+            "from": "P2",
+            "to": "R2",
+            "payload": [
+              "C·6"
+            ],
+            "colorIndex": 2,
+            "at": 4.5
+          }
+        ],
+        "focus": [
+          {
+            "at": 0.4,
+            "nodes": [
+              "R0"
+            ]
+          },
+          {
+            "at": 2.0,
+            "nodes": [
+              "R1"
+            ]
+          },
+          {
+            "at": 3.6,
+            "nodes": [
+              "R2"
+            ]
+          },
+          {
+            "at": 4.9,
+            "nodes": null
+          }
+        ],
+        "stamp": {
+          "at": 5.2,
+          "text": "Both.",
+          "tone": "active",
+          "option": 1
+        }
+      }
     },
     {
       "id": "s4-result",
@@ -315,7 +720,103 @@
         "A = 21 · B = 32 · C = 23"
       ],
       "beat": "Payoff. Layout codeTop: code_blocks[0] above the result table. Rows A/B/C tick in at 0.3/0.6/0.9; code steps 'SUM per key' at 1.2 and 'ORDER BY' at 2.4; total column pulses at 3.2.",
-      "narration": "Now each key is in one place. A is 21, B 32, C 23."
+      "narration": "Now each key is in one place. A is 21, B 32, C 23.",
+      "component": "RowHighlight",
+      "code_block": 0,
+      "props": {
+        "badge": "INTERVIEW Q",
+        "layout": "codeTop",
+        "guess": null,
+        "idle": "pulse",
+        "title": "result",
+        "columns": [
+          "customer_id",
+          "total"
+        ],
+        "rows": [
+          [
+            "A",
+            21
+          ],
+          [
+            "B",
+            32
+          ],
+          [
+            "C",
+            23
+          ]
+        ],
+        "codeHighlight": {
+          "steps": [
+            {
+              "lines": [
+                1,
+                3
+              ],
+              "note": "SUM per key",
+              "at": 1.2
+            },
+            {
+              "lines": [
+                4
+              ],
+              "note": "ORDER BY",
+              "at": 2.4
+            }
+          ]
+        },
+        "steps": [
+          {
+            "at": 0.3,
+            "rows": [
+              0
+            ],
+            "state": "match",
+            "label": "A = 21"
+          },
+          {
+            "at": 0.6,
+            "rows": [
+              1
+            ],
+            "state": "match",
+            "label": "B = 32"
+          },
+          {
+            "at": 0.9,
+            "rows": [
+              2
+            ],
+            "state": "match",
+            "label": "C = 23"
+          },
+          {
+            "at": 3.2,
+            "label": "total",
+            "cells": [
+              {
+                "row": 0,
+                "col": 1,
+                "state": "match",
+                "pulse": true
+              },
+              {
+                "row": 1,
+                "col": 1,
+                "state": "match",
+                "pulse": true
+              },
+              {
+                "row": 2,
+                "col": 1,
+                "state": "match",
+                "pulse": true
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "s5-cost",
@@ -326,7 +827,178 @@
         "Spills add more disk and GC"
       ],
       "beat": "Cost. s3 graph returns in warning tone. 0.5 'disk I/O' badges on file nodes; 1.4 'serialization' on edge midpoints; 2.3 'network I/O'; 3.0 'spill' disk node fades in under R0 and a block drops into it; 3.8 '+ GC' on R0. Supporting lines reveal at 0.8 and 3.2.",
-      "narration": "That's why it's expensive: disk, serialization, network. Spills add more disk and GC."
+      "narration": "That's why it's expensive: disk, serialization, network. Spills add more disk and GC.",
+      "component": "FlowGraph",
+      "props": {
+        "badge": "INTERVIEW Q",
+        "tone": "warning",
+        "nodes": [
+          {
+            "id": "P0",
+            "label": "P0",
+            "sublabel": "map output",
+            "icon": "file",
+            "x": 0.1,
+            "y": 0.08
+          },
+          {
+            "id": "P1",
+            "label": "P1",
+            "sublabel": "map output",
+            "icon": "file",
+            "x": 0.1,
+            "y": 0.46
+          },
+          {
+            "id": "P2",
+            "label": "P2",
+            "sublabel": "map output",
+            "icon": "file",
+            "x": 0.1,
+            "y": 0.84
+          },
+          {
+            "id": "R0",
+            "label": "R0",
+            "sublabel": "pulls A",
+            "icon": "task",
+            "x": 0.88,
+            "y": 0.08
+          },
+          {
+            "id": "R1",
+            "label": "R1",
+            "sublabel": "pulls B",
+            "icon": "task",
+            "x": 0.88,
+            "y": 0.46
+          },
+          {
+            "id": "R2",
+            "label": "R2",
+            "sublabel": "pulls C",
+            "icon": "task",
+            "x": 0.88,
+            "y": 0.84
+          },
+          {
+            "id": "disk",
+            "label": "disk",
+            "icon": "disk",
+            "x": 0.88,
+            "y": 1.0,
+            "hidden": true,
+            "style": "dashed"
+          }
+        ],
+        "edges": [
+          {
+            "from": "P0",
+            "to": "R0",
+            "dots": 0,
+            "colorIndex": 0
+          },
+          {
+            "from": "P1",
+            "to": "R0",
+            "dots": 0,
+            "colorIndex": 0
+          },
+          {
+            "from": "P2",
+            "to": "R0",
+            "dots": 0,
+            "colorIndex": 0
+          },
+          {
+            "from": "P0",
+            "to": "R1",
+            "dots": 0,
+            "colorIndex": 1
+          },
+          {
+            "from": "P1",
+            "to": "R1",
+            "dots": 0,
+            "colorIndex": 1
+          },
+          {
+            "from": "P2",
+            "to": "R1",
+            "dots": 0,
+            "colorIndex": 1
+          },
+          {
+            "from": "P0",
+            "to": "R2",
+            "dots": 0,
+            "colorIndex": 2
+          },
+          {
+            "from": "P1",
+            "to": "R2",
+            "dots": 0,
+            "colorIndex": 2
+          },
+          {
+            "from": "P2",
+            "to": "R2",
+            "dots": 0,
+            "colorIndex": 2
+          }
+        ],
+        "lineAt": [
+          0.8,
+          3.2
+        ],
+        "badges": [
+          {
+            "target": "P0",
+            "text": "disk I/O",
+            "tone": "warning",
+            "at": 0.5
+          },
+          {
+            "target": "P1",
+            "text": "disk I/O",
+            "tone": "warning",
+            "at": 0.7
+          },
+          {
+            "target": "P2",
+            "text": "disk I/O",
+            "tone": "warning",
+            "at": 0.9
+          },
+          {
+            "target": "edge:3",
+            "text": "serialization",
+            "tone": "warning",
+            "at": 1.5
+          },
+          {
+            "target": "edge:7",
+            "text": "network I/O",
+            "tone": "warning",
+            "at": 2.3
+          },
+          {
+            "target": "R2",
+            "text": "+ GC",
+            "tone": "warning",
+            "at": 3.8
+          }
+        ],
+        "drops": [
+          {
+            "from": "R2",
+            "to": "disk",
+            "label": "spill",
+            "at": 3.0
+          }
+        ],
+        "reveal": false
+      }
     },
     {
       "id": "s6-check-200",
@@ -337,7 +1009,105 @@
         "AQE merges small shuffle partitions"
       ],
       "beat": "Signature '3 of 200' (full-bleed). Opens on R0-R2 with grouped chips; 1.0 camera pulls back, columns multiply to 200, counter 'N = 3 → 200', the 3 filled columns land at scattered illustrative slots as dots; 2.6 empty columns flash muted; 3.4 AQE coalesce collapses runs of empty neighbours (no merged count shown). Grid captions 'Our example: N = 3', '3 keys fill at most 3', 'Illustrative'.",
-      "narration": "What to check: Spark SQL uses 200 shuffle partitions by default. Our three keys fill at most three. AQE merges the small ones."
+      "narration": "What to check: Spark SQL uses 200 shuffle partitions by default. Our three keys fill at most three. AQE merges the small ones.",
+      "component": "PartitionGrid",
+      "props": {
+        "badge": "INTERVIEW Q",
+        "layout": "fullBleed",
+        "lineAt": [
+          1.0,
+          3.4
+        ],
+        "partitions": [
+          "R0",
+          "R1",
+          "R2"
+        ],
+        "items": [
+          {
+            "label": "A·10",
+            "key": "A",
+            "from": 0
+          },
+          {
+            "label": "A·7",
+            "key": "A",
+            "from": 0
+          },
+          {
+            "label": "B·20",
+            "key": "B",
+            "from": 1
+          },
+          {
+            "label": "B·3",
+            "key": "B",
+            "from": 1
+          },
+          {
+            "label": "B·9",
+            "key": "B",
+            "from": 1
+          },
+          {
+            "label": "A·4",
+            "key": "A",
+            "from": 0
+          },
+          {
+            "label": "C·5",
+            "key": "C",
+            "from": 2
+          },
+          {
+            "label": "C·12",
+            "key": "C",
+            "from": 2
+          },
+          {
+            "label": "C·6",
+            "key": "C",
+            "from": 2
+          }
+        ],
+        "beforeLabel": "Our example: N = 3",
+        "afterLabel": "3 keys fill at most 3 · Illustrative",
+        "moveAt": 1.0,
+        "fit": "content",
+        "idle": "jitter",
+        "expand": {
+          "at": 1.0,
+          "total": 200,
+          "slots": [
+            37,
+            118,
+            171
+          ],
+          "counterLabel": "N =",
+          "dur": 1.2
+        },
+        "coalesce": {
+          "at": 3.4,
+          "groups": [
+            [
+              0,
+              36
+            ],
+            [
+              38,
+              117
+            ],
+            [
+              119,
+              170
+            ],
+            [
+              172,
+              199
+            ]
+          ]
+        }
+      }
     },
     {
       "id": "s7-broadcast",
@@ -347,7 +1117,100 @@
         "Big side stays put"
       ],
       "beat": "Fix. FlowGraph: 'small table' top centre, executor 1/2/3 at the bottom each holding a big-table chip. Copies fan out at 0.4/0.85/1.3; 2.0 'stays put' badge on each big-table chip; 2.8 '≤ 10 MB' badge on the small table.",
-      "narration": "Small side? Broadcast it. Up to 10 megabytes is automatic by default. The big side stays put."
+      "narration": "Small side? Broadcast it. Up to 10 megabytes is automatic by default. The big side stays put.",
+      "component": "FlowGraph",
+      "props": {
+        "badge": "INTERVIEW Q",
+        "nodes": [
+          {
+            "id": "small",
+            "label": "small table",
+            "icon": "table",
+            "x": 0.5,
+            "y": 0.05,
+            "tone": "active"
+          },
+          {
+            "id": "e0",
+            "label": "exec 1",
+            "sublabel": "big table",
+            "icon": "task",
+            "x": 0.17,
+            "y": 0.5
+          },
+          {
+            "id": "e1",
+            "label": "exec 2",
+            "sublabel": "big table",
+            "icon": "task",
+            "x": 0.83,
+            "y": 0.5
+          },
+          {
+            "id": "e2",
+            "label": "exec 3",
+            "sublabel": "big table",
+            "icon": "task",
+            "x": 0.5,
+            "y": 0.88
+          }
+        ],
+        "edges": [
+          {
+            "from": "small",
+            "to": "e0",
+            "payload": [
+              "copy"
+            ],
+            "colorIndex": 0,
+            "at": 0.4
+          },
+          {
+            "from": "small",
+            "to": "e1",
+            "payload": [
+              "copy"
+            ],
+            "colorIndex": 0,
+            "at": 0.85
+          },
+          {
+            "from": "small",
+            "to": "e2",
+            "payload": [
+              "copy"
+            ],
+            "colorIndex": 0,
+            "at": 1.3
+          }
+        ],
+        "badges": [
+          {
+            "target": "e0",
+            "text": "stays put",
+            "tone": "match",
+            "at": 2.0
+          },
+          {
+            "target": "e1",
+            "text": "stays put",
+            "tone": "match",
+            "at": 2.15
+          },
+          {
+            "target": "e2",
+            "text": "stays put",
+            "tone": "match",
+            "at": 2.3
+          },
+          {
+            "target": "small",
+            "text": "≤ 10 MB",
+            "tone": "active",
+            "at": 2.8
+          }
+        ]
+      }
     },
     {
       "id": "s8-loop",
@@ -358,7 +1221,90 @@
         "Save this for your next interview"
       ],
       "beat": "Takeaway + loop. Grid opens on the R0-R2 grouped layout; 0.3 headers flip R→P; 0.6-3.3 the 6 moved chips rewind to their s1 slots on separated arcs; 3.5 A chips pulse to match frame 0. Transition 'cut' so the reel loops.",
-      "narration": "Map writes. Reduce pulls. Save this for your next interview."
+      "narration": "Map writes. Reduce pulls. Save this for your next interview.",
+      "component": "PartitionGrid",
+      "props": {
+        "badge": "INTERVIEW Q",
+        "transition": "cut",
+        "partitions": [
+          "R0",
+          "R1",
+          "R2"
+        ],
+        "items": [
+          {
+            "label": "A·10",
+            "key": "A",
+            "from": 0,
+            "to": 0
+          },
+          {
+            "label": "A·7",
+            "key": "A",
+            "from": 0,
+            "to": 1
+          },
+          {
+            "label": "B·20",
+            "key": "B",
+            "from": 1,
+            "to": 0
+          },
+          {
+            "label": "B·3",
+            "key": "B",
+            "from": 1,
+            "to": 1
+          },
+          {
+            "label": "B·9",
+            "key": "B",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "label": "A·4",
+            "key": "A",
+            "from": 0,
+            "to": 2
+          },
+          {
+            "label": "C·5",
+            "key": "C",
+            "from": 2,
+            "to": 0
+          },
+          {
+            "label": "C·12",
+            "key": "C",
+            "from": 2,
+            "to": 1
+          },
+          {
+            "label": "C·6",
+            "key": "C",
+            "from": 2,
+            "to": 2
+          }
+        ],
+        "relabelAt": 0.3,
+        "relabelTo": [
+          "P0",
+          "P1",
+          "P2"
+        ],
+        "moveAt": 0.6,
+        "moveSpan": 0.7,
+        "maxInFlight": 2,
+        "fit": "content",
+        "idle": "jitter",
+        "pulse": [
+          {
+            "key": "A",
+            "at": 3.5
+          }
+        ]
+      }
     }
   ],
   "code_blocks": [
