@@ -42,6 +42,11 @@ export interface StorageLayoutProps {
    * wraps to 2 lines when that makes chips clearly bigger, and caption notes are >= 32 px.
    */
   fit?: "box" | "content";
+  /**
+   * When a `tier: "memory"` step lifts the strip, leave a dimmed (30%) copy of the chips in the
+   * "on disk" lane, so the file visibly stays on disk (default false).
+   */
+  keepDiskCopy?: boolean;
 }
 
 interface SState {
@@ -126,8 +131,10 @@ const geometry = (p: StorageLayoutProps, width: number, height: number, s0: numb
     const both = (["rows", "columns"] as const).map((l) => elements(l, R, C, true));
     const coef1 = Math.max(...both.map(lineCoef));
     let lines = 1;
-    let w = width / coef1;
-    const w2 = width / Math.max(...both.map((e) => bestBreak(e, content).w));
+    // Content mode keeps chips clear of the lane borders.
+    const avail = content ? width - 48 * s : width;
+    let w = avail / coef1;
+    const w2 = avail / Math.max(...both.map((e) => bestBreak(e, content).w));
     // Content mode: wrap to 2 lines when that makes chips at least 1.3x wider (and they are small).
     const wrap = content ? w < 100 * s && w2 >= 1.3 * w : w < 60 * s;
     if (wrap && both[0].length > 1) {
@@ -545,6 +552,45 @@ export const StorageLayout: React.FC<StorageLayoutProps> = (props) => {
           </div>
         );
       })()}
+
+      {/* Dimmed copy left in the disk lane while the strip is in memory (fades with the lift). */}
+      {props.keepDiskCopy && memP > 0
+        ? rows.flatMap((row, r) =>
+            row.map((v, c) => {
+              const id = r * C + c;
+              const z = P.pos.get(id)!;
+              const col = partitionColor(c);
+              return (
+                <div
+                  key={`disk${id}`}
+                  style={{
+                    position: "absolute",
+                    left: stripX + z.x,
+                    top: g.lowerLaneY + g.laneLabelH + g.lanePad + z.y,
+                    width: g.w,
+                    height: g.chipH,
+                    borderRadius: radius.chip * 0.7,
+                    background: alpha(col, 0.12),
+                    border: `3px dashed ${col}`,
+                    boxSizing: "border-box",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontFamily: fonts.code,
+                    fontWeight: 700,
+                    fontStyle: v === null ? "italic" : "normal",
+                    fontSize: valueFs(v),
+                    color: v === null ? colors.textMuted : colors.text,
+                    opacity: 0.3 * memP,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {fmt(v)}
+                </div>
+              );
+            }),
+          )
+        : null}
 
       {/* Chips */}
       {rows.flatMap((row, r) =>

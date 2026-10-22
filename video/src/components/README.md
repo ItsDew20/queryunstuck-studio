@@ -452,6 +452,7 @@ by column. Chips are coloured by column (`partitionPalette[col]`).
 | `steps` | `StorageStep[]` | `[]` | Cumulative, timed (`at`, negative = applied silently) |
 | `idle` | `"pulse" \| "none"` | `"pulse"` | Gentle chip wave + glow on read chips |
 | `fit` | `"box" \| "content"` | `"box"` | `"content"`: scales the diagram to fill the box (up to 1.6×), caption notes ≥ 32 px, and the strip wraps to 2 lines like text (line 2 starts under line 1) when that makes chips ≥ 1.3× wider. Still a function of `columns`, `rows` and the box only, so continuations line up (set it on both scenes) |
+| `keepDiskCopy` | boolean | `false` | After a `tier: "memory"` lift, a dimmed (30%, dashed) copy of the chips stays in the "on disk" lane, so the file doesn't look like it left disk. Fades in with the lift (same `swoosh`, no extra cue) |
 
 `StorageStep`: `{ at?, label?, note?, layout?, header?: string | null, read?: (string|number)[] | null, tier?: "disk" | "memory" }`
 - `layout`: every chip arcs to its new slot (30 ms stagger, about 0.6 s). Rows get record dividers; columns get a bracket with the column name.
