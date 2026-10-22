@@ -1,4 +1,89 @@
-# qu-002 Fact-check: How a Spark Shuffle Works, Visualized (pass 2, after loop 1)
+# qu-002 Fact-check v2: Interview Q, who moves the rows in a shuffle?
+
+Checked 2026-10-22 against the live Spark 4.2.0 docs and Spark v4.2.0 source. I opened each page and
+did not rely on research.md. Scope: the lines script.md marks as NEW in v2, the new beat/prop text, and
+the new narration. Lines reused word for word from v1 were not re-litigated. The one exception is the
+Spark scoping check below, which v2 itself made necessary.
+
+Source keys: **RDD** rdd-programming-guide.html#shuffle-operations · **TUNE** sql-performance-tuning.html ·
+**PHYS** catalyst/plans/physical/partitioning.scala · **JOINS** catalyst/optimizer/joins.scala ·
+**SBFI** ShuffleBlockFetcherIterator.scala (all in `sources[]`). Also opened, but **not** in `sources[]`:
+**CONF** configuration.html (`spark.shuffle.sort.bypassMergeThreshold`) · **SSM** core/.../shuffle/sort/SortShuffleManager.scala +
+SortShuffleWriter.scala · **SEE** sql/core/.../exchange/ShuffleExchangeExec.scala · **BHJ**
+sql/core/.../joins/BroadcastHashJoinExec.scala (all v4.2.0).
+
+## Requested line checks (on-screen)
+
+| # | Scene | Line | Verdict | Source (what the page actually says) | Fix |
+|---|---|---|---|---|---|
+| 1 | s2 | "Each map task sorts rows by target, writes one file" | **FAIL (overgeneralised; wrong for this reel's own example)** | RDD: map results "are sorted based on the target partition and written to a single file". But CONF: `spark.shuffle.sort.bypassMergeThreshold` default 200, "avoid merge-sorting data if there is no map-side aggregation and there are at most this many reduce partitions". SSM `registerShuffle`: in that case Spark "write[s] numPartitions files directly and just concatenate[s] them at the end" (BypassMergeSortShuffleWriter, no sort). SEE: the Spark SQL exchange builds its `ShuffleDependency` with no aggregator, so `mapSideCombine` = false. So the reel's own case (Spark SQL GROUP BY with N = 3, or the default 200) takes the **no-sort** path. "One file" holds on both paths. | On screen: **"Each map task groups rows by target, writes one file"**. Narration: **"Each map task tags its rows by key, groups them by target, and writes one file."** Beat: "2.6 re-sort by target" becomes "2.6 group by target". "Grouped" is implied by RDD's "sorted by target partition" and is also true of the bypass concatenation. No new source is needed, but the researcher should add CONF/SSM to research.md as the caveat. |
+| 2 | s3 | Stamp "Both." answering "who moves the rows?" | PASS | RDD: "map tasks to organize the data, and a set of reduce tasks to aggregate it"; map output "written to a single file"; "On the reduce side, tasks read the relevant sorted blocks." The two halves of the stamp, "Map writes ✓" then "Both.", match those two roles. | none |
+| 3a | s6 | "What to check: shuffle partitions" | PASS | TUNE lists `spark.sql.shuffle.partitions` among the tuning options: "Configures the number of partitions to use when shuffling data for joins or aggregations." This is advice, not a claim about frequency. | none |
+| 3b | s6 | "Spark SQL default: 200" | PASS | TUNE: `spark.sql.shuffle.partitions`, Default **200**, since 1.1.0. Scoped to Spark SQL. | none (claim notes already say defaults can differ by version/vendor) |
+| 4 | s6 | Grid caption "3 keys fill at most 3" | PASS | PHYS, HashPartitioning doc comment: "All rows where `expressions` evaluate to the same values are guaranteed to be in the same partition." So 3 distinct keys fill ≤ 3 partitions. "At most" is correct, because hash collisions can put 2 keys in 1 partition. | none |
+| 5 | s7 | "Big side stays put" | **FAIL (unsupported by `sources[]`)** | TUNE's broadcast wording, verbatim: `autoBroadcastJoinThreshold` "Configures the maximum size in bytes for a table that will be broadcast to all worker nodes when performing a join." The hints section says only that the hinted side becomes "the build side". TUNE **never says the other or large side is not shuffled.** The only nearby text is in the AQE conversion section: "read shuffle files locally to save network traffic". That describes a big side that *was* already shuffle-written, which is the opposite of "stays put". JOINS (`canBroadcastBySize`) only covers the size check. research.md's "hook check" is an unsourced note, not a source. The claim **is true** in Spark v4.2.0 source: BHJ `requiredChildDistribution` gives the streamed side `UnspecifiedDistribution` (and the build side `BroadcastDistribution`), so the planner adds no exchange on the big side for that join. That file is not in `sources[]`. | Researcher adds to `sources[]`: `https://github.com/apache/spark/blob/v4.2.0/sql/core/src/main/scala/org/apache/spark/sql/execution/joins/BroadcastHashJoinExec.scala`, claim "BroadcastHashJoinExec requires BroadcastDistribution on the build side and UnspecifiedDistribution on the streamed side, so a planned broadcast hash join adds no shuffle of the big side (Spark v4.2.0 source)". With that source, the wording **"Big side stays put"** is acceptable as is. It sits under "auto ≤ 10 MB by default", which is the planning-time path, not AQE conversion. If the source is not added, the line must be cut. |
+| 6 | s8 | "Map writes. Reduce pulls." | PASS | RDD: map output "written to a single file"; "On the reduce side, tasks read the relevant sorted blocks." SBFI: reduce tasks fetch blocks (remote, or local without a remote fetch), so "pulls" is a fair word for "read/fetch". | none |
+
+## Spark scoping (CLAUDE.md non-negotiable 7)
+
+| Item | Verdict | Reason | Fix |
+|---|---|---|---|
+| Hook / s1 on_screen_text[0] / `spec.hook` / `hook_options[0]`: "Interview Q: who moves the rows in a shuffle?" | **FAIL (unscoped)** | v2 drops the TitleCard, and the series badge is "INTERVIEW Q". The word "Spark" first appears on screen at s6, 26 s in. A muted viewer sees s2 "Each map task …", s3 "Each task pulls its blocks …" and s8 "Map writes. Reduce pulls." stated as universal shuffle behaviour. They are Spark behaviour (RDD; Spark's map/reduce task naming "comes from MapReduce"). Other engines, and Spark's own push-based shuffle, differ. | On screen + `spec.hook` + `hook_options[0]`: **"Interview Q: who moves the rows in a Spark shuffle?"** Narration s1: **"Interview question: who moves the rows in a Spark shuffle? …"** (rest unchanged). This single word scopes s1–s5 and s8. s6/s7 are scoped already ("Spark SQL default", and the broadcast line follows it). |
+
+## Overstatement check (beat/props text and new narration)
+
+| Text | Verdict | Note |
+|---|---|---|
+| Hook question (claim-free apart from the scoping above) | PASS after scoping fix | It asks rather than asserts. "Interview Q" is a format label, not a claim that interviewers ask it. |
+| "Pause and guess" / "Map tasks?" / "Reduce tasks?" | PASS | Options, not claims. The answer "Both." is supported (row 2). |
+| Stamp "Map writes ✓" | PASS | RDD "written to a single file". |
+| "target = hash(key) mod N" (reused) / "Illustrative: A→R0, B→R1, C→R2" | PASS | Labelled illustrative. Spark SQL uses `Pmod(Murmur3Hash(keys), N)` (PHYS). |
+| Caption "Our example: N = 3" | PASS | Honest framing of the toy. Spark SQL would use 200 by default, and the next beat ("N = 3 → 200") shows exactly that. |
+| Caption "Illustrative" on the 200 grid; AQE coalesce collapsing empty runs, no count shown | PASS | TUNE: coalesce "contiguous shuffle partitions according to the target size … to avoid too many small tasks". Slots and ranges are labelled illustrative, and no merged count is claimed. Note for visual-director: with data this small, real AQE would likely merge everything into very few partitions. Keep the "Illustrative" chip visible for the whole AQE beat. |
+| Badge "stays put" (s7 big-table chips) | Same as row 5 | Passes once the BHJ source is in `sources[]`. |
+| Badge "≤ 10 MB" | PASS | TUNE default 10485760 (10 MB); JOINS `sizeInBytes <= threshold` (inclusive, on estimated stats). "by default" is on screen in line 1 of the same scene. |
+| Badge "spill" (under R0) | PASS | RDD: "When data does not fit in memory Spark will spill these tables to disk". `'ByKey` ops build their structures on the reduce side, so placing it under R0 is fine. |
+| Badge "+ GC" | PASS | RDD: "increased garbage collection". |
+| s3 narration "Then each reduce task pulls its blocks from those map outputs, often over the network. So who moves the rows? Both." | PASS | RDD + SBFI, as on screen. |
+| s6 narration "What to check: Spark SQL uses 200 shuffle partitions by default. Our three keys fill at most three. AQE merges the small ones." | PASS | TUNE + PHYS. "Uses 200 … by default" matches the config meaning, and the next sentence covers AQE coalescing. |
+| s7 narration "Small side? Broadcast it. Up to 10 megabytes is automatic by default. The big side stays put." | Same as row 5 | Passes once the BHJ source is in `sources[]`. |
+| s2 narration "… sorts them by target …" | FAIL | Covered by row 1's rewording. |
+| s8 narration "Map writes. Reduce pulls. Save this for your next interview." | PASS | RDD. |
+
+Data consistency: the setup puts one A, one B and one C in each of P0 (1–3), P1 (4–6) and P2 (7–9). So
+R0 receives A·10, A·7, A·4 (= 21), 6 chips change partition in s8, and Spark SQL's partial
+aggregation would not change the chip count. The visuals and the SQL agree.
+
+## Code results
+
+`.venv/bin/python scripts/run_snippet.py content/qu-002-spark-shuffle-visualized --write`
+
+```
+[0] sql: OK; matches expected: True
+customer_id | total
+A | 21
+B | 32
+C | 23
+```
+
+| Block | Lang / dialect | Result | verified |
+|---|---|---|---|
+| 0 | sql / duckdb | Output matches expected_output exactly | true |
+
+DuckDB is a fair proxy for this portable GROUP BY / SUM / ORDER BY: Spark SQL returns the same rows.
+DuckDB does not model the shuffle, so I checked the animation against the docs and source instead.
+No `needs_manual_check` is needed.
+
+## Required fixes (v2)
+
+1. **s2** on_screen_text[1]: "Each map task sorts rows by target, writes one file" becomes **"Each map task groups rows by target, writes one file"**. Narration: **"Map side first. Each map task tags its rows by key, groups them by target, and writes one file."** Beat "re-sort by target" becomes "group by target". (Scriptwriter)
+2. **s1 / hook**: "Interview Q: who moves the rows in a shuffle?" becomes **"Interview Q: who moves the rows in a Spark shuffle?"** in s1 on_screen_text[0], `spec.hook`, `hook_options[0]` and script.md. s1 narration: **"Interview question: who moves the rows in a Spark shuffle? Every A row has to meet. Pause and guess. Map tasks, or reduce tasks?"** (Scriptwriter)
+3. **s7** "Big side stays put" (line, badge, narration): add the BroadcastHashJoinExec.scala v4.2.0 source to `sources[]` (claim text in row 5). Then the wording stays as is. Otherwise cut the line, the badge and the narration sentence. (Researcher)
+
+After these fixes, re-run the fact-checker only on s1, s2 and s7.
+
+## v1 (superseded)
+
 
 Checked 2026-10-17 against Spark 4.2.0 docs and Spark v4.2.0 source code (all listed in `sources[]`).
 I re-read the on-screen text, beats (spec.json) and narration (script.md). Source keys:
@@ -9,7 +94,7 @@ I re-read the on-screen text, beats (spec.json) and narration (script.md). Sourc
 - **JOINS** = sql/catalyst/.../optimizer/joins.scala (canBroadcastBySize)
 - **SBFI** = core/.../storage/ShuffleBlockFetcherIterator.scala
 
-## Loop 1 fixes
+### Loop 1 fixes
 
 | # | Pass 1 issue | New text | Verdict |
 |---|---|---|---|
@@ -21,7 +106,7 @@ I re-read the on-screen text, beats (spec.json) and narration (script.md). Sourc
 | 6 | s9 "regrouped by key, across machines" | "Shuffle = rows regrouped across partitions / usually across machines" | PASS. RDD definition plus "typically". It now agrees with s2. |
 | 7 | script.md out of sync | Narration and claim notes are updated | PASS. The narration matches the on-screen text in every scene. |
 
-## Claims (full pass)
+### Claims (full pass)
 
 | Scene | Claim (on screen / narration) | Verdict | Source | Fix |
 |---|---|---|---|---|
@@ -49,7 +134,7 @@ I re-read the on-screen text, beats (spec.json) and narration (script.md). Sourc
 
 I found no new unsupported claims in the beats, the narration or the script.md claim notes.
 
-## Code results
+### Code results
 
 `.venv/bin/python scripts/run_snippet.py content/qu-002-spark-shuffle-visualized --write`
 
@@ -69,8 +154,10 @@ Is DuckDB a fair proxy? Yes for the result: the GROUP BY / SUM / ORDER BY query 
 Spark SQL returns the same rows. DuckDB does not reproduce the shuffle, so I checked the map/reduce
 animation against the docs and source code instead. No `needs_manual_check` is needed.
 
-## Required fixes
+### Required fixes
 
 None.
 
-VERDICT: PASS
+v1 verdict (2026-10-17, superseded): PASS
+
+VERDICT: FAIL

@@ -226,6 +226,10 @@
           },
           "needs_manual_check": {
             "type": "boolean"
+          },
+          "expect_error": {
+            "type": "boolean",
+            "description": "The block is meant to fail; it verifies only if the error text matches expected_output."
           }
         }
       }

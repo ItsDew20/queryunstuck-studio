@@ -26,7 +26,7 @@ Dropped: inference (generic), reranking and vector database (no primary source o
 1. Documents are split into chunks.
 2. Each chunk becomes an embedding (vector).
 3. Vectors go into a vector index (exact scan, or approximate such as HNSW/IVFFlat).
-4. A user query is embedded the same way.
+4. A user query is embedded with the same embedding model, then compared to chunk vectors by distance/similarity (OpenAI, Anthropic docs). Some providers add a query-vs-document `input_type` (Voyage), so say "same model", not "identical processing".
 5. Index returns nearest chunks by cosine distance.
 6. Chunks are placed in the prompt, inside the context window.
 7. Model generates the answer; evals and guardrails check it.

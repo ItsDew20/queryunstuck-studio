@@ -4,13 +4,12 @@
   "title": "15 Must-Know AI/LLM Concepts for Data Engineers",
   "format": "reel-list",
   "pillar": "ai-ml",
-  "status": "in-review",
+  "status": "scripted",
   "audience_level": "intermediate",
-  "hook": "15 AI/LLM terms data engineers must know.",
+  "hook": "Temperature 0 can still give different answers.",
   "hook_options": [
-    "Tokens, embeddings, RAG: 15 AI terms data engineers now get asked about.",
-    "You build the pipelines that feed LLMs. Know these 15 terms.",
-    "15 AI/LLM concepts on one screen. Screenshot it."
+    "Your context window counts the answer too.",
+    "One question. 15 AI terms. Watch them light up."
   ],
   "target_duration_sec": 30,
   "scheduled_for": "2026-10-25T19:00:00+05:30",
@@ -110,6 +109,18 @@
       "agent": "creative-director",
       "action": "v2 concept and rework plan",
       "note": "creative.md: hook 'Temperature 0 can still give different answers.'; angle 'what happens when' (follow one question through a RAG app); 30 s beat map with 15 terms renumbered in path order, ingestion lane before the question, evals/guardrails/off-path terms drawn without false order; final frame = one-screen cheat-sheet; carousel v2 (8 slides). NEW LINES N1-N12 need fact-check. Capabilities requested: startAt, spotlight, FlowGraph steps/camera/packet/strike/bracket, TokenWindow, Comparison stamp, ListCard groups/sweep, carousel scene slide. Status unchanged."
+    },
+    {
+      "at": "2026-10-22T01:51:17+05:30",
+      "agent": "scriptwriter",
+      "action": "scripted v2",
+      "note": "v2 rework per creative.md: hook #1 'Temperature 0 can still give different answers.'; 7 scenes, 30.0 s (s1-hook 3.0, s2-ingest 4.0, s3-retrieve 4.0, s4-prompt 4.4, s5-generate 4.0, s6-check 7.6, s7-sheet 3.0); 15 terms renumbered in path order, definitions word for word. on_screen_text = title-zone lines + spotlight lines; component copy N2-N11 listed in script.md for props. s7 holds headline + 4 group headings + CTA (schema max 6 items); its 15 lines reuse the s2-s6 strings. Carousel v2, 8 slides. Slide 3 kept as kind 'list' (map as arrow lines) because the schema rejects kind 'scene'; switch it to 'scene' once the schema has it. BLOCKED: N5 'Your question is embedded the same way' (and the Question > Embedding arrow) has no sources[] claim; researcher must add one or the sublabel is dropped. v1 script kept under '## v1 (superseded)'. code_blocks empty."
+    },
+    {
+      "at": "2026-10-22T01:54:31+05:30",
+      "agent": "researcher",
+      "action": "added N5 sources",
+      "note": "OpenAI embeddings guide and Anthropic embeddings docs support embedding the question with the same model and comparing it to chunk vectors. Caveat: Anthropic/Voyage embeds query and document with different input_type prompts, so 'embedded the same way' is slightly too strong; use 'Same embedding model as the docs'. pgvector README has no such sentence. Status unchanged (scripted)."
     }
   ],
   "sources": [
@@ -226,213 +237,108 @@
       "url": "https://scikit-learn.org/stable/modules/metrics.html",
       "type": "primary",
       "accessed": "2026-10-17"
+    },
+    {
+      "claim": "\"To perform a code search, we embed the query in natural language using the same model.\" (OpenAI embeddings guide; the same-model statement is in the code-search example)",
+      "url": "https://developers.openai.com/api/docs/guides/embeddings",
+      "type": "primary",
+      "accessed": "2026-10-22"
+    },
+    {
+      "claim": "\"To retrieve the most relevant documents we use the cosine similarity between the embedding vectors of the query and each document, and return the highest scored documents.\" (OpenAI embeddings guide)",
+      "url": "https://developers.openai.com/api/docs/guides/embeddings",
+      "type": "primary",
+      "accessed": "2026-10-22"
+    },
+    {
+      "claim": "\"Next, convert it into an embedding and conduct a nearest neighbor search to find the most relevant document based on the distance in the embedding space.\" (Anthropic embeddings docs; example embeds docs and query with the same model, voyage-4, using input_type document vs query)",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/embeddings",
+      "type": "primary",
+      "accessed": "2026-10-22"
     }
   ],
   "scenes": [
     {
-      "id": "s1-title",
-      "duration_sec": 2.5,
-      "beat": "Hook: payoff in first 1.5 s; 15 terms on one screen",
+      "id": "s1-hook",
+      "duration_sec": 3.0,
+      "beat": "Hook (frame 0 = cover): two run cards, same prompt at temperature 0, different wording; ≠ at 0.4, verdict at 1.0, kicker + counter 0/15 at 1.6",
       "on_screen_text": [
-        "15 AI/LLM terms",
-        "for data engineers",
-        "Three cards. Screenshot them."
+        "Temperature 0 can still give different answers.",
+        "Per Anthropic's API glossary",
+        "One question. 15 AI terms."
       ],
-      "component": "TitleCard",
-      "props": {
-        "title": "15 AI/LLM terms",
-        "subtitle": "for data engineers",
-        "kicker": "Three cards. Screenshot them.",
-        "highlight": [
-          "AI/LLM"
-        ]
-      }
+      "narration": "Temperature zero can still give you different answers. Here's one question, and fifteen AI terms."
     },
     {
-      "id": "s2-model",
-      "duration_sec": 7,
-      "beat": "Group 1: talking to the model (items 1-5, reveal one by one, then hold)",
+      "id": "s2-ingest",
+      "duration_sec": 4.0,
+      "beat": "Tension 1, before anyone asks: docs split into chunks (1), chunks become vectors (2), vectors drop into the index (3); camera on the left lane",
       "on_screen_text": [
-        "Talking to the model",
-        "1. Token: a chunk of text the model reads",
-        "2. Context window: max tokens per request, output included",
-        "3. Prompt: the instructions and data you send",
-        "4. Temperature: controls randomness; 0 can still vary",
-        "5. Tool calling: model emits a call; app or API runs it"
+        "Before anyone asks",
+        "1. Chunking: split docs into retrievable pieces",
+        "2. Embedding: a vector of numbers for meaning",
+        "3. Vector index: structure for fast similarity search"
       ],
-      "component": "FlowGraph",
-      "props": {
-        "nodes": [
-          {
-            "id": "n0",
-            "label": "Token",
-            "x": 0,
-            "y": 0.1
-          },
-          {
-            "id": "n1",
-            "label": "Context window",
-            "x": 0.9,
-            "y": 0.1
-          },
-          {
-            "id": "n2",
-            "label": "Prompt",
-            "x": 0,
-            "y": 0.5
-          },
-          {
-            "id": "n3",
-            "label": "Temperature",
-            "x": 0.9,
-            "y": 0.5,
-            "sublabel": "controls randomness; 0 can still vary"
-          },
-          {
-            "id": "n4",
-            "label": "Tool calling",
-            "x": 0.45,
-            "y": 0.9,
-            "sublabel": "model emits a call; app or API runs it"
-          }
-        ],
-        "edges": []
-      }
+      "narration": "Before anyone asks, your docs are chunked, embedded and indexed."
     },
     {
-      "id": "s3-data",
-      "duration_sec": 7,
-      "beat": "Group 2: finding the right data (items 6-10)",
+      "id": "s3-retrieve",
+      "duration_sec": 4.0,
+      "beat": "The question arrives: pan right, yellow question chip through the same Embedding node into the index via ANN search (4); three candidates rank, nearest pulls out green (5)",
       "on_screen_text": [
-        "Finding the right data",
-        "6. Chunking: split docs into retrievable pieces",
-        "7. Embedding: a vector of numbers for meaning",
-        "8. Cosine similarity: how closely two vectors align",
-        "9. Vector index: structure for fast similarity search",
-        "10. ANN search: approximate; trades recall for speed"
+        "One question",
+        "4. ANN search: approximate; trades recall for speed",
+        "5. Cosine similarity: how closely two vectors align"
       ],
-      "component": "FlowGraph",
-      "props": {
-        "nodes": [
-          {
-            "id": "n0",
-            "label": "Chunking",
-            "x": 0,
-            "y": 0.1
-          },
-          {
-            "id": "n1",
-            "label": "Embedding",
-            "x": 0.9,
-            "y": 0.3
-          },
-          {
-            "id": "n2",
-            "label": "Vector index",
-            "x": 0,
-            "y": 0.5,
-            "sublabel": "structure for fast similarity search"
-          },
-          {
-            "id": "n3",
-            "label": "ANN search",
-            "x": 0.9,
-            "y": 0.7,
-            "sublabel": "approximate; trades recall for speed"
-          },
-          {
-            "id": "n4",
-            "label": "Cosine similarity",
-            "x": 0.9,
-            "y": 0.9
-          }
-        ],
-        "edges": [
-          {
-            "from": "n0",
-            "to": "n1",
-            "dots": 1
-          },
-          {
-            "from": "n1",
-            "to": "n2",
-            "dots": 1
-          },
-          {
-            "from": "n2",
-            "to": "n3",
-            "dots": 1
-          }
-        ]
-      }
+      "narration": "Then a question arrives. It's embedded too, and the index finds the nearest chunk."
     },
     {
-      "id": "s4-reliable",
-      "duration_sec": 7,
-      "beat": "Group 3: making answers reliable (items 11-15)",
+      "id": "s4-prompt",
+      "duration_sec": 4.4,
+      "beat": "Reveal 1, building the prompt: instructions + question + chunk stack into a Prompt (6), it shatters into uneven tokens (7), tokens fill the context window with the answer segment reserved (8)",
       "on_screen_text": [
-        "Making answers reliable",
-        "11. RAG: retrieve relevant data, then generate",
-        "12. Fine-tuning: further train a model on your own data",
-        "13. Hallucination: output that is false or unsupported",
-        "14. Evals: repeatable tests of output quality",
-        "15. Guardrails: checks on inputs and outputs"
+        "6. Prompt: the instructions and data you send",
+        "7. Token: a chunk of text the model reads",
+        "8. Context window: max tokens per request, output included"
       ],
-      "component": "FlowGraph",
-      "props": {
-        "nodes": [
-          {
-            "id": "n0",
-            "label": "RAG",
-            "x": 0,
-            "y": 0.1
-          },
-          {
-            "id": "n1",
-            "label": "Fine-tuning",
-            "x": 0.9,
-            "y": 0.1
-          },
-          {
-            "id": "n2",
-            "label": "Hallucination",
-            "x": 0,
-            "y": 0.5,
-            "tone": "noMatch"
-          },
-          {
-            "id": "n3",
-            "label": "Evals",
-            "x": 0.9,
-            "y": 0.5,
-            "sublabel": "repeatable tests of output quality",
-            "tone": "active"
-          },
-          {
-            "id": "n4",
-            "label": "Guardrails",
-            "x": 0.45,
-            "y": 0.9,
-            "sublabel": "checks on inputs and outputs",
-            "tone": "match"
-          }
-        ],
-        "edges": []
-      }
+      "narration": "That becomes the prompt, split into tokens, inside a context window that has to fit the answer too."
     },
     {
-      "id": "s5-end",
-      "duration_sec": 3.5,
-      "beat": "One-line takeaway + save CTA",
+      "id": "s5-generate",
+      "duration_sec": 4.0,
+      "beat": "Payoff of the hook: temperature dial to 0 (9), answer tiles fill the reserved segment, answer toggles between the hook's two wordings with ≠",
+      "on_screen_text": [
+        "9. Temperature: controls randomness; 0 can still vary"
+      ],
+      "narration": "Temperature zero. Same prompt, and the wording can still change."
+    },
+    {
+      "id": "s6-check",
+      "duration_sec": 7.6,
+      "beat": "Tension 2 to reveal 2: unsupported answer struck through (10), in/out gates pulse (11), dashed eval row fails (12), zoom out and RAG bracket over the loop (13), off-path dashed nodes slide in (14, 15)",
+      "on_screen_text": [
+        "10. Hallucination: output that is false or unsupported",
+        "11. Guardrails: checks on inputs and outputs",
+        "12. Evals: repeatable tests of output quality",
+        "13. RAG: retrieve relevant data, then generate",
+        "14. Tool calling: model emits a call; app or API runs it",
+        "15. Fine-tuning: further train a model on your own data"
+      ],
+      "narration": "Worse: an answer the chunk doesn't support. Guardrails check what goes in and out; evals replay saved tests. Zoom out: that loop is RAG. Tool calling and fine-tuning sit outside this request."
+    },
+    {
+      "id": "s7-sheet",
+      "duration_sec": 3.0,
+      "beat": "Payoff/CTA: full cheat-sheet in 4 groups, highlight sweep, counter 15/15 green, 'Screenshot this sheet'; last frame is the sheet",
       "on_screen_text": [
         "RAG answers depend on what you retrieve.",
-        "Save this for your next interview"
+        "Before anyone asks",
+        "Retrieve and build the prompt",
+        "Generate and check",
+        "The pattern + off this path",
+        "Screenshot this sheet"
       ],
-      "component": "EndCard",
-      "props": {
-        "headline": "RAG answers depend on what you retrieve.",
-        "cta": "Save this for your next interview"
-      }
+      "narration": "RAG answers depend on what you retrieve. Screenshot this sheet."
     }
   ],
   "code_blocks": [],
@@ -440,44 +346,72 @@
     "slides": [
       {
         "kind": "cover",
-        "title": "15 AI/LLM terms",
-        "subtitle": "for data engineers"
+        "title": "15 AI terms, one RAG request",
+        "subtitle": "Temperature 0 can still give different answers."
       },
       {
         "kind": "list",
-        "title": "Talking to the model",
+        "title": "3 gotchas to remember",
         "lines": [
-          "Token: a chunk of text the model reads",
-          "Context window: max tokens per request, output included",
-          "Prompt: the instructions and data you send",
           "Temperature: controls randomness; 0 can still vary",
-          "Tool calling: model emits a call; app or API runs it"
+          "Context window: max tokens per request, output included",
+          "ANN search: approximate; trades recall for speed"
+        ]
+      },
+      {
+        "kind": "list",
+        "title": "Where each term shows up",
+        "lines": [
+          "Before anyone asks: Docs → Chunking → Embedding → Vector index",
+          "One question: Question → Embedding → Vector index (ANN search)",
+          "Top chunk → Prompt → Model → Answer",
+          "Guardrails: checks on the model's input and output",
+          "Evals: a side lane that replays saved test questions",
+          "Not in this request: Tool calling, Fine-tuning"
+        ]
+      },
+      {
+        "kind": "list",
+        "title": "Before anyone asks",
+        "lines": [
+          "Chunking: split docs into retrievable pieces",
+          "Embedding: a vector of numbers for meaning",
+          "Vector index: structure for fast similarity search"
         ],
         "start": 1
       },
       {
         "kind": "list",
-        "title": "Finding the right data",
+        "title": "Retrieve and build the prompt",
         "lines": [
-          "Chunking: split docs into retrievable pieces",
-          "Embedding: a vector of numbers for meaning",
+          "ANN search: approximate; trades recall for speed",
           "Cosine similarity: how closely two vectors align",
-          "Vector index: structure for fast similarity search",
-          "ANN search: approximate; trades recall for speed"
+          "Prompt: the instructions and data you send",
+          "Token: a chunk of text the model reads",
+          "Context window: max tokens per request, output included"
         ],
-        "start": 6
+        "start": 4
       },
       {
         "kind": "list",
-        "title": "Making answers reliable",
+        "title": "Generate and check",
+        "lines": [
+          "Temperature: controls randomness; 0 can still vary",
+          "Hallucination: output that is false or unsupported",
+          "Guardrails: checks on inputs and outputs",
+          "Evals: repeatable tests of output quality"
+        ],
+        "start": 9
+      },
+      {
+        "kind": "list",
+        "title": "The pattern + off this path",
         "lines": [
           "RAG: retrieve relevant data, then generate",
-          "Fine-tuning: further train a model on your own data",
-          "Hallucination: output that is false or unsupported",
-          "Evals: repeatable tests of output quality",
-          "Guardrails: checks on inputs and outputs"
+          "Tool calling: model emits a call; app or API runs it",
+          "Fine-tuning: further train a model on your own data"
         ],
-        "start": 11
+        "start": 13
       },
       {
         "kind": "takeaway",

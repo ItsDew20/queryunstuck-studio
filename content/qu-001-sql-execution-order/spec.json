@@ -4,7 +4,7 @@
   "title": "SQL Query Execution Order, Visualized",
   "format": "reel-animated",
   "pillar": "data-analysis",
-  "status": "approved",
+  "status": "fact-checked",
   "audience_level": "beginner",
   "hook_options": [
     "You write SELECT first. The database reads it almost last.",
@@ -159,6 +159,18 @@
       "agent": "creative-director",
       "action": "creative.md written: v2 concept and rework plan (Interview Q in 30 s, guess-the-output); status unchanged",
       "note": "Hook: 'Ben's orders total 65. Does HAVING SUM > 50 keep him?' 11 scenes, 35.5 s. Panel's DuckDB/Snowflake alias line rejected (DuckDB rejects aggregate alias in WHERE; Snowflake unverified). NEW LINES flagged for fact-check; 7 capabilities requested."
+    },
+    {
+      "at": "2026-10-22T01:51:39+05:30",
+      "agent": "scriptwriter",
+      "action": "v2 script: script.md (v1 kept under 'v1 (superseded)'), scenes[] replaced (11 scenes, 35.5 s), code_blocks[1] and [2] added; status scripted",
+      "note": "Follows creative.md hook 1, beat map and scene plan. Series badge 'GUESS THE OUTPUT' (caller override of creative.md's 'INTERVIEW Q'). All NEW LINES kept: each maps to sources[0]/[1]/[2]/[5]/[7]; s10 PG/SQL Server point is docs-only (fallback: drop it, keep the DuckDB line). code_blocks[1] = WHERE total > 50, DuckDB 1.5.6 BinderException; run_snippet.py marks it ERROR/False since it treats exceptions as failures, so code_blocks[2] (Python harness, not on screen) verifies the same error and passes. s3 note split into two lines (8-word limit). Deviations from scriptwriter format rules, taken from creative.md: 11 scenes (rule says 5-9), s10 has 6 on-screen lines across two cards, end CTA is 'Guessed DROP? Comment it.' instead of 'Save this for your next interview'. component/props removed for the visual-director; v1 render/music fields left as they are."
+    },
+    {
+      "at": "2026-10-22T10:54:01+05:30",
+      "agent": "fact-checker",
+      "action": "fact-checked (v2)",
+      "note": "v2 pass 1 PASS with no required fixes (factcheck.md ## v2). Agent stopped at a usage limit before updating the spec; orchestrator applied advisory A2 (DuckDB aggregates page added to sources) and set status. A1 (s4 header 'logical order (not runnable)' must be in props) and A4 (Chen 90 in s7) go to the visual-director. s4 narration in script.md matches spec (A3 resolved: both start 'SQL is written'; spec had a leading 'Because')."
     }
   ],
   "sources": [
@@ -209,506 +221,141 @@
       "url": "https://duckdb.org/docs/current/sql/dialect/friendly_sql",
       "type": "secondary",
       "accessed": "2026-10-17"
+    },
+    {
+      "claim": "Aggregate functions can be used in the SELECT, HAVING, and ORDER BY clauses of a SQL query (DuckDB aggregates page; WHERE is not listed)",
+      "url": "https://duckdb.org/docs/current/sql/functions/aggregates.html",
+      "type": "primary",
+      "accessed": "2026-10-22"
     }
   ],
-  "hook": "You write SELECT first. SQL logically processes it after HAVING.",
+  "hook": "Ben's orders total 65. Does HAVING SUM > 50 keep him?",
   "scenes": [
     {
       "id": "s1-hook",
       "duration_sec": 3,
       "on_screen_text": [
-        "You write SELECT first.",
-        "SQL logically processes it after HAVING."
+        "Ben's orders total 65.",
+        "Does HAVING SUM > 50 keep him?"
       ],
-      "beat": "Hook. Code panel shows the query; SELECT line glows, then visibly drops below the HAVING line.",
-      "narration": "You write SELECT first. Logically, SQL processes it after HAVING.",
-      "component": "CodePanel",
-      "props": {
-        "steps": [
-          {
-            "lines": [
-              1
-            ],
-            "note": "SELECT: written first",
-            "at": 0.3
-          },
-          {
-            "lines": [
-              6
-            ],
-            "note": "HAVING runs before SELECT",
-            "at": 1.3
-          },
-          {
-            "lines": [
-              1
-            ],
-            "note": "SELECT: processed after HAVING",
-            "at": 2.2
-          }
-        ],
-        "title": "query.sql"
-      },
+      "beat": "Hook, motion on frame 0. Series badge 'GUESS THE OUTPUT' top-left from frame 0. Joined-rows table (7 rows) already drawn; Ben's rows (103, 104, 107) tinted active; a tally badge counts 0 -> 65 over 0.0-0.8 s with '20 + 30 + 15' under it. Code panel line 6 (HAVING) lit from 0.0, pulses at 1.8 s.",
+      "narration": "Ben's orders add up to sixty-five. Does HAVING SUM greater than fifty keep him?",
       "code_block": 0
     },
     {
-      "id": "s2-order",
-      "duration_sec": 5,
+      "id": "s2-guess",
+      "duration_sec": 3,
       "on_screen_text": [
-        "FROM/JOIN → WHERE → GROUP BY → HAVING",
-        "SELECT → DISTINCT → ORDER BY → LIMIT/TOP",
-        "Logical order. The optimizer may reorder physically."
+        "Keep Ben or drop him?",
+        "KEEP · DROP",
+        "PAUSE AND GUESS"
       ],
-      "beat": "Timeline of the 8 logical steps builds left to right. DISTINCT is shown greyed out (this query has no DISTINCT), so the walkthrough numbers 1-7 stay consistent. Small caveat line fades in: this is the logical model, physical execution can differ.",
-      "narration": "This is the logical processing order. The optimizer can run things differently, but results must match this model.",
-      "component": "Timeline",
-      "props": {
-        "events": [
-          {
-            "label": "FROM/JOIN"
-          },
-          {
-            "label": "WHERE"
-          },
-          {
-            "label": "GROUP BY"
-          },
-          {
-            "label": "HAVING"
-          },
-          {
-            "label": "SELECT"
-          },
-          {
-            "label": "DISTINCT",
-            "detail": "not in this query",
-            "dim": true
-          },
-          {
-            "label": "ORDER BY"
-          },
-          {
-            "label": "LIMIT/TOP"
-          }
-        ]
-      }
+      "beat": "Full-frame pause-and-guess on a primary fill (the only full-bleed colour block). Countdown ring drains every frame, numeral 3 -> 2 -> 1 (tick each second), ends on '?'. KEEP and DROP option cards pulse alternately. Deliberate 3 s freeze per creative.md; the ring keeps it from being static.",
+      "narration": "Keep him or drop him? Pause and guess."
     },
     {
-      "id": "s3-from-join",
-      "duration_sec": 4.5,
+      "id": "s3-answer",
+      "duration_sec": 3,
+      "on_screen_text": [
+        "Dropped. HAVING never saw 65.",
+        "WHERE ran first: his 15 was gone.",
+        "50 > 50 is false."
+      ],
+      "beat": "'65' big at 0; red strike draws across it at 0.4 s; '50' slides up in noMatch at 1.0 s; 'DROPPED' stamp at 1.4 s; the note lines fade in at 1.8 s. Code panel jumps to line 4 (WHERE) at 1.0 s so the eye finds the culprit.",
+      "narration": "Dropped. HAVING never saw sixty-five. WHERE ran first and removed his fifteen, and fifty is not greater than fifty.",
+      "code_block": 0
+    },
+    {
+      "id": "s4-order",
+      "duration_sec": 3,
+      "on_screen_text": [
+        "Written order ≠ logical order",
+        "Logical order. The optimizer may reorder physically."
+      ],
+      "beat": "Full-frame code panel drawn in written order at 0. At 0.4 s the lines glide into logical order: FROM+JOIN together, WHERE, GROUP BY, HAVING, SELECT (travels furthest, accent), ORDER BY, LIMIT. Step badges 1-7 pop in order to 2.4 s. Header note 'logical order (not runnable)'. Fallback if reorder isn't built: CodePanel steps lighting lines 2-3, 4, 5, 6, 1, 7, 8 with notes 1..7.",
+      "narration": "SQL is written in one order and logically processed in another. The optimizer may reorder the physical work, but the result follows this order.",
+      "code_block": 0
+    },
+    {
+      "id": "s5-join",
+      "duration_sec": 3,
       "on_screen_text": [
         "1. FROM + JOIN builds the rows",
         "7 orders matched to 3 customers"
       ],
-      "beat": "FROM/JOIN clause highlighted. Join matcher links each order to its customer; a 7-row working table appears.",
-      "narration": "Step one: FROM and JOIN build the working rows. Seven orders, each matched to a customer.",
-      "component": "JoinMatcher",
-      "props": {
-        "left": {
-          "name": "orders",
-          "columns": [
-            "order_id",
-            "customer_id",
-            "amount"
-          ],
-          "rows": [
-            [
-              101,
-              1,
-              50
-            ],
-            [
-              102,
-              1,
-              70
-            ],
-            [
-              103,
-              2,
-              20
-            ],
-            [
-              104,
-              2,
-              30
-            ],
-            [
-              105,
-              3,
-              90
-            ],
-            [
-              106,
-              3,
-              10
-            ],
-            [
-              107,
-              2,
-              15
-            ]
-          ],
-          "key": "customer_id"
-        },
-        "right": {
-          "name": "customers",
-          "columns": [
-            "customer_id",
-            "name",
-            "country"
-          ],
-          "rows": [
-            [
-              1,
-              "Asha",
-              "IN"
-            ],
-            [
-              2,
-              "Ben",
-              "US"
-            ],
-            [
-              3,
-              "Chen",
-              "US"
-            ]
-          ],
-          "key": "customer_id"
-        },
-        "joinType": "inner",
-        "label": "JOIN ON o.customer_id = c.customer_id",
-        "codeHighlight": {
-          "activeLines": [
-            2,
-            3
-          ]
-        }
-      },
+      "beat": "Join arrows draw per order from orders to customers; row counter 0 -> 7. Customers shown without the country column so both tables render larger.",
+      "narration": "One: FROM and JOIN build the rows. Seven orders, three customers.",
       "code_block": 0
     },
     {
-      "id": "s4-where",
-      "duration_sec": 4.5,
+      "id": "s6-where",
+      "duration_sec": 3,
       "on_screen_text": [
-        "2. WHERE drops rows",
-        "amount >= 20: the 10 and 15 go"
+        "2. WHERE drops rows first",
+        "amount >= 20: the 10 and 15 go",
+        "Ben 65 → 50"
       ],
-      "beat": "WHERE highlighted. Orders 106 (10) and 107 (15) are struck through and fade; 5 rows remain.",
-      "narration": "Step two: WHERE filters individual rows. Amounts ten and fifteen are gone.",
-      "component": "RowHighlight",
-      "props": {
-        "title": "joined rows",
-        "columns": [
-          "order_id",
-          "name",
-          "amount"
-        ],
-        "rows": [
-          [
-            101,
-            "Asha",
-            50
-          ],
-          [
-            102,
-            "Asha",
-            70
-          ],
-          [
-            103,
-            "Ben",
-            20
-          ],
-          [
-            104,
-            "Ben",
-            30
-          ],
-          [
-            105,
-            "Chen",
-            90
-          ],
-          [
-            106,
-            "Chen",
-            10
-          ],
-          [
-            107,
-            "Ben",
-            15
-          ]
-        ],
-        "steps": [
-          {
-            "label": "WHERE amount >= 20",
-            "rows": [
-              5,
-              6
-            ],
-            "state": "noMatch",
-            "highlightCols": [
-              "amount"
-            ]
-          }
-        ],
-        "codeHighlight": {
-          "activeLines": [
-            4
-          ]
-        }
-      },
+      "beat": "Joined-rows table. Orders 106 (10) and 107 (15) struck at 0.4 s; Ben's tally badge re-counts 65 -> 50 at 1.0 s with the 15 struck in its formula ('20 + 30 + 15'); survivors pulse from 1.8 s. Code panel line 4.",
+      "narration": "Two: WHERE drops rows first. The ten and the fifteen go, so Ben falls from sixty-five to fifty.",
       "code_block": 0
     },
     {
-      "id": "s5-group-by",
-      "duration_sec": 4.5,
+      "id": "s7-group-by",
+      "duration_sec": 3.5,
       "on_screen_text": [
         "3. GROUP BY collapses rows",
         "Asha 120 · Ben 50 · Chen 90"
       ],
-      "beat": "GROUP BY highlighted. Surviving rows slide together by name and collapse into 3 group rows with sums.",
-      "narration": "Step three: GROUP BY collapses the rows into one per customer.",
-      "component": "RowHighlight",
-      "props": {
-        "title": "groups",
-        "columns": [
-          "name",
-          "SUM(amount)"
-        ],
-        "rows": [
-          [
-            "Asha",
-            120
-          ],
-          [
-            "Ben",
-            50
-          ],
-          [
-            "Chen",
-            90
-          ]
-        ],
-        "steps": [
-          {
-            "label": "GROUP BY name",
-            "rows": [
-              0,
-              1,
-              2
-            ],
-            "state": "active"
-          }
-        ],
-        "codeHighlight": {
-          "activeLines": [
-            5
-          ]
-        }
-      },
+      "beat": "Signature merge, part 1. The 5 surviving rows slide into blocks by name at 0.4 s; each block merges into one row while its sum counts up (50 + 70 -> 120, 20 + 30 -> 50, 90) from 1.0 to 2.2 s; settles at 2.4 s. Code panel line 5.",
+      "narration": "Three: GROUP BY collapses them. Asha one twenty, Ben fifty, Chen ninety.",
       "code_block": 0
     },
     {
-      "id": "s6-having",
-      "duration_sec": 4.5,
+      "id": "s8-having",
+      "duration_sec": 3,
       "on_screen_text": [
         "4. HAVING drops whole groups",
         "SUM > 50: Ben (50) is out"
       ],
-      "beat": "HAVING highlighted. Ben's group row is struck through; Asha and Chen remain.",
-      "narration": "Step four: HAVING filters groups, not rows. Ben's total is exactly fifty, so he is out.",
-      "component": "RowHighlight",
-      "props": {
-        "title": "groups",
-        "columns": [
-          "name",
-          "SUM(amount)"
-        ],
-        "rows": [
-          [
-            "Asha",
-            120
-          ],
-          [
-            "Ben",
-            50
-          ],
-          [
-            "Chen",
-            90
-          ]
-        ],
-        "steps": [
-          {
-            "label": "HAVING SUM > 50",
-            "rows": [
-              1
-            ],
-            "state": "noMatch"
-          }
-        ],
-        "codeHighlight": {
-          "activeLines": [
-            6
-          ]
-        }
-      },
+      "beat": "Signature merge, part 2 (continuation, opens collapsed). Accent gate bar 'SUM > 50' sweeps down from 0.4 s; Asha passes (ding), Ben bumps back and is struck at about 1.2 s (50 > 50 is false), Chen passes; Ben fades and the stack closes up by 2.2 s. Code panel line 6. Thumbnail frame candidate.",
+      "narration": "Four: HAVING filters whole groups. Ben has exactly fifty, so he's out.",
       "code_block": 0
     },
     {
-      "id": "s7-select-order",
-      "duration_sec": 5,
-      "on_screen_text": [
-        "5. SELECT computes and names: total",
-        "6. ORDER BY total DESC",
-        "ORDER BY can use the alias"
-      ],
-      "beat": "SELECT highlighted; column header becomes 'total'. Then ORDER BY highlighted; rows reorder to Asha 120, Chen 90.",
-      "narration": "Step five: SELECT computes the output and names it total. Only then can ORDER BY sort by that alias.",
-      "component": "RowHighlight",
-      "props": {
-        "title": "result",
-        "columns": [
-          "name",
-          "total"
-        ],
-        "rows": [
-          [
-            "Chen",
-            90
-          ],
-          [
-            "Asha",
-            120
-          ]
-        ],
-        "steps": [
-          {
-            "label": "SELECT SUM(amount) AS total",
-            "rows": [
-              0,
-              1
-            ],
-            "state": "active",
-            "highlightCols": [
-              "total"
-            ],
-            "at": 0.6
-          },
-          {
-            "label": "ORDER BY total DESC",
-            "order": [
-              1,
-              0
-            ],
-            "at": 2.6
-          }
-        ],
-        "codeHighlight": {
-          "steps": [
-            {
-              "lines": [
-                1
-              ],
-              "note": "SELECT",
-              "at": 0.4
-            },
-            {
-              "lines": [
-                7
-              ],
-              "note": "ORDER BY",
-              "at": 2.6
-            }
-          ]
-        }
-      },
-      "code_block": 0
-    },
-    {
-      "id": "s8-limit",
+      "id": "s9-result",
       "duration_sec": 3.5,
       "on_screen_text": [
-        "7. LIMIT 1 keeps the top row",
+        "5-7. SELECT, ORDER BY, LIMIT 1",
         "Result: Asha | 120"
       ],
-      "beat": "LIMIT highlighted. Chen's row is struck through; Asha 120 remains as the final result.",
-      "narration": "Last, LIMIT one keeps the top row. Asha, one twenty.",
-      "component": "RowHighlight",
-      "props": {
-        "title": "result",
-        "columns": [
-          "name",
-          "total"
-        ],
-        "rows": [
-          [
-            "Chen",
-            90
-          ],
-          [
-            "Asha",
-            120
-          ]
-        ],
-        "steps": [
-          {
-            "label": "ORDER BY total DESC",
-            "rows": [
-              0,
-              1
-            ],
-            "state": "active",
-            "highlightCols": [
-              "total"
-            ],
-            "order": [
-              1,
-              0
-            ],
-            "at": -1
-          },
-          {
-            "label": "LIMIT 1",
-            "rows": [
-              0
-            ],
-            "state": "noMatch",
-            "at": 0.9
-          },
-          {
-            "label": "LIMIT 1",
-            "order": [
-              1
-            ],
-            "at": 1.7
-          }
-        ],
-        "codeHighlight": {
-          "activeLines": [
-            8
-          ]
-        }
-      },
+      "beat": "Header renames to 'total' at 0.4 s (code line 1); rows swap to Asha 120, Chen 90 at 1.2 s (line 7); Chen struck at 2.0 s and removed at 2.5 s (line 8). DISTINCT is not in this query, so steps are numbered 1-7.",
+      "narration": "Then SELECT names the total, ORDER BY sorts, and LIMIT one keeps Asha, one twenty.",
       "code_block": 0
     },
     {
-      "id": "s9-end",
-      "duration_sec": 4,
+      "id": "s10-alias",
+      "duration_sec": 5,
       "on_screen_text": [
-        "Rows, then groups, then SELECT, then sort.",
-        "Save this for your next interview"
+        "Same alias. Two clauses.",
+        "WHERE total > 50",
+        "PostgreSQL, SQL Server: alias not visible",
+        "DuckDB: no aggregates in WHERE",
+        "ORDER BY total",
+        "SELECT already ran"
       ],
-      "beat": "End card with one-line takeaway and save prompt; watermark queryunstuck.",
-      "narration": "Rows, then groups, then SELECT, then sort. Save this for your next interview.",
-      "component": "EndCard",
-      "props": {
-        "headline": "Rows, then groups, then SELECT, then sort.",
-        "cta": "Save this for your next interview"
-      }
+      "beat": "Split cards. Title on top. Left card (noMatch) 'WHERE total > 50' slides in at 0.3 s, its two points tick in at 1.0 and 1.8 s; right card (match) 'ORDER BY total' at 2.6 s, its point at 3.2 s. Code panel line 4 at 0.4 s, line 7 at 2.6 s. Line 1 is the title, lines 2-4 the left card, lines 5-6 the right card. The DuckDB point is code_blocks[1] (verified by code_blocks[2]).",
+      "narration": "Same alias, two clauses. WHERE total fails: PostgreSQL and SQL Server can't see the alias there, and DuckDB refuses an aggregate in WHERE. ORDER BY total works, because SELECT already ran.",
+      "code_block": 0
+    },
+    {
+      "id": "s11-end",
+      "duration_sec": 2.5,
+      "on_screen_text": [
+        "WHERE filters rows. HAVING filters groups.",
+        "Guessed DROP? Comment it."
+      ],
+      "beat": "Recap end card. Headline pops at 0; 7 step chips (FROM+JOIN, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT) light left to right 0.3-1.2 s with the HAVING chip turning red (Ben's drop); CTA at 1.4 s; watermark queryunstuck.",
+      "narration": "WHERE filters rows. HAVING filters groups. Guessed drop? Comment it."
     }
   ],
   "code_blocks": [
@@ -718,6 +365,23 @@
       "setup": "CREATE TABLE customers (customer_id INTEGER, name VARCHAR, country VARCHAR);\nINSERT INTO customers VALUES (1,'Asha','IN'),(2,'Ben','US'),(3,'Chen','US');\nCREATE TABLE orders (order_id INTEGER, customer_id INTEGER, amount INTEGER);\nINSERT INTO orders VALUES (101,1,50),(102,1,70),(103,2,20),(104,2,30),(105,3,90),(106,3,10),(107,2,15);",
       "code": "SELECT c.name, SUM(o.amount) AS total\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nWHERE o.amount >= 20\nGROUP BY c.name\nHAVING SUM(o.amount) > 50\nORDER BY total DESC\nLIMIT 1;",
       "expected_output": "name | total\nAsha | 120",
+      "verified": true
+    },
+    {
+      "lang": "sql",
+      "dialect": "duckdb",
+      "setup": "CREATE TABLE customers (customer_id INTEGER, name VARCHAR, country VARCHAR);\nINSERT INTO customers VALUES (1,'Asha','IN'),(2,'Ben','US'),(3,'Chen','US');\nCREATE TABLE orders (order_id INTEGER, customer_id INTEGER, amount INTEGER);\nINSERT INTO orders VALUES (101,1,50),(102,1,70),(103,2,20),(104,2,30),(105,3,90),(106,3,10),(107,2,15);",
+      "code": "SELECT c.name, SUM(o.amount) AS total\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nWHERE total > 50\nGROUP BY c.name;",
+      "expected_output": "BinderException: Binder Error: WHERE clause cannot contain aggregates!",
+      "expect_error": true,
+      "verified": true
+    },
+    {
+      "lang": "python",
+      "dialect": "duckdb",
+      "setup": "import duckdb\ncon = duckdb.connect()\ncon.execute(\"\"\"CREATE TABLE customers (customer_id INTEGER, name VARCHAR, country VARCHAR);\nINSERT INTO customers VALUES (1,'Asha','IN'),(2,'Ben','US'),(3,'Chen','US');\nCREATE TABLE orders (order_id INTEGER, customer_id INTEGER, amount INTEGER);\nINSERT INTO orders VALUES (101,1,50),(102,1,70),(103,2,20),(104,2,30),(105,3,90),(106,3,10),(107,2,15);\"\"\")",
+      "code": "q = \"\"\"SELECT c.name, SUM(o.amount) AS total\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nWHERE total > 50\nGROUP BY c.name\"\"\"\ntry:\n    con.sql(q).fetchall()\n    print('no error')\nexcept Exception as e:\n    print(f'{type(e).__name__}: {e}')",
+      "expected_output": "BinderException: Binder Error: WHERE clause cannot contain aggregates!",
       "verified": true
     }
   ],

@@ -19,3 +19,6 @@ video/public/music/pieces/
 # Packaging and viewer working files are regenerable from the render
 video/public/thumbs/
 content/*/viewer/
+
+# Agent worktrees
+.claude/worktrees/

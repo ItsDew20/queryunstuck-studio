@@ -6,6 +6,8 @@ Usage: python scripts/run_snippet.py content/<id>-<slug> [--write]
   Python -> runs setup + code in a subprocess (30 s timeout), prints stdout/stderr.
   --write sets code_blocks[i].verified = True when the run succeeds AND the output matches
           expected_output (whitespace-insensitive), else False.
+  A block with "expect_error": true is shown on screen *because* it fails (e.g. an engine error);
+  it passes only when the run raises an error whose text matches expected_output.
 """
 import json
 import subprocess
@@ -69,8 +71,13 @@ def main() -> int:
             if write:
                 cb["needs_manual_check"] = True
             continue
-        matches = ok and ("expected_output" not in cb or norm(out) == norm(cb["expected_output"]))
-        print(f"[{i}] {lang}: {'OK' if ok else 'ERROR'}; matches expected: {matches}\n{out}\n")
+        if cb.get("expect_error"):
+            matches = (not ok) and norm(out) == norm(cb.get("expected_output", ""))
+            status = "ERROR (expected)" if not ok else "OK (an error was expected)"
+        else:
+            matches = ok and ("expected_output" not in cb or norm(out) == norm(cb["expected_output"]))
+            status = "OK" if ok else "ERROR"
+        print(f"[{i}] {lang}: {status}; matches expected: {matches}\n{out}\n")
         if not matches:
             failed += 1
         if write:

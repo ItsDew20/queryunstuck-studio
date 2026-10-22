@@ -4,15 +4,15 @@
   "title": "10 Must-Know File & Table Formats (CSV to Iceberg)",
   "format": "reel-list",
   "pillar": "data-engineering",
-  "status": "approved",
+  "status": "scripted",
   "audience_level": "beginner",
-  "hook": "Parquet is a file format. Iceberg is not. 10 formats, 25 seconds.",
+  "hook": "Parquet is a file format. Iceberg is not.",
   "hook_options": [
-    "CSV to Iceberg: 10 formats every data engineer gets asked about.",
-    "Parquet is a file format. Iceberg is not. Here's the difference.",
-    "Save this before your next data engineering interview: 10 formats, one screen."
+    "Parquet is a file format. Iceberg is not.",
+    "Same 3 rows. 10 formats. Watch the bytes move.",
+    "Iceberg doesn't replace Parquet. It sits on top."
   ],
-  "target_duration_sec": 25,
+  "target_duration_sec": 29,
   "scheduled_for": "2026-10-24T19:00:00+05:30",
   "render": {
     "reel_url": "https://media.queryunstuck.in/qu-003/reel.mp4",
@@ -137,6 +137,18 @@
       "agent": "creative-director",
       "action": "v2 concept and rework plan",
       "note": "creative.md: one-table-story twist on N Must-Know; hook kept ('Parquet is a file format. Iceberg is not.') drawn on frame 0 over a FileLayer teaser; 8 scenes / 29 s (no TitleCard, ListCard once); signature = atomic snapshot swap over Parquet tiles; carousel 7 slides with diagram slides (slide 6 replaces weak file-vs-table slide). 8 NEW LINES flagged for fact-check. Needs FileLayer, StorageLayout + 5 extensions. Status unchanged."
+    },
+    {
+      "at": "2026-10-22T01:51:23+05:30",
+      "agent": "scriptwriter",
+      "action": "v2 script complete",
+      "note": "Full v2 rework per creative.md: hook 'Parquet is a file format. Iceberg is not.' + 'So what is it?' on frame 0; 8 scenes / 29.0 s (s1-hook, s2-rows, s3-columns, s4-myth, s5-layer, s6-hudi, s7-cheatsheet, s8-end); '10 formats, 25 seconds' dropped; hook_options re-ranked. Fallback applied: s3 chip 'SUM(amount) can skip the other columns' cut (parquet overview does not state it), dim-only visual kept; also dropped from carousel slide 3. Hudi 'update #2/insert #4/upsert' and 'incremental run: only new changes' are not supported by sources[] yet: researcher must add hudi.apache.org/docs/write_operations and hudi.apache.org/docs/table_types before fact-check. Carousel 7 slides; slides 2-6 are meant to be kind 'scene' (diagram) but the schema has no 'scene' kind yet (and forbids component/props), so they stay 'list' with title + lines for now. v1 script kept under '## v1 (superseded)'. No code blocks."
+    },
+    {
+      "at": "2026-10-22T01:53:23+05:30",
+      "agent": "researcher",
+      "action": "added Hudi sources",
+      "note": "Confirmed exact sentences on hudi.apache.org write_operations (upsert tagged as inserts or updates) and table_types (incremental queries). Supports script tags upsert/update #2/insert #4 and 'incremental run: only new changes'. Status stays scripted."
     }
   ],
   "sources": [
@@ -235,165 +247,112 @@
       "url": "https://raw.githubusercontent.com/delta-io/delta/master/PROTOCOL.md",
       "type": "primary",
       "accessed": "2026-10-17"
+    },
+    {
+      "claim": "Hudi UPSERT: \"This is the default operation where the input records are first tagged as inserts or updates by looking up the index.\"",
+      "url": "https://hudi.apache.org/docs/write_operations",
+      "type": "primary",
+      "accessed": "2026-10-22"
+    },
+    {
+      "claim": "Hudi incremental query: \"Incremental queries only return new data written to the table since an instant on the timeline.\"",
+      "url": "https://hudi.apache.org/docs/table_types",
+      "type": "primary",
+      "accessed": "2026-10-22"
     }
   ],
   "scenes": [
     {
       "id": "s1-hook",
-      "duration_sec": 2,
+      "duration_sec": 2.0,
       "on_screen_text": [
         "Parquet is a file format. Iceberg is not.",
-        "10 formats, 25 seconds."
+        "So what is it?",
+        "Iceberg ?"
       ],
-      "beat": "Hook: state the payoff (file vs table format, 10 formats) in the first 1.5 s.",
-      "component": "TitleCard",
-      "props": {
-        "title": "Parquet is a file format. Iceberg is not.",
-        "subtitle": "10 formats, 25 seconds.",
-        "kicker": "Data Engineering",
-        "highlight": [
-          "Iceberg",
-          "not"
-        ]
-      }
+      "beat": "Hook, complete on frame 0 (no TitleCard). Contradiction + open question. Two Parquet file tiles (sample names part-0.parquet, part-1.parquet, 3 column stripes each) in the lower half; a dashed 'Iceberg ?' layer is already moving down on frame 0, stops ~70% of the way, '?' pulses, arrow stubs flicker twice. Badge 'N MUST-KNOW' + counter pill '0/10' top-left on frame 0."
     },
     {
-      "id": "s2-row",
-      "duration_sec": 6,
+      "id": "s2-rows",
+      "duration_sec": 4.0,
       "on_screen_text": [
         "Row-based files",
+        "Row formats store whole records",
         "CSV: plain-text rows, comma-separated",
         "JSON: text format for structured data",
         "JSON Lines: one JSON value per line",
         "Avro: binary rows, schema embedded"
       ],
-      "beat": "List items 1-4 (row-based file formats). First line is the group header; items reveal one by one.",
-      "component": "ListCard",
-      "props": {
-        "title": "Row-based files",
-        "items": [
-          {
-            "text": "1. CSV",
-            "note": "plain-text rows, comma-separated"
-          },
-          {
-            "text": "2. JSON",
-            "note": "text format for structured data"
-          },
-          {
-            "text": "3. JSON Lines",
-            "note": "one JSON value per line"
-          },
-          {
-            "text": "4. Avro",
-            "note": "binary rows, schema embedded"
-          }
-        ],
-        "numbered": false,
-        "stagger": true
-      }
+      "beat": "Tension 1, items 1-4. Mini 'orders' table (order_id, customer, amount; rows (1, A, 9.5) (2, B, 4.0) (3, A, 7.0)) flies cell by cell into one horizontal strip in record order, colours interleaved with record dividers (done by 0.6 s). Step chip every ~0.9 s: CSV, JSON, JSON Lines, Avro. At Avro a neutral 'schema' block slides into the front of the strip and pushes the chips right. Counter 1->4."
     },
     {
-      "id": "s3-columnar",
-      "duration_sec": 5,
+      "id": "s3-columns",
+      "duration_sec": 5.5,
       "on_screen_text": [
-        "Columnar + in-memory",
+        "Parquet and ORC store columns on disk",
         "Parquet: column-oriented file, built-in compression",
         "ORC: columnar file, created for Hive",
         "Arrow: columnar in memory, built for compute"
       ],
-      "beat": "List items 5-7, numbering continues at 5. Arrow, a columnar in-memory format built for compute.",
-      "component": "ListCard",
-      "props": {
-        "title": "Columnar + in-memory",
-        "items": [
-          {
-            "text": "5. Parquet",
-            "note": "column-oriented file, built-in compression"
-          },
-          {
-            "text": "6. ORC",
-            "note": "columnar file, created for Hive"
-          },
-          {
-            "text": "7. Arrow",
-            "note": "columnar in memory, built for compute"
-          }
-        ],
-        "numbered": false,
-        "stagger": true
-      }
+      "beat": "Reveal 1, items 5-7. Same strip, same data: 0.2 s every chip arcs to its column slot -> three solid colour blocks with brackets order_id / customer / amount (Parquet, ORC chips). 2.8 s the amount block brightens and scales up, the other two dim to 30% with a cursor sweep (visual only, NO text chip: the 'SUM(amount) can skip the other columns' line was cut per creative.md fallback because parquet.apache.org/docs/overview does not state it). 4.2 s strip lifts from the 'on disk' lane to the 'in memory' lane (Arrow chip). Counter 5->7."
     },
     {
-      "id": "s4-table",
-      "duration_sec": 6,
+      "id": "s4-myth",
+      "duration_sec": 2.0,
+      "on_screen_text": [
+        "Myth",
+        "Iceberg replaces Parquet",
+        "Table formats sit on top of data files like Parquet",
+        "Iceberg's spec allows Parquet, Avro or ORC files"
+      ],
+      "beat": "Tension 2, pattern interrupt (colour flip blue/yellow -> red/green). 'Iceberg replaces Parquet' in large type is the WRONG claim, labelled Myth. 0.5 s red strike draws left to right, text dims. 1.0 s correction pops in green, detail line fades in under it. Counter holds 7/10."
+    },
+    {
+      "id": "s5-layer",
+      "duration_sec": 6.5,
       "on_screen_text": [
         "Table formats: metadata over data files",
         "Delta Lake: ACID transaction log",
+        "Readers see a consistent snapshot",
         "Iceberg: snapshots, schema evolution, time travel",
-        "Hudi: upserts, deletes, incremental processing"
+        "A commit swaps in a new snapshot atomically",
+        "S1 · time travel"
       ],
-      "beat": "List items 8-10, numbering continues at 8. Table formats are metadata layers over data files such as Parquet.",
-      "component": "ListCard",
-      "props": {
-        "title": "Table formats: metadata over data files",
-        "items": [
-          {
-            "text": "8. Delta Lake",
-            "note": "ACID transaction log"
-          },
-          {
-            "text": "9. Iceberg",
-            "note": "snapshots, schema evolution, time travel"
-          },
-          {
-            "text": "10. Hudi",
-            "note": "upserts, deletes, incremental processing"
-          }
-        ],
-        "numbered": false,
-        "stagger": true
-      }
+      "beat": "Reveal 2, SIGNATURE. Vertical stack: dashed table-format layer drops onto Parquet tiles part-0, part-1 at 0.2 s, pointer arrows draw (snapshot S1). 0.8 s small region tags pop: 'file format' on the tiles, 'table format' on the layer (labels from the checked v1 lines 'File format: how bytes sit in a file' / 'Table format: which files form the table'). 1.6 s Delta step: a '_delta_log' stack in the layer gains 'commit 1' (note line). 3.4 s Iceberg step: part-2.parquet slides up. 4.0 s ALL arrows switch to S2 (part-0, part-1, part-2) in ONE frame, layer flashes. 4.8 s S1 arrows remain as dashed ghosts labelled 'S1 · time travel'. Counter 8->9."
     },
     {
-      "id": "s5-diff",
-      "duration_sec": 3,
+      "id": "s6-hudi",
+      "duration_sec": 4.0,
       "on_screen_text": [
-        "File format: how bytes sit in a file",
-        "Table format: which files form the table"
+        "Table formats: metadata over data files",
+        "Hudi: upserts, deletes, incremental processing",
+        "upsert",
+        "update #2",
+        "insert #4",
+        "incremental run: only new changes"
       ],
-      "beat": "Core distinction, one idea: file format vs table format.",
-      "component": "Comparison",
-      "props": {
-        "left": {
-          "title": "File format",
-          "points": [
-            "How bytes sit in a file"
-          ],
-          "tone": "active"
-        },
-        "right": {
-          "title": "Table format",
-          "points": [
-            "Which files form the table"
-          ],
-          "tone": "match"
-        }
-      }
+      "beat": "Payoff, item 10. Continuation: opens in s5's end state (same files and layer). 0.3 s Hudi chip. 0.9 s a small new 'changes' file slides in with tags 'update #2' and 'insert #4' under the label 'upsert'. 1.6 s a reader glyph labelled 'incremental run: only new changes' enters from the right; its arrow travels only to the new file, older tiles dim. Counter 10/10 with a tick burst. The upsert tags and reader label are NEW LINES that need sources added by the researcher (see script.md)."
     },
     {
-      "id": "s6-end",
-      "duration_sec": 3,
+      "id": "s7-cheatsheet",
+      "duration_sec": 2.5,
       "on_screen_text": [
+        "All 10. Screenshot this.",
+        "1-4: CSV, JSON, JSON Lines, Avro",
+        "5-7: Parquet, ORC, Arrow",
+        "8-10: Delta Lake, Iceberg, Hudi"
+      ],
+      "beat": "Save frame. All 10 on one dense card at once (no stagger), each item = name + its checked v1 note, word for word as in s2/s3/s5/s6 and carousel slides 2, 3, 5 (e.g. '1. CSV: plain-text rows, comma-separated' ... '10. Hudi: upserts, deletes, incremental processing'). Then a highlight sweeps 1->10 so the frame never freezes. Counter 10/10. on_screen_text lists the groups only because the schema caps a scene at 6 lines."
+    },
+    {
+      "id": "s8-end",
+      "duration_sec": 2.5,
+      "on_screen_text": [
+        "N MUST-KNOW",
         "Files store data. Tables track files.",
         "Save this for your next interview"
       ],
-      "beat": "End: one-line takeaway + save CTA.",
-      "component": "EndCard",
-      "props": {
-        "headline": "Files store data. Tables track files.",
-        "cta": "Save this for your next interview"
-      }
+      "beat": "Loop / CTA. EndCard: series chip 'N MUST-KNOW' above the one-line takeaway + save CTA. No counter on the EndCard."
     }
   ],
   "code_blocks": [],
@@ -419,7 +378,8 @@
           "CSV: plain-text rows, comma-separated",
           "JSON: text format for structured data",
           "JSON Lines: one JSON value per line",
-          "Avro: binary rows, schema embedded"
+          "Avro: binary rows, schema embedded",
+          "CSV gotcha: RFC 4180 is 'Informational', not a standard"
         ],
         "start": 1
       },
@@ -432,6 +392,14 @@
           "Arrow: columnar in memory, built for compute"
         ],
         "start": 5
+      },
+      {
+        "kind": "list",
+        "title": "Myth: Iceberg replaces Parquet",
+        "lines": [
+          "Table formats sit on top of data files like Parquet",
+          "Iceberg's spec allows Parquet, Avro or ORC files"
+        ]
       },
       {
         "kind": "list",

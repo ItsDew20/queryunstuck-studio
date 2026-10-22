@@ -4,16 +4,17 @@
   "title": "How a Spark Shuffle Works, Visualized",
   "format": "reel-animated",
   "pillar": "data-engineering",
-  "status": "approved",
+  "status": "scripted",
   "audience_level": "intermediate",
-  "hook": "Slow JOIN or GROUP BY? Check the shuffle.",
+  "hook": "Interview Q: who moves the rows in a Spark shuffle?",
   "hook_options": [
+    "Interview Q: who moves the rows in a Spark shuffle?",
     "Slow JOIN or GROUP BY? Check the shuffle.",
     "Your JOIN isn't slow. Your shuffle is.",
     "One groupBy, and every row in your cluster changes machines.",
     "What actually happens between Spark stages? Watch the rows move."
   ],
-  "target_duration_sec": 40,
+  "target_duration_sec": 39,
   "scheduled_for": "2026-10-22T19:00:00+05:30",
   "render": {
     "reel_url": "https://media.queryunstuck.in/qu-002/reel.mp4",
@@ -168,6 +169,18 @@
       "agent": "creative-director",
       "action": "v2 concept and rework plan",
       "note": "creative.md: Interview Q angle (hook 'Interview Q: who moves the rows in a shuffle?'), 8-scene 39 s beat map, signature visual '3 of 200' shuffle partitions, 6 NEW LINES for fact-check (all from existing sources), capabilities list for the animator. Exchange-in-plan beat excluded: not in sources[]. Status unchanged (approved; v1 posts as is)."
+    },
+    {
+      "at": "2026-10-22T01:50:49+05:30",
+      "agent": "scriptwriter",
+      "action": "v2 script (scripted)",
+      "note": "Full rework per creative.md: hook rank 1 'Interview Q: who moves the rows in a shuffle?', badge INTERVIEW Q, 8 scenes / 39 s (s1-hook-guess, s2-map, s3-reduce, s4-result, s5-cost, s6-check-200, s7-broadcast, s8-loop) with narration. Approved v1 lines kept verbatim; 7 new on-screen lines listed in script.md for the fact-checker (s2 map file, s3 'Both.', s6 shuffle partitions/200/'3 keys fill at most 3', s7 'Big side stays put', s8 'Map writes. Reduce pulls.'). code_blocks unchanged. component/props removed for the visual-director. Exchange/explain() beat left out (not in sources[]). v1 script kept under '## v1 (superseded)'."
+    },
+    {
+      "at": "2026-10-22T10:54:36+05:30",
+      "agent": "orchestrator",
+      "action": "fact-check fixes applied (v2 pass 1)",
+      "note": "Applied factcheck.md v2 required fixes verbatim: hook/s1 scoped to 'Spark shuffle'; s2 'sorts' -> 'groups' (bypass-merge path, no sort for this example) in on-screen text, narration and beat; BroadcastHashJoinExec v4.2.0 source added for 'Big side stays put'. Status stays scripted until fact-check pass 2."
     }
   ],
   "sources": [
@@ -248,437 +261,98 @@
       "url": "https://github.com/apache/spark/blob/v4.2.0/core/src/main/scala/org/apache/spark/storage/ShuffleBlockFetcherIterator.scala",
       "type": "primary",
       "accessed": "2026-10-17"
+    },
+    {
+      "claim": "BroadcastHashJoinExec requires BroadcastDistribution on the build side and UnspecifiedDistribution on the streamed side, so a planned broadcast hash join adds no shuffle of the big side (Spark v4.2.0 source)",
+      "url": "https://github.com/apache/spark/blob/v4.2.0/sql/core/src/main/scala/org/apache/spark/sql/execution/joins/BroadcastHashJoinExec.scala",
+      "type": "primary",
+      "accessed": "2026-10-22"
     }
   ],
   "scenes": [
     {
-      "id": "s1-hook",
-      "duration_sec": 3,
-      "on_screen_text": [
-        "Slow JOIN or GROUP BY?",
-        "Check the shuffle."
-      ],
-      "beat": "Payoff in first 1.5 s: point at the shuffle as the thing to check. Rows on a grid start to jitter between partitions.",
-      "component": "TitleCard",
-      "props": {
-        "title": "Slow JOIN or GROUP BY?",
-        "subtitle": "Check the shuffle.",
-        "highlight": [
-          "shuffle"
-        ]
-      }
-    },
-    {
-      "id": "s2-define",
-      "duration_sec": 5,
-      "on_screen_text": [
-        "Shuffle = regroup data across partitions",
-        "Usually copied across executors and machines"
-      ],
-      "beat": "Definition. Rows in 3 partitions on 2 machine boxes; a few rows lift and cross the gap.",
-      "component": "PartitionGrid",
-      "props": {
-        "partitions": [
-          "P0",
-          "P1",
-          "P2"
-        ],
-        "items": [
-          {
-            "label": "A·10",
-            "from": 0
-          },
-          {
-            "label": "B·20",
-            "from": 0,
-            "to": 2
-          },
-          {
-            "label": "C·5",
-            "from": 0
-          },
-          {
-            "label": "A·7",
-            "from": 1,
-            "to": 1
-          },
-          {
-            "label": "C·12",
-            "from": 1
-          },
-          {
-            "label": "B·3",
-            "from": 1
-          },
-          {
-            "label": "B·9",
-            "from": 2
-          },
-          {
-            "label": "A·4",
-            "from": 2
-          },
-          {
-            "label": "C·6",
-            "from": 2,
-            "to": 0
-          }
-        ],
-        "beforeLabel": "Rows in 3 partitions",
-        "afterLabel": "Some rows cross to other partitions"
-      }
-    },
-    {
-      "id": "s3-setup",
-      "duration_sec": 5,
-      "on_screen_text": [
-        "9 orders, 3 partitions",
-        "GROUP BY customer_id",
-        "All A rows must meet"
-      ],
-      "beat": "Show P0/P1/P2 with the 9 orders; A, B, C scattered in every partition. SQL panel shows code_blocks[0].",
-      "code_block": 0,
-      "component": "PartitionGrid",
-      "props": {
-        "partitions": [
-          "P0",
-          "P1",
-          "P2"
-        ],
-        "items": [
-          {
-            "label": "A·10",
-            "from": 0
-          },
-          {
-            "label": "B·20",
-            "from": 0
-          },
-          {
-            "label": "C·5",
-            "from": 0
-          },
-          {
-            "label": "A·7",
-            "from": 1
-          },
-          {
-            "label": "C·12",
-            "from": 1
-          },
-          {
-            "label": "B·3",
-            "from": 1
-          },
-          {
-            "label": "B·9",
-            "from": 2
-          },
-          {
-            "label": "A·4",
-            "from": 2
-          },
-          {
-            "label": "C·6",
-            "from": 2
-          }
-        ],
-        "beforeLabel": "Customer · amount",
-        "moveAt": 60,
-        "codeHighlight": {
-          "activeLines": [
-            3
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4-map",
+      "id": "s1-hook-guess",
       "duration_sec": 6,
       "on_screen_text": [
-        "Map side: route rows by key",
-        "target = hash(key) mod N",
-        "Illustrative: A→R0, B→R1, C→R2"
+        "Interview Q: who moves the rows in a Spark shuffle?",
+        "GROUP BY customer_id"
       ],
-      "beat": "Each map task tags each row with a target partition, sorts by target and writes one file. Assignments are illustrative, no real hash values.",
-      "component": "PartitionGrid",
-      "props": {
-        "partitions": [
-          "R0",
-          "R1",
-          "R2"
-        ],
-        "items": [
-          {
-            "label": "A·10",
-            "from": 0,
-            "to": 0
-          },
-          {
-            "label": "B·20",
-            "from": 0,
-            "to": 1
-          },
-          {
-            "label": "C·5",
-            "from": 0,
-            "to": 2
-          },
-          {
-            "label": "A·7",
-            "from": 1,
-            "to": 0
-          },
-          {
-            "label": "C·12",
-            "from": 1,
-            "to": 2
-          },
-          {
-            "label": "B·3",
-            "from": 1,
-            "to": 1
-          },
-          {
-            "label": "B·9",
-            "from": 2,
-            "to": 1
-          },
-          {
-            "label": "A·4",
-            "from": 2,
-            "to": 0
-          },
-          {
-            "label": "C·6",
-            "from": 2,
-            "to": 2
-          }
-        ],
-        "beforeLabel": "Illustrative: map tasks tag each row with a target",
-        "afterLabel": "Illustrative: A→R0, B→R1, C→R2",
-        "colorByDestination": true,
-        "moveSpan": 0.6
-      }
+      "beat": "Hook + guess freeze. Series badge 'INTERVIEW Q'. Full-bleed grid P0-P2 with 9 chips drawn on frame 0, jitter from 0.1; A/B/C pulse at 0.4/1.1/1.8; dashed 'must meet' links on the A chips at 2.3. Grid caption '9 orders, 3 partitions' then 'All A rows must meet'. At 3.0 guess overlay dims the grid to 40%: 'Pause and guess' / 'Map tasks?' / 'Reduce tasks?', 3-2-1 ring (ticks 3/4/5), pop at 5.9.",
+      "narration": "Interview question: who moves the rows in a Spark shuffle? Every A row has to meet. Pause and guess. Map tasks, or reduce tasks?"
     },
     {
-      "id": "s5-reduce",
+      "id": "s2-map",
+      "duration_sec": 5,
+      "on_screen_text": [
+        "Map side: route rows by key",
+        "Each map task groups rows by target, writes one file"
+      ],
+      "beat": "Reveal half 1 (grid continuation, code_blocks[0] panel, GROUP BY line active). No row leaves its column: 0.3-2.3 each chip gets a ->R0/R1/R2 badge and recolours; 2.6 group by target in each column; 3.1 'map output' outline snaps around each stack; 3.6 camera push-in on P0's file, back by 4.6; 4.0 stamp 'Map writes ✓' on 'Map tasks?'. Grid caption 'target = hash(key) mod N' then 'Illustrative: A→R0, B→R1, C→R2'.",
+      "narration": "Map side first. Each map task tags its rows by key, groups them by target, and writes one file."
+    },
+    {
+      "id": "s3-reduce",
       "duration_sec": 6,
       "on_screen_text": [
         "Reduce side: fetch your blocks",
         "Each task pulls its blocks from the map outputs",
         "Often over the network"
       ],
-      "beat": "R0 pulls all A rows from P0, P1, P2; R1 pulls B; R2 pulls C. Arrows fan in across machines.",
-      "component": "FlowGraph",
-      "props": {
-        "nodes": [
-          {
-            "id": "p0",
-            "label": "P0",
-            "sublabel": "map output",
-            "x": 0.14,
-            "y": 0.12
-          },
-          {
-            "id": "p1",
-            "label": "P1",
-            "sublabel": "map output",
-            "x": 0.14,
-            "y": 0.5
-          },
-          {
-            "id": "p2",
-            "label": "P2",
-            "sublabel": "map output",
-            "x": 0.14,
-            "y": 0.88
-          },
-          {
-            "id": "r0",
-            "label": "R0",
-            "sublabel": "pulls A",
-            "x": 0.86,
-            "y": 0.12,
-            "tone": "active"
-          },
-          {
-            "id": "r1",
-            "label": "R1",
-            "sublabel": "pulls B",
-            "x": 0.86,
-            "y": 0.5,
-            "tone": "active"
-          },
-          {
-            "id": "r2",
-            "label": "R2",
-            "sublabel": "pulls C",
-            "x": 0.86,
-            "y": 0.88,
-            "tone": "active"
-          }
-        ],
-        "edges": [
-          {
-            "from": "p0",
-            "to": "r0",
-            "dots": 1,
-            "colorIndex": 0
-          },
-          {
-            "from": "p1",
-            "to": "r0",
-            "dots": 1,
-            "colorIndex": 0
-          },
-          {
-            "from": "p2",
-            "to": "r0",
-            "dots": 1,
-            "colorIndex": 0
-          },
-          {
-            "from": "p0",
-            "to": "r1",
-            "dots": 1,
-            "colorIndex": 1
-          },
-          {
-            "from": "p1",
-            "to": "r1",
-            "dots": 1,
-            "colorIndex": 1
-          },
-          {
-            "from": "p2",
-            "to": "r1",
-            "dots": 1,
-            "colorIndex": 1
-          },
-          {
-            "from": "p0",
-            "to": "r2",
-            "dots": 1,
-            "colorIndex": 2
-          },
-          {
-            "from": "p1",
-            "to": "r2",
-            "dots": 1,
-            "colorIndex": 2
-          },
-          {
-            "from": "p2",
-            "to": "r2",
-            "dots": 1,
-            "colorIndex": 2
-          }
-        ]
-      }
+      "beat": "Reveal half 2. FlowGraph: P0-P2 file nodes ('map output') left, R0-R2 right ('pulls A/B/C'). Focus R0 at 0.4 (others dim), chips A·10/A·7/A·4 travel and stack; R1 at 2.0 (B); R2 at 3.6 (C); 4.9 clear focus, all 9 edges glow; 5.2 stamp 'Both.' on 'Reduce tasks?'.",
+      "narration": "Then each reduce task pulls its blocks from those map outputs, often over the network. So who moves the rows? Both."
     },
     {
-      "id": "s6-result",
+      "id": "s4-result",
       "duration_sec": 4,
       "on_screen_text": [
         "Now each key is in one place",
         "A = 21 · B = 32 · C = 23"
       ],
-      "beat": "Reduce partitions sum their rows; result table appears matching the SQL output.",
-      "code_block": 0,
-      "component": "DataTable",
-      "props": {
-        "columns": [
-          "customer_id",
-          "total"
-        ],
-        "rows": [
-          [
-            "A",
-            21
-          ],
-          [
-            "B",
-            32
-          ],
-          [
-            "C",
-            23
-          ]
-        ],
-        "title": "result",
-        "highlightCols": [
-          "total"
-        ],
-        "codeHighlight": {
-          "steps": [
-            {
-              "lines": [
-                1,
-                2,
-                3
-              ],
-              "note": "SUM per key"
-            },
-            {
-              "lines": [
-                4
-              ],
-              "note": "ORDER BY"
-            }
-          ]
-        }
-      }
+      "beat": "Payoff. Layout codeTop: code_blocks[0] above the result table. Rows A/B/C tick in at 0.3/0.6/0.9; code steps 'SUM per key' at 1.2 and 'ORDER BY' at 2.4; total column pulses at 3.2.",
+      "narration": "Now each key is in one place. A is 21, B 32, C 23."
     },
     {
-      "id": "s7-cost",
+      "id": "s5-cost",
       "duration_sec": 5,
       "on_screen_text": [
         "Why it's expensive:",
         "disk I/O + serialization + network I/O",
         "Spills add more disk and GC"
       ],
-      "beat": "Three cost badges light up on the arrows from s5; a spill icon drops to disk.",
-      "component": "Callout",
-      "props": {
-        "text": "Intermediate shuffle files are kept on disk",
-        "tone": "warning",
-        "label": "Cost"
-      }
+      "beat": "Cost. s3 graph returns in warning tone. 0.5 'disk I/O' badges on file nodes; 1.4 'serialization' on edge midpoints; 2.3 'network I/O'; 3.0 'spill' disk node fades in under R0 and a block drops into it; 3.8 '+ GC' on R0. Supporting lines reveal at 0.8 and 3.2.",
+      "narration": "That's why it's expensive: disk, serialization, network. Spills add more disk and GC."
     },
     {
-      "id": "s8-fix",
+      "id": "s6-check-200",
       "duration_sec": 5,
       "on_screen_text": [
-        "Small side? Broadcast it (auto ≤ 10 MB by default)",
-        "AQE merges small shuffle partitions",
-        "AQE splits skewed join partitions"
+        "What to check: shuffle partitions",
+        "Spark SQL default: 200",
+        "AQE merges small shuffle partitions"
       ],
-      "beat": "Broadcast: small table (by estimated size) copied to every executor, big side stays put. Then tiny partitions merge, one fat partition splits.",
-      "component": "ListCard",
-      "props": {
-        "title": "Fixes",
-        "items": [
-          "Small side? Broadcast it (auto ≤ 10 MB by default)",
-          "AQE merges small shuffle partitions",
-          "AQE splits skewed join partitions"
-        ]
-      }
+      "beat": "Signature '3 of 200' (full-bleed). Opens on R0-R2 with grouped chips; 1.0 camera pulls back, columns multiply to 200, counter 'N = 3 → 200', the 3 filled columns land at scattered illustrative slots as dots; 2.6 empty columns flash muted; 3.4 AQE coalesce collapses runs of empty neighbours (no merged count shown). Grid captions 'Our example: N = 3', '3 keys fill at most 3', 'Illustrative'.",
+      "narration": "What to check: Spark SQL uses 200 shuffle partitions by default. Our three keys fill at most three. AQE merges the small ones."
     },
     {
-      "id": "s9-end",
-      "duration_sec": 3,
+      "id": "s7-broadcast",
+      "duration_sec": 4,
       "on_screen_text": [
+        "Small side? Broadcast it (auto ≤ 10 MB by default)",
+        "Big side stays put"
+      ],
+      "beat": "Fix. FlowGraph: 'small table' top centre, executor 1/2/3 at the bottom each holding a big-table chip. Copies fan out at 0.4/0.85/1.3; 2.0 'stays put' badge on each big-table chip; 2.8 '≤ 10 MB' badge on the small table.",
+      "narration": "Small side? Broadcast it. Up to 10 megabytes is automatic by default. The big side stays put."
+    },
+    {
+      "id": "s8-loop",
+      "duration_sec": 4,
+      "on_screen_text": [
+        "Map writes. Reduce pulls.",
         "Shuffle = rows regrouped across partitions",
-        "usually across machines",
         "Save this for your next interview"
       ],
-      "beat": "One-line takeaway + save CTA. Watermark queryunstuck.",
-      "component": "EndCard",
-      "props": {
-        "headline": "Shuffle = rows regrouped across partitions\nusually across machines",
-        "cta": "Save this for your next interview"
-      }
+      "beat": "Takeaway + loop. Grid opens on the R0-R2 grouped layout; 0.3 headers flip R→P; 0.6-3.3 the 6 moved chips rewind to their s1 slots on separated arcs; 3.5 A chips pulse to match frame 0. Transition 'cut' so the reel loops.",
+      "narration": "Map writes. Reduce pulls. Save this for your next interview."
     }
   ],
   "code_blocks": [
