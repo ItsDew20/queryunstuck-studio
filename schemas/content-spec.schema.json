@@ -175,7 +175,11 @@
               "Comparison",
               "Timeline",
               "Callout",
-              "EndCard"
+              "EndCard",
+              "GuessTimer",
+              "StrikeSwap",
+              "GroupCollapse",
+              "TimeAxis"
             ]
           },
           "props": {

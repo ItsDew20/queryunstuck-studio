@@ -220,7 +220,6 @@ export const GroupCollapse: React.FC<GroupCollapseProps> = (props) => {
   const colX = colW.map((_, ci) => colW.slice(0, ci).reduce((a, b) => a + b, 0));
   const tableW = colW.reduce((a, b) => a + b, 0) + 4;
 
-  const merged = (gi: number) => progress(frame, T.mergeStarts[gi], 10);
   const lastLanding = Math.max(...T.landings.map((l) => l[l.length - 1]));
   const passIndex = (() => {
     let k = 0;

@@ -14,6 +14,10 @@ import { RowHighlight, rowHighlightCues } from "./RowHighlight";
 import { Timeline, timelineCues } from "./Timeline";
 import { TitleCard, titleCardCues } from "./TitleCard";
 import { WindowFrame, windowFrameCues } from "./WindowFrame";
+import { GuessTimer, guessTimerCues } from "./GuessTimer";
+import { StrikeSwap, strikeSwapCues } from "./StrikeSwap";
+import { GroupCollapse, groupCollapseCues } from "./GroupCollapse";
+import { TimeAxis, timeAxisCues } from "./TimeAxis";
 
 export {
   Callout,
@@ -29,6 +33,10 @@ export {
   Timeline,
   TitleCard,
   WindowFrame,
+  GuessTimer,
+  StrikeSwap,
+  GroupCollapse,
+  TimeAxis,
 };
 
 // Keep in sync with the `component` enum in schemas/content-spec.schema.json.
@@ -47,6 +55,10 @@ export const registry: Record<ComponentName, React.FC<any>> = {
   Timeline,
   Callout,
   EndCard,
+  GuessTimer,
+  StrikeSwap,
+  GroupCollapse,
+  TimeAxis,
 };
 
 /** Sound-effect cues per component, computed from the same timing helpers as the visuals. */
@@ -64,7 +76,11 @@ export const cueRegistry: Record<ComponentName, CueFn> = {
   Timeline: timelineCues,
   Callout: calloutCues,
   EndCard: endCardCues,
+  GuessTimer: guessTimerCues,
+  StrikeSwap: strikeSwapCues,
+  GroupCollapse: groupCollapseCues,
+  TimeAxis: timeAxisCues,
 };
 
 /** Components that own the whole frame instead of the title/animation/code zones. */
-export const FULL_FRAME: ReadonlySet<ComponentName> = new Set(["TitleCard", "EndCard", "ListCard"]);
+export const FULL_FRAME: ReadonlySet<ComponentName> = new Set(["TitleCard", "EndCard", "ListCard", "GuessTimer"]);
