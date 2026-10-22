@@ -133,9 +133,20 @@ scene length (`duration_sec`) controls the pace.
 | `numbered` | boolean | `true` | Accent number badges |
 | `start` | number | `1` | First badge number, to continue a list across cards (e.g. `5`) |
 | `stagger` | boolean | `true` | `false` = whole list at once (reel-list cheat-sheet) |
-| `activeIndex` | number | – | Item kept highlighted |
+| `activeIndex` | number | – | Item kept highlighted (and where `sweep` settles) |
+| `groups` | `{title, items}[]` | – | Used instead of `items`; numbering continues across groups from `start`. Group titles are accent caps ≥ 30 px |
+| `headline` | string | – | Takeaway line above the list in large white type (shrinks first when dense) |
+| `sweep` | boolean | `false` | Once every item is visible, an accent bar (18% alpha) walks items 1 → N evenly over the remaining time minus 0.4 s, `tick` each |
+| `sweepEnd` | `"none" \| "last"` | `"none"` | Where the sweep rests when `activeIndex` isn't set |
+| `cta` | string | – | Chip under the list, e.g. "Screenshot this sheet" |
 
 More than 8 items switches to a denser layout.
+
+**v2 layout** (any of `groups`, `headline`, `sweep`, `cta`): a dense fit that keeps item text ≥ 28 px and
+wraps at most 2 lines: 15 items + 4 group titles + a headline fit 1080×1920 in one column; landscape uses
+two columns when there are more than 8 items. With `stagger: false` everything (headline included) is drawn
+on frame 0, so the first and last frames are the full cheat-sheet. Without those props the v1 layout is
+untouched.
 
 ## CodePanel
 | Prop | Type | Default | Notes |

@@ -1,0 +1,72 @@
+{
+  "id": "qu-000",
+  "slug": "demo-cards-v2",
+  "title": "ListCard / EndCard / Callout / CodePanel / Comparison v2 extensions (engine demo)",
+  "format": "reel-animated",
+  "pillar": "data-engineering",
+  "status": "storyboarded",
+  "scheduled_for": "2026-10-03T12:00:00+05:30",
+  "code_blocks": [
+    {
+      "lang": "sql",
+      "code": "SELECT name, SUM(amount) AS total\nFROM orders\nWHERE amount > 15\nGROUP BY name\nHAVING SUM(amount) > 50\nORDER BY total DESC\nLIMIT 3;"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "l1-sheet",
+      "duration_sec": 7,
+      "on_screen_text": ["15 terms, one screen"],
+      "component": "ListCard",
+      "props": {
+        "headline": "RAG answers depend on what you retrieve.",
+        "stagger": false,
+        "sweep": true,
+        "sweepEnd": "last",
+        "cta": "Screenshot this sheet",
+        "groups": [
+          { "title": "Talking to the model", "items": [
+            { "text": "Token", "note": "the unit a model reads and writes" },
+            { "text": "Context window", "note": "how much text fits in one call" },
+            { "text": "Prompt", "note": "instructions plus the question" },
+            { "text": "Temperature", "note": "controls randomness; 0 can still vary" }
+          ] },
+          { "title": "Preparing your data", "items": [
+            { "text": "Chunking", "note": "split documents into passages" },
+            { "text": "Embedding", "note": "text turned into a vector" },
+            { "text": "Vector index", "note": "structure for fast similarity search" },
+            { "text": "Cosine similarity", "note": "angle between two vectors" }
+          ] },
+          { "title": "Answering", "items": [
+            { "text": "ANN search", "note": "approximate; trades recall for speed" },
+            { "text": "RAG", "note": "retrieve passages, then generate" },
+            { "text": "Tool calling", "note": "model emits a call; the app runs it" },
+            { "text": "Hallucination", "note": "fluent but unsupported output" }
+          ] },
+          { "title": "Keeping it reliable", "items": [
+            { "text": "Evals", "note": "repeatable tests of output quality" },
+            { "text": "Guardrails", "note": "checks on inputs and outputs" },
+            { "text": "Fine-tuning", "note": "further training on your examples" }
+          ] }
+        ]
+      }
+    },
+    {
+      "id": "l2-groups",
+      "duration_sec": 5,
+      "on_screen_text": ["Groups, staggered, sweep settles on activeIndex"],
+      "component": "ListCard",
+      "props": {
+        "title": "File formats",
+        "start": 1,
+        "sweep": true,
+        "activeIndex": 4,
+        "groups": [
+          { "title": "Row-based", "items": ["CSV", "JSON", "Avro"] },
+          { "title": "Columnar", "items": ["Parquet", "ORC"] }
+        ]
+      }
+    }
+  ],
+  "history": []
+}

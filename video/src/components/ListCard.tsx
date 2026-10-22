@@ -67,11 +67,15 @@ const SWEEP_HOLD = 0.4;
  */
 export const sweepFrames = (count: number, starts: number[], fps: number, durationInFrames: number, grid?: Grid): number[] => {
   if (!count) return [];
-  const from = (starts[count - 1] ?? 0) + 12;
+  const from = Math.max(Math.round(0.4 * fps), (starts[count - 1] ?? 0) + 12);
   const to = Math.max(from + count, durationInFrames - Math.round(SWEEP_HOLD * fps));
   const raw = Array.from({ length: count }, (_, i) => Math.round(from + ((to - from) * i) / count));
   return snapToGrid(raw, grid, durationInFrames);
 };
+
+/** v2: with `stagger: false` every item is drawn on frame 0 (the cheat-sheet is the cover). */
+const v2Starts = (count: number, stagger: boolean, fps: number, durationInFrames: number, grid?: Grid) =>
+  stagger ? listStarts(count, true, fps, durationInFrames, grid) : Array.from({ length: count }, () => -30);
 
 const isV2 = (p: ListCardProps) => !!(p.groups || p.headline || p.sweep || p.cta);
 
@@ -86,14 +90,13 @@ const ListCardV2: React.FC<ListCardProps> = (props) => {
   const { frame, fps, durationInFrames, grid, width, height, orientation } = useScene();
   const s = useScale();
   const flat = flatItems(props);
-  const starts = listStarts(flat.length, stagger, fps, durationInFrames, grid);
+  const starts = v2Starts(flat.length, stagger, fps, durationInFrames, grid);
   const sw = sweep ? sweepFrames(flat.length, starts, fps, durationInFrames, grid) : [];
   const cols = orientation === "landscape" && flat.length > 8 ? 2 : 1;
   const pad = 24 * s;
   const innerW = width - pad * 2;
   const colGap = 32 * s;
   const colW = (innerW - colGap * (cols - 1)) / cols;
-  const groupCount = groups?.length ?? 0;
   const titleFs = 64 * s;
   const groupFs = Math.max(30, 32 * s);
   const ctaH = cta ? 90 * s : 0;
@@ -133,9 +136,8 @@ const ListCardV2: React.FC<ListCardProps> = (props) => {
     const maxLines = Math.max(...flat.map(({ it }) => linesFor(it.text + (it.note ? ` · ${it.note}` : ""), fs, textW)));
     return { total: head + Math.max(...colH) + ctaH + pad * 2, maxLines };
   };
-  const dense = flat.length + groupCount > 8;
-  let fs = (dense ? 34 : 42) * s;
-  let hfs = 60 * s;
+  let fs = 42 * s;
+  let hfs = 72 * s;
   const fits = () => {
     const L = layoutAt(fs, hfs);
     return L.total <= height && L.maxLines <= 2;
@@ -229,7 +231,7 @@ const ListCardV2: React.FC<ListCardProps> = (props) => {
     });
     return out;
   };
-  const allIn = (starts[flat.length - 1] ?? 0) + 12;
+  const allIn = stagger ? (starts[flat.length - 1] ?? 0) + 12 : -30;
   return (
     <Fill style={{ padding: pad, alignItems: "stretch" }}>
       {title ? (
@@ -241,7 +243,7 @@ const ListCardV2: React.FC<ListCardProps> = (props) => {
             color: colors.text,
             textAlign: "center",
             marginBottom: 18 * s,
-            ...enter(progress(frame, 0, 14)),
+            ...enter(progress(frame + (stagger ? 0 : 30), 0, 14)),
           }}
         >
           {title}
@@ -257,7 +259,7 @@ const ListCardV2: React.FC<ListCardProps> = (props) => {
             color: colors.text,
             textAlign: "center",
             marginBottom: 22 * s,
-            ...enter(progress(frame, 0, 14)),
+            ...enter(progress(frame + (stagger ? 0 : 30), 0, 14)),
           }}
         >
           {headline}
@@ -364,11 +366,12 @@ const ListCardV1: React.FC<ListCardProps> = ({
 export const listCardCues: CueFn<ListCardProps> = (props, { fps, durationInFrames, grid }) => {
   const { title, stagger = true, sweep, cta, headline } = props;
   const n = flatItems(props).length;
-  const starts = listStarts(n, stagger, fps, durationInFrames, grid);
+  const v2 = isV2(props);
+  const starts = v2 ? v2Starts(n, stagger, fps, durationInFrames, grid) : listStarts(n, stagger, fps, durationInFrames, grid);
   return [
     ...(title || headline ? [{ frame: 0, sound: "pop" as const }] : []),
-    ...(stagger ? starts.map((f, i) => ({ frame: f, ...noteFor(i) })) : [{ frame: 2, sound: "swoosh" as const }]),
-    ...(cta ? [{ frame: (starts[n - 1] ?? 0) + 12, sound: "pop" as const }] : []),
+    ...(stagger ? starts.map((f, i) => ({ frame: f, ...noteFor(i) })) : v2 ? [] : [{ frame: 2, sound: "swoosh" as const }]),
+    ...(cta && stagger ? [{ frame: (starts[n - 1] ?? 0) + 12, sound: "pop" as const }] : []),
     ...(sweep ? sweepFrames(n, starts, fps, durationInFrames, grid).map((f) => ({ frame: f, sound: "tick" as const })) : []),
   ];
 };
