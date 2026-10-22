@@ -177,6 +177,12 @@
       "agent": "visual-director",
       "action": "storyboarded (v2)",
       "note": "11 scenes: RowHighlight, GuessTimer, StrikeSwap, CodePanel reorder, JoinMatcher, RowHighlight, GroupCollapse x2, RowHighlight, Comparison, EndCard recap. A1: s4 header 'logical order (not runnable)' via reorder.note (shown in the panel header, checked in still). A4: s7/s8 use the 5 post-WHERE rows, Chen 90. Badge GUESS THE OUTPUT on all scenes. Stills in viewer/sb. Gaps: StrikeSwap stamp is a modest rotated chip (no big centre stamp prop); RowHighlight cannot rename a header (s9 table shows 'total' from frame 0); s10 on_screen_text[1..3] repeat the left-card points in the title zone."
+    },
+    {
+      "at": "2026-10-22T12:37:06+05:30",
+      "agent": "creative-director",
+      "action": "storyboard audit (v2) added to creative.md; status unchanged (storyboarded)",
+      "note": "Pacing passes (97.3 events/min, longest gap 2.5 s, run 2). 6 must-fix before panel preview: M1 cover reads 'BEN 0' (tally at:-1); M2 v1 music grid (0.5 s sync) leaves s5 at 'result rows: 4' and drops s4 badge 7 -> composer re-score + s4 re-time; M3 StrikeSwap centre stamp, s3 3.5 s; M4 GroupCollapse fit + s8 label/title; M5 s10 on_screen_text -> title only, Comparison per-point at, regen captions; M6 GuessTimer teaser + new s2 line for fact-check. s9 rename accepted as highlight-only. First 6 s distinct from qu-002."
     }
   ],
   "sources": [

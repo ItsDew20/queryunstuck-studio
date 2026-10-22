@@ -40,6 +40,9 @@ everything) · build-it-live · "what happens when…" (failure replay) · N mus
 
 ## 4. Series (recurring elements build habit)
 - **Interview Q in 30 s** (`reel-animated`): a question, a 3-second "guess" freeze, then the answer animated.
+- **Guess the Output** (`reel-animated`): a concrete query result to predict, a full-screen colour-flip
+  3-second freeze, then the answer struck in and the "why" animated. Distinct from Interview Q, which
+  keeps its guess as an overlay card on the scene.
 - **Debug this** (`reel-animated`): a broken query or pipeline, the bug highlighted, the fix.
 - **N Must-Know** (`reel-list` + carousel): the cheat-sheet series.
 - **One Table, Whole Pipeline** (`longform`): one small dataset carried through a full system design.
