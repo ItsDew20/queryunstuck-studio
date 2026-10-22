@@ -6,10 +6,10 @@ import { CodePanel, codePanelCues } from "./CodePanel";
 import { Comparison, comparisonCues } from "./Comparison";
 import { DataTable, dataTableCues } from "./DataTable";
 import { EndCard, endCardCues } from "./EndCard";
-import { FlowGraph, flowGraphContinues, flowGraphCues } from "./FlowGraph";
+import { FlowGraph, flowGraphCues } from "./FlowGraph";
 import { JoinMatcher, joinMatcherCues } from "./JoinMatcher";
 import { ListCard, listCardCues } from "./ListCard";
-import { PartitionGrid, partitionGridContinues, partitionGridCues } from "./PartitionGrid";
+import { PartitionGrid, partitionGridCues } from "./PartitionGrid";
 import { RowHighlight, rowHighlightCues } from "./RowHighlight";
 import { Timeline, timelineCues } from "./Timeline";
 import { TitleCard, titleCardCues } from "./TitleCard";
@@ -70,11 +70,10 @@ export const cueRegistry: Record<ComponentName, CueFn> = {
 export const FULL_FRAME: ReadonlySet<ComponentName> = new Set(["TitleCard", "EndCard", "ListCard"]);
 
 /**
- * Component-specific continuation rules (FromSpec: no fade, no whoosh, `useScene().continued`).
- * Tables continue on equal `columns` + `rows` for every component; these add other kinds of data.
+ * Props that make two consecutive scenes of the same component one continuous view (no fade, no
+ * whoosh) when they are equal. Components not listed use the table rule (equal `columns` + `rows`).
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const continuesRegistry: Partial<Record<ComponentName, (prev: any, next: any) => boolean>> = {
-  FlowGraph: flowGraphContinues,
-  PartitionGrid: partitionGridContinues,
+export const CONTINUATION_KEYS: Partial<Record<ComponentName, string[]>> = {
+  FlowGraph: ["nodes", "edges"],
+  PartitionGrid: ["partitions", "items"],
 };

@@ -243,8 +243,8 @@ Output values are **computed**, never typed in by hand, so they cannot drift fro
 | `value: {id: value}` | odometer roll of the node value (0.25 s) | `tick` |
 | `strikeValue: string[]` | those nodes' old values are struck before rolling | `thud` |
 
-**Continuation:** consecutive FlowGraph scenes with the same node ids + positions and the same edges are one
-view: no fade, no whoosh, no re-reveal. Carry state over with a negative-`at` first step (lights, tones,
+**Continuation** (`CONTINUATION_KEYS`: `nodes`, `edges`): consecutive FlowGraph scenes with equal `nodes` and
+`edges` are one view: no fade, no whoosh, no re-reveal (`useScene().continued`). Carry state over with a negative-`at` first step (lights, tones,
 camera, shown nodes).
 
 ```json
@@ -259,16 +259,38 @@ camera, shown nodes).
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `partitions` | string[] | required | Column labels, coloured from `partitionPalette` |
-| `items` | `{label, from, to?}[]` | required | Partition indices; `to` defaults to `from` |
+| `items` | `{label, from, to?, key?}[]` | required | Partition indices; `to` defaults to `from`; `key` groups items for `pulse`/`links` |
 | `beforeLabel` / `afterLabel` | string | – | Caption switches when items start moving |
-| `moveAt` | number | ⅓ of the scene | Seconds when the move starts |
+| `moveAt` | number | ⅓ of the scene | Seconds when the move starts. Negative = already moved (continuations) |
 | `moveSpan` | number | `0.35` | Fraction of the scene (0.1–0.8) over which partition-crossing moves are staggered |
+| `colorByDestination` | boolean | `true` | `false` = source colour until halfway |
+| `maxInFlight` | number | – (v1 motion) | **Crossing fix**, v2 specs set `2`. Crossers travel on separate arcs (lanes), land below their target's original stack, never overlap another chip in flight on any frame (departures pushed later until clear), fly opaque with a background-coloured outline, then each column compacts upwards. End order per partition: stayers, then arrivals, each in item order |
+| `fit` | `"box" \| "content"` | `"box"` | `content`: columns hug their stacks and the grid is centred (v1 filled the box) |
+| `idle` | `"none" \| "jitter"` | `"none"` | Items not moving wobble ±3 px at ~1.5 Hz (seeded per item) from frame 1 |
+| `pulse` | `{key, at, until?}[]` | `[]` | Accent ring pulse (scale 1 → 1.08, glow, 0.6 s period) on items with that key |
+| `links` | `{key, at}[]` | `[]` | Dashed connector drawn through all items of the key over 0.4 s; stays |
+| `tag` | `{targets, start?, span?, sortAt?, fileAt?, fileLabel?}` | – | **Tag-in-place:** items never leave their column. Over `span` s from `start` each item gets a `→targets[to]` badge and recolours to `partitionPalette[to]`; at `sortAt` items re-order in their column by `to`; at `fileAt` an outline snaps round each column's stack labelled `fileLabel` (default "map output") |
+| `relabelAt` + `relabelTo` | number + string[] | – | Column headers flip (0.3 s) to new labels |
+| `expand` | `{at, total, slots, counterLabel?, dur?}` | – | Pull back to `total` columns (200 fit portrait at ≥ 3 px). Existing columns move to `slots`, chips shrink to glowing dots, new columns draw muted; a counter chip `"{counterLabel} {n}"` counts up over `dur` (1.2 s) |
+| `coalesce` | `{at, groups: [from, to][]}` | – | Each inclusive index range (in expanded space when expanded) merges into one wider accent column (0.5 s). Ranges are explicit, not computed |
+| `light` | `{at, partitions: number[] \| "all", state: SemanticState \| "dim", sweep?}[]` | `[]` | Tint whole columns (cumulative); `dim` fades column + items to 30%; `sweep` applies left → right 80 ms apart |
 
 Only items that **cross partitions** are staggered and get a swoosh; items that just slide to a new
 slot inside their partition move together, silently, and items that don't change position stay
 put. With the 450 ms swoosh gap, a scene fits about `moveSpan × duration_sec / 0.45` crossings
 before the engine slows it down.
-| `colorByDestination` | boolean | `true` | `false` = source colour until halfway |
+
+**Continuation** (`CONTINUATION_KEYS`: `partitions`, `items`): equal `partitions` and `items` = one view
+(no fade, no whoosh, items don't re-appear). Use `moveAt: -1` to open in the moved end state.
+
+| Sound | When |
+|---|---|
+| `tick` | item appears, tag, `light` column, `links` |
+| `swoosh` | each crossing |
+| `snap` | settled; each `fileAt` outline; coalesce |
+| `glide` | `sortAt`; `expand` |
+| `click` | relabel |
+| `pop` | `pulse` start |
 
 ## Comparison
 | Prop | Type | Default | Notes |

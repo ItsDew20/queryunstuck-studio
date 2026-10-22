@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, CalculateMetadataFunction, interpolate, Sequence, useCurrentFrame } from "remotion";
 import { alpha, brand, colors, layout } from "../brand";
 import { CodePanel, codePanelCues, CodeStep } from "../components/CodePanel";
-import { continuesRegistry, cueRegistry, FULL_FRAME, registry } from "../components";
+import { CONTINUATION_KEYS, cueRegistry, FULL_FRAME, registry } from "../components";
 import { fonts } from "../fonts";
 import { enter, progress } from "../lib/anim";
 import { SceneProvider } from "../lib/scene";
@@ -58,9 +58,8 @@ const sameData = (a?: Scene, b?: Scene) => {
   if (!zoned(a) || !zoned(b)) return false;
   const pa = a!.props ?? {};
   const pb = b!.props ?? {};
-  // Components with their own continuation rule (e.g. same graph, same partitions).
-  const own = a!.component === b!.component ? continuesRegistry[a!.component!] : undefined;
-  if (own && own(pa, pb)) return true;
+  const keys = a!.component === b!.component ? CONTINUATION_KEYS[b!.component!] : undefined;
+  if (keys) return keys.every((k) => pa[k] !== undefined && JSON.stringify(pa[k]) === JSON.stringify(pb[k]));
   return (
     pa.columns !== undefined &&
     JSON.stringify(pa.columns) === JSON.stringify(pb.columns) &&

@@ -233,14 +233,6 @@ export const flowPlan = (p: FlowGraphProps, fps: number, durationInFrames: numbe
   return { nodeAppear, edgeDraw, stepAt, chips, packets, focusAt, badgeAt, dropAt, hop, legacy };
 };
 
-/** Two FlowGraph scenes with the same nodes (ids + positions) and edges are one continuing view. */
-export const flowGraphContinues = (a: FlowGraphProps, b: FlowGraphProps): boolean => {
-  if (!a?.nodes || !b?.nodes || !a.edges || !b.edges) return false;
-  const nk = (p: FlowGraphProps) => JSON.stringify(p.nodes.map((n) => [n.id, n.x, n.y]));
-  const ek = (p: FlowGraphProps) => JSON.stringify(p.edges.map((e) => [e.from, e.to]));
-  return nk(a) === nk(b) && ek(a) === ek(b);
-};
-
 // ---------- small glyphs ----------
 const Glyph: React.FC<{ icon: FlowIcon; size: number; color: string; accent: string }> = ({ icon, size, color, accent }) => {
   const sw = 2.2;
