@@ -57,9 +57,24 @@ export interface Spec {
   scenes?: Scene[];
   code_blocks?: CodeBlock[];
   carousel?: {
-    slides: Array<{ kind: "cover" | "list" | "takeaway"; title: string; subtitle?: string; lines?: string[]; start?: number }>;
+    slides: CarouselSlide[];
     urls?: string[];
   };
   music?: { bed: string; gain_db?: number; duck_db?: number; sync?: boolean; rationale?: string; track?: string };
   [key: string]: unknown;
+}
+
+export interface CarouselSlide {
+  kind: "cover" | "list" | "takeaway" | "scene";
+  title: string;
+  subtitle?: string;
+  lines?: string[];
+  start?: number;
+  /** kind "scene": the component drawn as a still, with its own props. */
+  component?: ComponentName;
+  props?: Record<string, unknown>;
+  /** kind "scene": seconds into the scene to draw, or "end" (default) for its final state. */
+  at?: number | "end";
+  /** kind "scene": length of the scene the component is timed against (default 6). */
+  duration_sec?: number;
 }

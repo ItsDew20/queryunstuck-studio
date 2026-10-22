@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs";
 import { layout } from "../src/brand";
 import { planScenes } from "../src/compositions/FromSpec";
+import { overlayNames } from "../src/lib/reserved";
 import { dedupe } from "../src/lib/sfx";
 import { musicFor, beatFrames } from "../src/lib/music";
 import type { Spec } from "../src/types";
@@ -29,7 +30,7 @@ const beat = music ? beatFrames(music.bpm, fps) : 0;
 /** Distance (in frames) from the nearest eighth-note grid line, for checking beat sync. */
 const offGrid = (f: number) => (beat ? Math.abs(f - Math.round(f / (beat / 2)) * (beat / 2)) : 0);
 
-const scenes = plan.map((p) => ({
+const scenes = plan.map((p, i) => ({
   id: p.scene.id,
   component: p.scene.component ?? null,
   from: p.from,
@@ -40,6 +41,10 @@ const scenes = plan.map((p) => ({
   stretched: p.stretched,
   beat_aligned: !!p.grid,
   continuation: p.links.prevSameData,
+  // v2 engine: how the scene starts, which reserved overlays it draws, and its component clock offset.
+  transition: i === 0 ? "first" : p.carry.reserved.transition === "cut" ? "cut" : "crossfade",
+  overlays: overlayNames(p.carry.reserved),
+  start_at: p.carry.reserved.startAt,
 }));
 
 if (args.includes("--json")) {
@@ -56,7 +61,12 @@ if (args.includes("--json")) {
   console.log(`${spec.id} · ${sec(durationInFrames)}s @ ${fps}fps · ${cues.length} sound cues` +
     (music ? ` · music: ${music.bed} ${music.bpm} BPM, ${music.gainDb} dB, sync ${music.sync ? "on" : "off"}` : " · no music"));
   for (const s of scenes) {
-    const tags = [s.stretched ? `stretched from ${s.spec_duration_sec}s` : "", s.continuation ? "continuation" : ""].filter(Boolean);
+    const tags = [
+      s.stretched ? `stretched from ${s.spec_duration_sec}s` : "",
+      s.continuation ? "continuation" : "",
+      s.transition === "cut" ? "cut" : "",
+      s.overlays.length ? `overlays: ${s.overlays.join(", ")}` : "",
+    ].filter(Boolean);
     console.log(`\n## ${s.id} [${s.component ?? "text"}] ${s.start_sec.toFixed(2)}s – ${s.end_sec.toFixed(2)}s${tags.length ? ` (${tags.join(", ")})` : ""}`);
     cues
       .filter((c) => c.frame >= s.from && c.frame < s.from + s.durationInFrames)
