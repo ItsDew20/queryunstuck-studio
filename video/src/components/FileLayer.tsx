@@ -253,6 +253,8 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
   const layerW = Math.min(width * 0.9, Math.max(spanR - spanL + 80 * s, 760 * s));
   const layerX = (width - layerW) / 2;
 
+  const readerFontBase = 30;
+
   // ---- layer drop ----
   const drop = Math.min(arrowH * 1.1, layerY + 20 * s);
   const dp = progress(frame, layerStart, DROP_FRAMES);
@@ -323,7 +325,12 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
   const readerF = readerIdx >= 0 ? starts[readerIdx] : 0;
   const readerP = cur.reader ? progress(frame, readerF, READER_IN) : 0;
   const readerArrowP = cur.reader ? progress(frame, readerF + READER_IN, READER_ARROW) : 0;
-  const readerGlyph = { x: width - 70 * s, y: readerY + G.readerH * 0.55 };
+  const RL = readerLayout(cur.reader?.label ?? "", s, width, readerFontBase * s);
+  // The group (glyph, gap, label) centres under the files it reads, clamped to the box.
+  const readXs = (cur.reader?.files ?? []).map((id) => Sc.get(id)?.x).filter((x): x is number => x !== undefined);
+  const readCx = readXs.length ? readXs.reduce((a, b) => a + b, 0) / readXs.length : width / 2;
+  const groupLeft = Math.max(0, Math.min(width - RL.groupW, readCx - RL.groupW / 2));
+  const readerGlyph = { x: groupLeft + RL.glyph / 2, y: readerY + G.readerH * 0.5 };
 
   // ---- log box: a step `log: null` fades it out ----
   const LOG_FADE = 10;
@@ -640,22 +647,26 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
         {/* Reader */}
         {cur.reader && readerP > 0 ? (
           <div style={{ position: "absolute", left: 0, top: readerY, width, height: G.readerH, transform: `translateX(${(1 - readerP) * (140 * s)}px)`, opacity: readerP }}>
-            <svg width={60 * s} height={60 * s} style={{ position: "absolute", left: readerGlyph.x - 30 * s, top: readerGlyph.y - readerY - 30 * s }}>
-              <circle cx={26 * s} cy={26 * s} r={17 * s} fill={alpha(colors.accent, 0.15)} stroke={colors.accent} strokeWidth={5 * s} />
-              <line x1={39 * s} y1={39 * s} x2={54 * s} y2={54 * s} stroke={colors.accent} strokeWidth={7 * s} strokeLinecap="round" />
+            {/* Glyph left of the label; its drawing stays inside RL.glyph, so the gap is always clear. */}
+            <svg width={RL.glyph} height={RL.glyph} style={{ position: "absolute", left: groupLeft, top: readerGlyph.y - readerY - RL.glyph / 2, overflow: "visible" }}>
+              <circle cx={RL.glyph * 0.42} cy={RL.glyph * 0.42} r={RL.glyph * 0.28} fill={alpha(colors.accent, 0.15)} stroke={colors.accent} strokeWidth={RL.glyph * 0.08} />
+              <line x1={RL.glyph * 0.64} y1={RL.glyph * 0.64} x2={RL.glyph * 0.92} y2={RL.glyph * 0.92} stroke={colors.accent} strokeWidth={RL.glyph * 0.11} strokeLinecap="round" />
             </svg>
             <div
               style={{
                 position: "absolute",
-                right: width - readerGlyph.x + 44 * s,
-                top: readerGlyph.y - readerY - 22 * s,
-                maxWidth: width * 0.7,
+                left: groupLeft + RL.glyph + RL.gap,
+                top: 0,
+                width: RL.labelW,
+                height: G.readerH,
+                display: "flex",
+                alignItems: "center",
                 fontFamily: fonts.heading,
                 fontWeight: 800,
-                fontSize: 28 * s,
+                fontSize: RL.fs,
+                lineHeight: 1.15,
                 color: colors.accent,
-                textAlign: "right",
-                whiteSpace: "nowrap",
+                textAlign: "left",
               }}
             >
               {cur.reader.label}
@@ -714,6 +725,28 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
       </div>
     </div>
   );
+};
+
+/** Montserrat 800 average glyph width in em (estimate used to size the reader label box). */
+const HEADING_EM = 0.6;
+/** Smallest reader-label size in px (M4: readable at reel size). */
+const READER_MIN_FS = 30;
+/**
+ * Reader row: magnifier glyph, a clear gap (>= 16 px), then the label, wrapping to at most 2 lines.
+ * The font never drops below READER_MIN_FS; the label box is sized so the text wraps evenly.
+ */
+export const readerLayout = (label: string, s: number, width: number, base: number) => {
+  const glyph = 60 * s;
+  const gap = Math.max(16, 20 * s);
+  const maxW = Math.min(width - glyph - gap, width * 0.74);
+  const em = Math.max(1, label.length) * HEADING_EM;
+  let fs = Math.max(READER_MIN_FS, base);
+  // At most 2 lines: shrink (not below the minimum) if 2 lines of maxW cannot hold it.
+  if (em * fs > maxW * 1.85) fs = Math.max(READER_MIN_FS, (maxW * 1.85) / em);
+  const one = em * fs;
+  const lines = one > maxW ? 2 : 1;
+  const labelW = lines === 1 ? Math.min(maxW, one + 4) : Math.min(maxW, one / 2 + fs * 2);
+  return { glyph, gap, fs, lines, labelW, groupW: glyph + gap + labelW };
 };
 
 const tagStyle = (s: number, c: string): React.CSSProperties => ({
