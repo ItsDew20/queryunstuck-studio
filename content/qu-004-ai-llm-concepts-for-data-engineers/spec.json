@@ -4,7 +4,7 @@
   "title": "15 Must-Know AI/LLM Concepts for Data Engineers",
   "format": "reel-list",
   "pillar": "ai-ml",
-  "status": "scripted",
+  "status": "fact-checked",
   "audience_level": "intermediate",
   "hook": "Temperature 0 can still give different answers.",
   "hook_options": [
@@ -121,6 +121,24 @@
       "agent": "researcher",
       "action": "added N5 sources",
       "note": "OpenAI embeddings guide and Anthropic embeddings docs support embedding the question with the same model and comparing it to chunk vectors. Caveat: Anthropic/Voyage embeds query and document with different input_type prompts, so 'embedded the same way' is slightly too strong; use 'Same embedding model as the docs'. pgvector README has no such sentence. Status unchanged (scripted)."
+    },
+    {
+      "at": "2026-10-22T10:59:01+05:30",
+      "agent": "fact-checker",
+      "action": "fact-checked v2: FAIL",
+      "note": "Renumbering verified by script: 15 definitions match v1 exactly (scenes + carousel). N1, N2, N4-N12, all arrows/lanes and carousel slide 3 lines supported. N1 chip 'Per Anthropic's API glossary' is accurate but not required (Google Vertex AI docs also state temperature 0 can vary; source added). N5 'Same embedding model as the docs' supported (OpenAI, Anthropic/Voyage); caveat: Voyage 4 asymmetric retrieval, source added, copy must not say 'must'. FAIL on N3: verdict 'Same input. Different output.' reads as universal; required: 'Same input. Output can differ.' Advisory: s3 narration 'finds the nearest chunk' -> 'finds the closest match'; carousel.urls has 5 v1 URLs for 8 slides. No code_blocks. Status stays scripted."
+    },
+    {
+      "at": "2026-10-22T11:00:42+05:30",
+      "agent": "orchestrator",
+      "action": "fact-check fixes applied (v2 pass 1)",
+      "note": "N3 verdict -> 'Same input. Output can differ.' (required); N1 chip widened to 'Per Anthropic and Google Cloud docs' (fact-checker ruling, Vertex AI source added); s3 narration 'closest match' (advisory). Applied in spec.json and script.md v2. Status stays scripted until pass 2."
+    },
+    {
+      "at": "2026-10-22T11:01:18+05:30",
+      "agent": "fact-checker",
+      "action": "fact-checked v2 pass 2: PASS",
+      "note": "Verified orchestrator fixes: N3 verdict 'Same input. Output can differ.' (script.md component copy; not in on_screen_text/carousel); N1 chip 'Per Anthropic and Google Cloud docs' supported by Anthropic glossary + Google Cloud Vertex AI parameters page in sources[]; s3 narration 'closest match'. No other on-screen changes. Non-blocking: stale accuracy note in script.md, old wording in creative.md, carousel.urls 5 for 8 slides. Status -> fact-checked."
     }
   ],
   "sources": [
@@ -255,6 +273,18 @@
       "url": "https://platform.claude.com/docs/en/build-with-claude/embeddings",
       "type": "primary",
       "accessed": "2026-10-22"
+    },
+    {
+      "claim": "\"A temperature of 0 means that the highest probability tokens are always selected. In this case, responses for a given prompt are mostly deterministic, but a small amount of variation is still possible.\" (Google Cloud Vertex AI, content generation parameters)",
+      "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/multimodal/content-generation-parameters",
+      "type": "primary",
+      "accessed": "2026-10-22"
+    },
+    {
+      "claim": "Caveat for N5: Voyage 4 models \"produce compatible embeddings, meaning embeddings generated from different models can be used interchangeably\" (asymmetric retrieval), so same-model query embedding is the usual pattern, not a universal rule",
+      "url": "https://blog.voyageai.com/2026/01/15/voyage-4/",
+      "type": "primary",
+      "accessed": "2026-10-22"
     }
   ],
   "scenes": [
@@ -264,7 +294,7 @@
       "beat": "Hook (frame 0 = cover): two run cards, same prompt at temperature 0, different wording; ≠ at 0.4, verdict at 1.0, kicker + counter 0/15 at 1.6",
       "on_screen_text": [
         "Temperature 0 can still give different answers.",
-        "Per Anthropic's API glossary",
+        "Per Anthropic and Google Cloud docs",
         "One question. 15 AI terms."
       ],
       "narration": "Temperature zero can still give you different answers. Here's one question, and fifteen AI terms."
@@ -290,7 +320,7 @@
         "4. ANN search: approximate; trades recall for speed",
         "5. Cosine similarity: how closely two vectors align"
       ],
-      "narration": "Then a question arrives. It's embedded too, and the index finds the nearest chunk."
+      "narration": "Then a question arrives. It's embedded too, and the index finds the closest match."
     },
     {
       "id": "s4-prompt",
