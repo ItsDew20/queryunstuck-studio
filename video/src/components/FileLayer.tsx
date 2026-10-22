@@ -39,6 +39,8 @@ export interface FileLayerStep extends Timed {
   /** Keep an old snapshot's arrows as dashed 40% lines with a label (e.g. "S1 · time travel"). */
   ghost?: { snapshot: string; label: string };
   logEntry?: string;
+  /** `null` fades the `log` box out (e.g. leaving Delta Lake for Iceberg/Hudi). */
+  log?: null;
   tagFiles?: { id: string; text: string }[];
   dimFiles?: string[] | null;
   reader?: { label: string; files: string[] } | null;
@@ -83,6 +85,8 @@ interface FLState {
   snapshot: string | null;
   ghost: { snapshot: string; label: string } | null;
   log: string[];
+  /** Whether the `log` box is shown (a step `log: null` hides it). */
+  logOn: boolean;
   tags: { id: string; text: string; step: number; k: number }[];
   dim: string[] | null;
   reader: { label: string; files: string[] } | null;
@@ -96,6 +100,7 @@ export const fileLayerStates = (p: FileLayerProps): FLState[] => {
     snapshot: p.snapshot ?? p.snapshots?.[0]?.id ?? null,
     ghost: null,
     log: p.log?.entries ?? [],
+    logOn: !!p.log,
     tags: [],
     dim: null,
     reader: null,
@@ -110,6 +115,7 @@ export const fileLayerStates = (p: FileLayerProps): FLState[] => {
       snapshot: s.snapshot ?? st.snapshot,
       ghost: s.ghost ?? st.ghost,
       log: s.logEntry ? [...st.log, s.logEntry] : st.log,
+      logOn: s.log === null ? false : st.logOn,
       tags: [...st.tags, ...(s.tagFiles ?? []).map((t, k) => ({ ...t, step: i, k }))],
       dim: s.dimFiles !== undefined ? s.dimFiles : st.dim,
       reader: s.reader !== undefined ? s.reader : st.reader,
@@ -318,6 +324,10 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
   const readerP = cur.reader ? progress(frame, readerF, READER_IN) : 0;
   const readerArrowP = cur.reader ? progress(frame, readerF + READER_IN, READER_ARROW) : 0;
   const readerGlyph = { x: width - 70 * s, y: readerY + G.readerH * 0.55 };
+
+  // ---- log box: a step `log: null` fades it out ----
+  const LOG_FADE = 10;
+  const logOpacity = cur.logOn ? 1 : prev.logOn && si >= 0 ? 1 - progress(frame, stepF, LOG_FADE) : 0;
 
   const fs = (text: string, max: number, room: number, glyph = 0.62) => Math.min(max, room / Math.max(1, text.length * glyph));
 
@@ -547,10 +557,12 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
               <div style={{ fontFamily: fonts.body, fontWeight: 600, fontSize: 28 * s, lineHeight: 1.25, color: colors.textMuted, marginTop: 6 * s }}>{layer.sublabel}</div>
             ) : null}
           </div>
-          {log ? (
+          {log && logOpacity > 0 ? (
             <div
               style={{
                 position: "absolute",
+                opacity: logOpacity,
+                transform: `scale(${0.9 + 0.1 * logOpacity})`,
                 right: 22 * s,
                 top: 20 * s,
                 width: layerW * 0.34,
@@ -751,6 +763,7 @@ export const fileLayerCues: CueFn<FileLayerProps> = (props, { fps, durationInFra
     if (st.addFiles?.length) cues.push({ frame: f, sound: "pop" });
     if (b.snapshot !== a.snapshot) cues.push({ frame: f, sound: "ding" });
     if (st.ghost) cues.push({ frame: f, sound: "swoosh", gain: 0.7 });
+    if (st.log === null && a.logOn) cues.push({ frame: f, sound: "click" });
     if (st.logEntry) cues.push({ frame: f, sound: "note", variant: Math.min(7, b.log.length) });
     (st.tagFiles ?? []).forEach((_, k) => cues.push({ frame: tagStart(i) + k * TAG_STAGGER, sound: "pop" }));
     if (st.dimFiles !== undefined) cues.push({ frame: f, sound: "click" });

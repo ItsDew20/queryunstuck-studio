@@ -492,8 +492,9 @@ metadata layer above them, and pointer arrows from the current snapshot chip to 
 | `steps` | `FileLayerStep[]` | `[]` | Cumulative, timed |
 | `idle` | `"pulse" \| "none"` | `"pulse"` | Dots, marching dashes, tile bob |
 
-`FileLayerStep`: `{ at?, label?, note?, addFiles?, snapshot?, ghost?: {snapshot, label}, logEntry?, tagFiles?: {id, text}[], dimFiles?: string[] | null, reader?: {label, files} | null, annotations?: {target: "layer" | fileId, text, side?}[], focus?: "layer" | "files" | null }`
+`FileLayerStep`: `{ at?, label?, note?, addFiles?, snapshot?, ghost?: {snapshot, label}, logEntry?, log?: null, tagFiles?: {id, text}[], dimFiles?: string[] | null, reader?: {label, files} | null, annotations?: {target: "layer" | fileId, text, side?}[], focus?: "layer" | "files" | null }`
 - **`snapshot` = atomic swap:** the whole arrow set is replaced in one frame (no draw-in, no stagger), the layer flashes solid accent and the snapshot chip bumps. Frame `at·fps − 1` shows the old set, frame `at·fps` the new one.
+- `log: null`: the `log` box fades out (0.33 s) and stays gone, so a vendor-specific log (e.g. `_delta_log`) never sits inside the layer during another format's step. A continuation scene that should start without it simply omits the `log` prop.
 - `ghost`: the old snapshot's arrows stay as dashed 40% lines from their own dashed chip (its `label`, e.g. "S1 · time travel").
 - `addFiles`: tile slides up into its slot; it gets an arrow only once a snapshot that lists it is current. `tagFiles`: chips under the tile. `dimFiles`: 30% opacity.
 - `reader`: a magnifier glyph + label slides in from the right edge below the files; arrows draw only to the listed files, which glow; the rest dim.
@@ -517,7 +518,7 @@ metadata layer above them, and pointer arrows from the current snapshot chip to 
 | `ding` | snapshot swap |
 | `swoosh` | `ghost` arrows; reader arrow travelling |
 | `slide` | reader entering; `focus` change |
-| `click` | `dimFiles`, reader cleared |
+| `click` | `dimFiles`, reader cleared, `log: null` |
 | `sparkle` | each annotation |
 
 ## TokenWindow
