@@ -105,4 +105,6 @@ export const CONTINUATION_KEYS: Partial<Record<ComponentName, string[]>> = {
   FileLayer: ["files", "layer"],
   TokenWindow: ["parts", "window"],
   TimeAxis: ["range", "lanes"],
+  FlowGraph: ["nodes", "edges"],
+  PartitionGrid: ["partitions", "items"],
 };

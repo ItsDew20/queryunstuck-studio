@@ -210,6 +210,7 @@ More than 8 items switches to a denser layout.
 | `highlightCols` | `(string \| number)[]` | `[]` | Names or indices, drawn in accent |
 | `highlightRows` | number[] | `[]` | Tinted with `semantic.active` |
 | `revealRows` | boolean | `true` | Rows slide in one by one |
+| `idle` | `"pulse" \| "none"` | `"none"` | After the reveal, `highlightRows` tints breathe (alpha 0.15 ↔ 0.35, 0.8 s) |
 
 Tables auto-size to their box: up to 1.35× for small tables, shrinking when wide or tall.
 
@@ -218,6 +219,15 @@ Tables auto-size to their box: up to 1.35× for small tables, shrinking when wid
 |---|---|---|---|
 | `columns`, `rows`, `title` | as DataTable | | |
 | `steps` | `RowHighlightStep[]` | required | Applied cumulatively |
+| `idle` | `"pulse" \| "none"` | `"none"` | After the last step, `active`/`match` row tints breathe (alpha 0.15 ↔ 0.35, 0.8 s) so holds never read as static |
+| `compact` | boolean | `false` | Table ≤ 58% of the width on the left; tags/tally get the right-hand column (problem boards) |
+
+**Idle default.** `idle` defaults to `"none"` here, in DataTable and in Comparison (`lib/idle.ts` →
+`IDLE_DEFAULT`), so approved v1 specs render unchanged. v2 specs set `"idle": "pulse"`; flip the constant
+once v1 re-renders no longer matter.
+
+The step chip band and title also fit by **height** (at most 40% of a short box, e.g. landscape `codeTop`
+with a tile), not just width.
 
 `RowHighlightStep`:
 | Field | Type | Notes |
@@ -229,6 +239,22 @@ Tables auto-size to their box: up to 1.35× for small tables, shrinking when wid
 | `order` | number[] | New display order (original indices). Rows left out fade away and the table shrinks. Use it for ORDER BY / LIMIT / filtered results |
 | `highlightCols` | `(string \| number)[]` | Columns emphasised from this step on |
 | `at` | number | Seconds from scene start |
+| `tally` | `{label, column, rows}` | Badge right of the table, level with the first listed row: `label` and the **computed** SUM of `column` over `rows` that aren't `noMatch` at that step. Later steps recompute it; it counts from the previous value over 0.6 s, with the terms underneath ("20 + 30 + 15") and struck rows' terms struck. At step 0 with `at: 0` it counts from 0 on frame 0 |
+| `tags` | `{id, row, col?, text, tone?, badge?}[]` | Chip with a 1.5 px leader: `row` = index (right edge of that row), `"header"` (above column `col`) or `"title"`. `tone` = SemanticState or `"warning"`; `badge` = round number chip. Slides in from the right (0.2 s); side tags auto-stack so none overlap |
+| `retag` | `{id, text?, tone?, check?}[]` | Text crossfades (0.3 s), tone animates, `check` draws a ✓ in `match` |
+| `untag` | string[] | Fade those tags out |
+| `cells` | `{row, col, state, pulse?}[]` | Single-cell tints (cumulative); `pulse` = two 1 → 1.12 pulses on the cell text |
+
+Boards open in the previous board's end state with negative-`at` steps (tags placed, ✓s drawn).
+
+| Sound | When |
+|---|---|
+| `ding` / `thud` / `click` | step rows turn match / noMatch / other (as before) |
+| `swoosh` / `glide` | `order` drops rows / re-sorts |
+| `tick` / `thud` | tally counts up / drops |
+| `pop` / `buzz` | tag appears (`buzz` for warning) |
+| `ding` / `click` | retag with ✓ / without |
+| `tick` | `cells` step |
 
 ## JoinMatcher
 | Prop | Type | Default | Notes |
@@ -259,31 +285,97 @@ Output values are **computed**, never typed in by hand, so they cannot drift fro
 ## FlowGraph
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `nodes` | `{id, label, sublabel?, x, y, tone?}[]` | required | `x`,`y` = node centre as 0..1 of the box; `tone` = SemanticState |
-| `edges` | `{from, to, label?, dots?, colorIndex?}[]` | required | `dots` travelling dots (default 2, `0` = none); `colorIndex` into `partitionPalette` (default accent) |
-| `reveal` | boolean | `true` | Nodes pop in, then edges draw |
+| `nodes` | `FlowNode[]` | required | see below |
+| `edges` | `FlowEdge[]` | required | see below |
+| `reveal` | `boolean \| "steps"` | `true` | `true`: nodes pop in, then edges draw. `false`: drawn on frame 0. `"steps"`: everything drawn dim (pending outline, 35%) until a step lights it |
 | `dotSpeed` | number | `1.6` | Seconds per edge traversal |
+| `steps` | `FlowStep[]` | `[]` | Timed changes, see below. Negative `at` = applied silently before the scene |
+| `focus` | `{at, nodes: string[] \| null}[]` | `[]` | Nodes not listed, and edges not touching a listed node, fade to 25% over 0.25 s; `null` clears |
+| `tone` | `"default" \| "warning"` | `"default"` | `warning` switches node/edge strokes and arrowheads to `semantic.noMatch` (the colour flip) |
+| `badges` | `{target, text, tone?, at}[]` | `[]` | `target` = node id (chip on its top-right corner) or `"edge:<i>"` (edge midpoint). `tone` = SemanticState or `"warning"` |
+| `drops` | `{from, to, label, at}[]` | `[]` | A block falls from `from` onto `to` (gravity, 0.5 s, small bounce) and stays there. A `hidden` `to` node fades in at `at` |
+
+`FlowNode`: `{id, label, sublabel?, x, y, tone?, icon?, style?, hidden?, kind?, value?}`
+- `x`,`y` = node centre as 0..1 of the box; `tone` = SemanticState.
+- `icon`: `file | disk | table | task | doc | chunks | vector | index | question | model | answer | shield | test` (stroke glyph left of the label, token colours).
+- `style: "dashed"` = off-path/offline. `hidden: true` = in the layout, drawn once a step `show`s it.
+- `kind: "tile"` = dashboard metric tile (small caps label, big value). `value` = value line under the label (big on tiles).
+
+`FlowEdge`: `{from, to, label?, dots?, colorIndex?, payload?, at?, style?}`
+- `dots` travelling dots (default 2, `0` = none); `colorIndex` into `partitionPalette` (default accent).
+- `payload: string[]`: labelled chips travel the edge one after another instead of dots and stack inside the
+  target node, which grows to fit 3 (more show as `+n`). Departures across all edges keep the swoosh gap.
+- `at`: seconds when this edge draws (overrides the even spread). `style: "dashed"`. Labels are ≥ 32 px.
+
+`FlowStep` (cumulative; edge ids are `"from>to"`):
+| Field | Effect | Sound |
+|---|---|---|
+| `light: string[]` | nodes/edges to full opacity with a 1 → 1.08 → 1 pulse | `pop` |
+| `tone: {id: SemanticState}` | animated colour change | `thud` noMatch / `ding` match / `click` |
+| `strike: string[]` | strike line through the label (`lib/strike`), node dims to 60% | `thud` |
+| `show: string[]` | hidden nodes slide in from the nearest frame edge | `slide` |
+| `move: {id: {x, y}}` | node glides to a new centre (12 frames) | `glide` |
+| `packet: {label?, path, colorIndex?, fail?, loop?}` | chip (or dot) hops node to node, one edge per swoosh-safe beat, lighting each node on arrival. `fail: {edge, label}` stops at that edge's midpoint, turns noMatch and shows ✕ label, then fades. `loop: true` = last hop returns to the start on a dashed arc | `swoosh` per hop, `buzz` on fail |
+| `camera: {x, y, zoom}` | viewport pan/zoom over 18 frames (text stays crisp); carries on until changed | `whoosh` if zoom changes by > 0.5 |
+| `bracket: {nodes, label}` | rounded accent outline around the nodes, drawn on, with a label chip | `chime` |
+| `value: {id: value}` | odometer roll of the node value (0.25 s) | `tick` |
+| `strikeValue: string[]` | those nodes' old values are struck before rolling | `thud` |
+
+**Continuation** (`CONTINUATION_KEYS`: `nodes`, `edges`): consecutive FlowGraph scenes with equal `nodes` and
+`edges` are one view: no fade, no whoosh, no re-reveal (`useScene().continued`). Carry state over with a negative-`at` first step (lights, tones,
+camera, shown nodes).
+
+```json
+"steps": [
+  { "at": -1, "light": ["q", "q>idx", "idx"], "camera": { "x": 0.3, "y": 0.7, "zoom": 1.6 } },
+  { "at": 1.0, "packet": { "label": "chunk 7", "path": ["idx", "llm", "ans"] } },
+  { "at": 2.4, "bracket": { "nodes": ["llm", "ans"], "label": "generate" } }
+]
+```
 
 ## PartitionGrid
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `partitions` | string[] | required | Column labels, coloured from `partitionPalette` |
-| `items` | `{label, from, to?}[]` | required | Partition indices; `to` defaults to `from` |
+| `items` | `{label, from, to?, key?}[]` | required | Partition indices; `to` defaults to `from`; `key` groups items for `pulse`/`links` |
 | `beforeLabel` / `afterLabel` | string | – | Caption switches when items start moving |
-| `moveAt` | number | ⅓ of the scene | Seconds when the move starts |
+| `moveAt` | number | ⅓ of the scene | Seconds when the move starts. Negative = already moved (continuations) |
 | `moveSpan` | number | `0.35` | Fraction of the scene (0.1–0.8) over which partition-crossing moves are staggered |
+| `colorByDestination` | boolean | `true` | `false` = source colour until halfway |
+| `maxInFlight` | number | – (v1 motion) | **Crossing fix**, v2 specs set `2`. Crossers travel on separate arcs (lanes), land below their target's original stack, never overlap another chip in flight on any frame (departures pushed later until clear), fly opaque with a background-coloured outline, then each column compacts upwards. End order per partition: stayers, then arrivals, each in item order |
+| `fit` | `"box" \| "content"` | `"box"` | `content`: columns hug their stacks and the grid is centred (v1 filled the box) |
+| `idle` | `"none" \| "jitter"` | `"none"` | Items not moving wobble ±3 px at ~1.5 Hz (seeded per item) from frame 1 |
+| `pulse` | `{key, at, until?}[]` | `[]` | Accent ring pulse (scale 1 → 1.08, glow, 0.6 s period) on items with that key |
+| `links` | `{key, at}[]` | `[]` | Dashed connector drawn through all items of the key over 0.4 s; stays |
+| `tag` | `{targets, start?, span?, sortAt?, fileAt?, fileLabel?}` | – | **Tag-in-place:** items never leave their column. Over `span` s from `start` each item gets a `→targets[to]` badge and recolours to `partitionPalette[to]`; at `sortAt` items re-order in their column by `to`; at `fileAt` an outline snaps round each column's stack labelled `fileLabel` (default "map output") |
+| `relabelAt` + `relabelTo` | number + string[] | – | Column headers flip (0.3 s) to new labels |
+| `expand` | `{at, total, slots, counterLabel?, dur?}` | – | Pull back to `total` columns (200 fit portrait at ≥ 3 px). Existing columns move to `slots`, chips shrink to glowing dots, new columns draw muted; a counter chip `"{counterLabel} {n}"` counts up over `dur` (1.2 s) |
+| `coalesce` | `{at, groups: [from, to][]}` | – | Each inclusive index range (in expanded space when expanded) merges into one wider accent column (0.5 s). Ranges are explicit, not computed |
+| `light` | `{at, partitions: number[] \| "all", state: SemanticState \| "dim", sweep?}[]` | `[]` | Tint whole columns (cumulative); `dim` fades column + items to 30%; `sweep` applies left → right 80 ms apart |
 
 Only items that **cross partitions** are staggered and get a swoosh; items that just slide to a new
 slot inside their partition move together, silently, and items that don't change position stay
 put. With the 450 ms swoosh gap, a scene fits about `moveSpan × duration_sec / 0.45` crossings
 before the engine slows it down.
-| `colorByDestination` | boolean | `true` | `false` = source colour until halfway |
+
+**Continuation** (`CONTINUATION_KEYS`: `partitions`, `items`): equal `partitions` and `items` = one view
+(no fade, no whoosh, items don't re-appear). Use `moveAt: -1` to open in the moved end state.
+
+| Sound | When |
+|---|---|
+| `tick` | item appears, tag, `light` column, `links` |
+| `swoosh` | each crossing |
+| `snap` | settled; each `fileAt` outline; coalesce |
+| `glide` | `sortAt`; `expand` |
+| `click` | relabel |
+| `pop` | `pulse` start |
 
 ## Comparison
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `left`, `right` | `{title, points: string[], tone?}` | required | `tone`: `match` / `noMatch` / `active` |
 | `verdict` | string | – | Accent line shown last |
+| `idle` | `"pulse" \| "none"` | `"none"` | After the last point/verdict, toned cards' glow and the verdict breathe |
 
 ## Timeline
 | Prop | Type | Default | Notes |

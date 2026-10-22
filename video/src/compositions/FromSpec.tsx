@@ -376,8 +376,10 @@ const Box: React.FC<{
   durationInFrames: number;
   /** `startAt` in frames: the component's clock runs this far ahead (it sees a longer scene). */
   startAt?: number;
+  /** This scene continues the previous one (same data / graph): components skip entrances. */
+  continued?: boolean;
   children: React.ReactNode;
-}> = ({ r, o, durationInFrames, startAt = 0, children }) => {
+}> = ({ r, o, durationInFrames, startAt = 0, continued, children }) => {
   const grid = offsetGrid(React.useContext(GridCtx), startAt);
   return (
     <div style={{ position: "absolute", left: r.x, top: r.y, width: r.w, height: r.h }}>
@@ -388,6 +390,7 @@ const Box: React.FC<{
           orientation: o,
           durationInFrames: durationInFrames + startAt,
           grid,
+          continued,
           ...(startAt ? { frameOffset: startAt } : {}),
         }}
       >
@@ -717,7 +720,7 @@ const sceneCues = (
   if (sfx === false) return [];
   // `startAt`: the component runs on a clock that is s frames ahead; its earlier cues are dropped.
   const s = startFrames(r, fps);
-  const ctx = { fps, durationInFrames: d + s, grid: offsetGrid(grid, s) };
+  const ctx = { fps, durationInFrames: d + s, grid: offsetGrid(grid, s), continued: links.prevSameData };
   const shift = (cs: Cue[]) => (s ? cs.map((c) => ({ ...c, frame: c.frame - s })) : cs);
   const block = scene.code_block !== undefined ? codeBlocks[scene.code_block] : undefined;
   const cues: Cue[] = wantsWhoosh(scene, index, links) ? [{ frame: 0, sound: "whoosh" }] : [];
@@ -906,7 +909,7 @@ const SceneView: React.FC<{
       ) : null}
       {camera(
         <div style={{ opacity: dim }}>
-          <Box r={rel(compRect)} o={o} durationInFrames={d} startAt={s}>
+          <Box r={rel(compRect)} o={o} durationInFrames={d} startAt={s} continued={links.prevSameData}>
             {component}
           </Box>
         </div>,

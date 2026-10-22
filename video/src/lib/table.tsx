@@ -28,6 +28,8 @@ export interface TableViewProps {
   highlightCols?: number[];
   /** Per-cell override text colour. */
   cellColor?: (row: number, col: number) => string | undefined;
+  /** Per-cell tint and text scale (e.g. RowHighlight `cells`). */
+  cellVisual?: (row: number, col: number) => { bg?: string; scale?: number } | undefined;
   /** Row height in px before scaling. */
   rowHeight?: number;
   fontSize?: number;
@@ -91,6 +93,7 @@ export const TableView: React.FC<TableViewProps> = ({
   rowVisual,
   highlightCols = [],
   cellColor,
+  cellVisual,
   rowHeight = 84,
   fontSize = 38,
   minColWidth = 120,
@@ -162,21 +165,29 @@ export const TableView: React.FC<TableViewProps> = ({
               zIndex: v.raised ? 2 : 1,
             }}
           >
-            {r.map((cell, ci) => (
-              <div
-                key={ci}
-                style={{
-                  padding: `0 ${22 * s}px`,
-                  color:
-                    cellColor?.(ri, ci) ??
-                    (cell === null ? colors.textMuted : highlightCols.includes(ci) ? colors.accent : colors.text),
-                  whiteSpace: "nowrap",
-                  fontStyle: cell === null ? "italic" : "normal",
-                }}
-              >
-                {fmt(cell)}
-              </div>
-            ))}
+            {r.map((cell, ci) => {
+              const cv = cellVisual?.(ri, ci);
+              return (
+                <div
+                  key={ci}
+                  style={{
+                    padding: `0 ${22 * s}px`,
+                    color:
+                      cellColor?.(ri, ci) ??
+                      (cell === null ? colors.textMuted : highlightCols.includes(ci) ? colors.accent : colors.text),
+                    whiteSpace: "nowrap",
+                    fontStyle: cell === null ? "italic" : "normal",
+                    ...(cv?.bg ? { background: cv.bg, alignSelf: "stretch", display: "flex", alignItems: "center" } : {}),
+                  }}
+                >
+                  {cv?.scale !== undefined ? (
+                    <span style={{ display: "inline-block", transform: `scale(${cv.scale})` }}>{fmt(cell)}</span>
+                  ) : (
+                    fmt(cell)
+                  )}
+                </div>
+              );
+            })}
             {v.strike ? (
               <div
                 style={{

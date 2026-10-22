@@ -1,0 +1,420 @@
+{
+  "id": "qu-000",
+  "slug": "demo-partitiongrid-v2",
+  "title": "PartitionGrid v2 extensions (engine demo)",
+  "format": "reel-animated",
+  "pillar": "data-engineering",
+  "status": "storyboarded",
+  "scheduled_for": "2026-10-03T12:00:00+05:30",
+  "code_blocks": [],
+  "scenes": [
+    {
+      "id": "p1-cross",
+      "duration_sec": 7,
+      "on_screen_text": [
+        "Crossing fix",
+        "maxInFlight 2, fit content, jitter, keys"
+      ],
+      "component": "PartitionGrid",
+      "props": {
+        "partitions": [
+          "P0",
+          "P1",
+          "P2"
+        ],
+        "items": [
+          {
+            "label": "A·10",
+            "key": "A",
+            "from": 0,
+            "to": 0
+          },
+          {
+            "label": "B·20",
+            "key": "B",
+            "from": 0,
+            "to": 1
+          },
+          {
+            "label": "C·5",
+            "key": "C",
+            "from": 0,
+            "to": 2
+          },
+          {
+            "label": "A·7",
+            "key": "A",
+            "from": 1,
+            "to": 0
+          },
+          {
+            "label": "C·12",
+            "key": "C",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "label": "B·3",
+            "key": "B",
+            "from": 1,
+            "to": 1
+          },
+          {
+            "label": "B·9",
+            "key": "B",
+            "from": 2,
+            "to": 1
+          },
+          {
+            "label": "A·4",
+            "key": "A",
+            "from": 2,
+            "to": 0
+          },
+          {
+            "label": "C·6",
+            "key": "C",
+            "from": 2,
+            "to": 2
+          }
+        ],
+        "beforeLabel": "Rows by partition",
+        "afterLabel": "Same key, same partition",
+        "moveAt": 0.8,
+        "moveSpan": 0.5,
+        "maxInFlight": 2,
+        "fit": "content",
+        "idle": "jitter"
+      }
+    },
+    {
+      "id": "p2-continue",
+      "duration_sec": 4,
+      "on_screen_text": [
+        "Continuation + pulse + links",
+        "Same items, moveAt -1: opens in the end state"
+      ],
+      "component": "PartitionGrid",
+      "props": {
+        "partitions": [
+          "P0",
+          "P1",
+          "P2"
+        ],
+        "items": [
+          {
+            "label": "A·10",
+            "key": "A",
+            "from": 0,
+            "to": 0
+          },
+          {
+            "label": "B·20",
+            "key": "B",
+            "from": 0,
+            "to": 1
+          },
+          {
+            "label": "C·5",
+            "key": "C",
+            "from": 0,
+            "to": 2
+          },
+          {
+            "label": "A·7",
+            "key": "A",
+            "from": 1,
+            "to": 0
+          },
+          {
+            "label": "C·12",
+            "key": "C",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "label": "B·3",
+            "key": "B",
+            "from": 1,
+            "to": 1
+          },
+          {
+            "label": "B·9",
+            "key": "B",
+            "from": 2,
+            "to": 1
+          },
+          {
+            "label": "A·4",
+            "key": "A",
+            "from": 2,
+            "to": 0
+          },
+          {
+            "label": "C·6",
+            "key": "C",
+            "from": 2,
+            "to": 2
+          }
+        ],
+        "beforeLabel": "Same key, same partition",
+        "fit": "content",
+        "idle": "jitter",
+        "pulse": [
+          {
+            "key": "B",
+            "at": 0.5,
+            "until": 2.5
+          }
+        ],
+        "links": [
+          {
+            "key": "A",
+            "at": 1.5
+          },
+          {
+            "key": "C",
+            "at": 2.3
+          }
+        ],
+        "moveAt": -1,
+        "maxInFlight": 2
+      }
+    },
+    {
+      "id": "p3-tag",
+      "duration_sec": 7,
+      "on_screen_text": [
+        "Tag in place",
+        "targets, sortAt, fileAt, relabel"
+      ],
+      "component": "PartitionGrid",
+      "props": {
+        "partitions": [
+          "P0",
+          "P1",
+          "P2"
+        ],
+        "relabelAt": 0.3,
+        "relabelTo": [
+          "map 0",
+          "map 1",
+          "map 2"
+        ],
+        "items": [
+          {
+            "label": "A·10",
+            "key": "A",
+            "from": 0,
+            "to": 0
+          },
+          {
+            "label": "B·20",
+            "key": "B",
+            "from": 0,
+            "to": 1
+          },
+          {
+            "label": "C·5",
+            "key": "C",
+            "from": 0,
+            "to": 2
+          },
+          {
+            "label": "C·12",
+            "key": "C",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "label": "A·7",
+            "key": "A",
+            "from": 1,
+            "to": 0
+          },
+          {
+            "label": "B·3",
+            "key": "B",
+            "from": 1,
+            "to": 1
+          },
+          {
+            "label": "B·9",
+            "key": "B",
+            "from": 2,
+            "to": 1
+          },
+          {
+            "label": "C·6",
+            "key": "C",
+            "from": 2,
+            "to": 2
+          },
+          {
+            "label": "A·4",
+            "key": "A",
+            "from": 2,
+            "to": 0
+          }
+        ],
+        "tag": {
+          "targets": [
+            "R0",
+            "R1",
+            "R2"
+          ],
+          "start": 0.9,
+          "span": 1.8,
+          "sortAt": 3.4,
+          "fileAt": 4.6
+        },
+        "fit": "content"
+      }
+    },
+    {
+      "id": "p4-expand",
+      "duration_sec": 7,
+      "on_screen_text": [
+        "Expand to 200, then coalesce",
+        "Counter ticks with the pull-back"
+      ],
+      "component": "PartitionGrid",
+      "props": {
+        "partitions": [
+          "P0",
+          "P1",
+          "P2"
+        ],
+        "items": [
+          {
+            "label": "A·10",
+            "from": 0
+          },
+          {
+            "label": "A·7",
+            "from": 0
+          },
+          {
+            "label": "B·20",
+            "from": 1
+          },
+          {
+            "label": "C·5",
+            "from": 2
+          },
+          {
+            "label": "C·12",
+            "from": 2
+          }
+        ],
+        "beforeLabel": "3 partitions",
+        "afterLabel": "spark.sql.shuffle.partitions = 200",
+        "moveAt": 1.0,
+        "expand": {
+          "at": 1.0,
+          "total": 200,
+          "slots": [
+            17,
+            96,
+            171
+          ],
+          "counterLabel": "partitions",
+          "dur": 1.2
+        },
+        "coalesce": {
+          "at": 4.0,
+          "groups": [
+            [
+              0,
+              40
+            ],
+            [
+              41,
+              120
+            ],
+            [
+              121,
+              199
+            ]
+          ]
+        },
+        "fit": "content"
+      }
+    },
+    {
+      "id": "p5-light",
+      "duration_sec": 5,
+      "on_screen_text": [
+        "light",
+        "Sweep, tint and dim whole columns"
+      ],
+      "component": "PartitionGrid",
+      "props": {
+        "partitions": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri"
+        ],
+        "items": [
+          {
+            "label": "4",
+            "from": 0
+          },
+          {
+            "label": "7",
+            "from": 1
+          },
+          {
+            "label": "2",
+            "from": 2
+          },
+          {
+            "label": "9",
+            "from": 3
+          },
+          {
+            "label": "5",
+            "from": 4
+          },
+          {
+            "label": "3",
+            "from": 0
+          },
+          {
+            "label": "8",
+            "from": 3
+          }
+        ],
+        "fit": "content",
+        "light": [
+          {
+            "at": 0.8,
+            "partitions": "all",
+            "state": "active",
+            "sweep": true
+          },
+          {
+            "at": 2.6,
+            "partitions": [
+              0,
+              1,
+              2
+            ],
+            "state": "dim"
+          },
+          {
+            "at": 3.4,
+            "partitions": [
+              3,
+              4
+            ],
+            "state": "match"
+          }
+        ]
+      }
+    }
+  ],
+  "history": []
+}

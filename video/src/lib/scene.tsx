@@ -18,6 +18,8 @@ export interface SceneInfo {
   frameOffset?: number;
   /** Overrides the composition fps (carousel stills render at 1 fps but animate at the reel fps). */
   fps?: number;
+  /** True when this scene continues the previous one (same data / same graph): skip entrances. */
+  continued?: boolean;
 }
 
 const SceneCtx = createContext<SceneInfo | null>(null);
@@ -39,5 +41,6 @@ export const useScene = () => {
     height: ctx?.height ?? height,
     orientation: ctx?.orientation ?? (width >= height ? "landscape" : "portrait"),
     grid: ctx?.grid,
+    continued: ctx?.continued ?? false,
   } as const;
 };
