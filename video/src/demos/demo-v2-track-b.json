@@ -189,6 +189,7 @@
    "component": "GroupCollapse",
    "code_block": 0,
    "props": {
+    "fit": "content",
     "title": "after WHERE",
     "columns": [
      "order_id",

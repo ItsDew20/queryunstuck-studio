@@ -658,6 +658,7 @@ GROUP BY as motion, with an optional HAVING-style `gate`. **Every value is compu
 | `collapseAt` | number (s) | `0.4` | Rows start gathering |
 | `showFormula` | boolean | `true` | Terms beside each merged group ("50 + 70") |
 | `startCollapsed` | boolean | `false` | Open already grouped (continuation scene) |
+| `fit` | `"box" \| "content"` | `"box"` | `content`: once grouped (as the other columns fold, or from frame 0 with `startCollapsed`), the table zooms up to use the box: as tall as the box allows (up to 1.8× the v1 row height, so rows are well over 56 px) and as wide as the formulas beside it allow (≥ 70% of the zone width in a portrait anim zone). Formulas and the gate bar keep their size; the gate chip moves onto the bar when there's no room left of the table. Timing and sounds are unchanged |
 | `gate` | `{op: ">" \| ">=" \| "<" \| "<=" \| "=", value, label?, at?}` | – | Sweep evaluates each group exactly (50 > 50 is false). `at` default 0.4 s, never before the collapse settles |
 | `idle` | `"pulse" \| "none"` | `"pulse"` | Row tints oscillate after the last step |
 
