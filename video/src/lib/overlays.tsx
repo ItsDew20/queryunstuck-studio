@@ -756,9 +756,11 @@ export const CenterStamp: React.FC<{
   at: number;
   text: string;
   tone?: StampTone;
-  index: number;
-  count: number;
-}> = ({ rect, o, frame, fps, at, text, tone, index, count }) => {
+  /** Overrides the tone colour (components pass any semantic state colour). */
+  color?: string;
+  index?: number;
+  count?: number;
+}> = ({ rect, o, frame, fps, at, text, tone, color, index = 0, count = 1 }) => {
   if (frame < at) return null;
   const since = at < 0 ? 1e6 : frame - at;
   const p = at < 0 ? 1 : progress(frame, at, STAMP_FRAMES);
@@ -767,7 +769,7 @@ export const CenterStamp: React.FC<{
     easing: Easing.out(Easing.cubic),
   });
   const shake = since >= STAMP_FRAMES && since < STAMP_FRAMES + 3 ? (frame % 2 ? 4 : -4) : 0;
-  const c = toneColor(tone);
+  const c = color ?? toneColor(tone);
   // Several centre stamps share the box: each gets an equal band.
   const band = rect.h / Math.max(1, count);
   const { fs: fs0, lines } = centerStampLayout(text, rect.w, o);

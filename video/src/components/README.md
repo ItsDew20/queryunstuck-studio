@@ -629,6 +629,7 @@ Crossed-out wrong answer → right answer. The strike is the shared `lib/strike.
 | `toTone` | SemanticState | `"match"` | Colour of `to` |
 | `stamp` | string | – | Rotated chip by `to`, e.g. "DROPPED" |
 | `stampTone` | SemanticState | `"noMatch"` | |
+| `stampPosition` | `"corner" \| "center"` | `"corner"` | `center`: the payoff treatment of the reserved centre stamp (`CenterStamp` in `lib/overlays.tsx`): ≥ 120 px portrait, scale-pop 1.6 → 0.94 → 1, short shake, held breathing glow in the stamp tone; centred in the space under `to` (and its note), or over the whole box when that space is under 200 px |
 | `note` | string | – | Muted line under `to` |
 | `strikeAt` / `swapAt` | number (s) | `0.4` / `1.0` | Stamp at `swapAt + 0.4`, note at `swapAt + 0.8` (all beat-snapped) |
 | `idle` | `"pulse" \| "none"` | `"pulse"` | `to` breathes (1 ↔ 1.03) after the last step |

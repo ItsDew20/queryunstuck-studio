@@ -251,6 +251,7 @@
     "from": "Kafka orders your topic.",
     "to": "Kafka orders each partition.",
     "stamp": "MYTH",
+    "stampPosition": "center",
     "stampTone": "active",
     "strikeAt": 0.5,
     "swapAt": 1.2,
