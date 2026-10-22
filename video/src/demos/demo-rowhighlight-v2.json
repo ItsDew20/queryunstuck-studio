@@ -1,0 +1,100 @@
+{
+  "id": "qu-000",
+  "slug": "demo-rowhighlight-v2",
+  "title": "RowHighlight / DataTable / Comparison v2 extensions (engine demo)",
+  "format": "reel-animated",
+  "pillar": "data-engineering",
+  "status": "storyboarded",
+  "scheduled_for": "2026-10-03T12:00:00+05:30",
+  "code_blocks": [
+    {
+      "lang": "sql",
+      "code": "SELECT name, SUM(amount) AS total\nFROM orders\nWHERE amount > 15\nGROUP BY name;"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "r1-tally",
+      "duration_sec": 6,
+      "on_screen_text": ["tally + idle pulse", "SUM is computed from the rows; struck rows drop out"],
+      "component": "RowHighlight",
+      "code_block": 0,
+      "props": {
+        "title": "orders",
+        "columns": ["order_id", "name", "amount"],
+        "rows": [[1, "Ann", 20], [2, "Ben", 50], [3, "Ann", 30], [4, "Cy", 15], [5, "Ben", 70]],
+        "idle": "pulse",
+        "steps": [
+          { "at": 0, "label": "Ann + Cy", "rows": [0, 2, 3], "state": "active", "tally": { "label": "total", "column": "amount", "rows": [0, 2, 3] } },
+          { "at": 1.6, "label": "WHERE amount > 15", "rows": [3], "state": "noMatch" },
+          { "at": 3.0, "label": "kept", "rows": [0, 2], "state": "match" }
+        ],
+        "codeHighlight": { "steps": [{ "lines": [1], "at": 0 }, { "lines": [3], "at": 1.6 }] }
+      }
+    },
+    {
+      "id": "r2-board",
+      "duration_sec": 7,
+      "on_screen_text": ["Problem board", "compact, tags, retag, check, cells"],
+      "component": "RowHighlight",
+      "props": {
+        "title": "events",
+        "compact": true,
+        "idle": "pulse",
+        "columns": ["event_id", "user", "ts"],
+        "rows": [["e1", "u7", "10:00:02"], ["e2", "u7", "10:00:02"], ["e3", "u9", "09:58:40"], ["e4", "u3", "10:01:15"]],
+        "steps": [
+          { "at": 0.3, "tags": [{ "id": "dup", "row": 1, "text": "duplicate", "tone": "warning", "badge": "1" }] },
+          { "at": 1.1, "tags": [{ "id": "late", "row": 2, "text": "arrives late", "tone": "pending", "badge": "2" }], "cells": [{ "row": 2, "col": "ts", "state": "noMatch", "pulse": true }] },
+          { "at": 1.9, "tags": [{ "id": "hdr", "row": "header", "col": "ts", "text": "event time", "tone": "active" }, { "id": "ttl", "row": "title", "text": "raw", "tone": "pending" }] },
+          { "at": 2.9, "retag": [{ "id": "dup", "text": "dedupe on event_id", "tone": "match", "check": true }], "rows": [1], "state": "noMatch" },
+          { "at": 4.0, "retag": [{ "id": "late", "text": "watermark", "tone": "match", "check": true }], "untag": ["ttl"], "rows": [0, 3], "state": "match" }
+        ]
+      }
+    },
+    {
+      "id": "r3-board",
+      "duration_sec": 4,
+      "on_screen_text": ["Next board opens in the end state", "negative at"],
+      "component": "RowHighlight",
+      "props": {
+        "title": "events",
+        "compact": true,
+        "idle": "pulse",
+        "columns": ["event_id", "user", "ts"],
+        "rows": [["e1", "u7", "10:00:02"], ["e2", "u7", "10:00:02"], ["e3", "u9", "09:58:40"], ["e4", "u3", "10:01:15"]],
+        "steps": [
+          { "at": -1, "tags": [{ "id": "dup", "row": 1, "text": "dedupe on event_id", "tone": "match", "badge": "1" }, { "id": "late", "row": 2, "text": "watermark", "tone": "match", "badge": "2" }, { "id": "hdr", "row": "header", "col": "ts", "text": "event time", "tone": "active" }], "retag": [{ "id": "dup", "check": true }, { "id": "late", "check": true }], "rows": [1], "state": "noMatch" },
+          { "at": -1, "rows": [0, 3], "state": "match" },
+          { "at": 0.8, "tags": [{ "id": "q", "row": 3, "text": "late totals?", "badge": "3" }], "cells": [{ "row": 3, "col": "user", "state": "active", "pulse": true }] }
+        ]
+      }
+    },
+    {
+      "id": "r4-table",
+      "duration_sec": 4,
+      "on_screen_text": ["DataTable idle pulse"],
+      "component": "DataTable",
+      "props": {
+        "title": "result",
+        "columns": ["name", "total"],
+        "rows": [["Ann", 50], ["Ben", 120]],
+        "highlightRows": [1],
+        "idle": "pulse"
+      }
+    },
+    {
+      "id": "r5-compare",
+      "duration_sec": 4,
+      "on_screen_text": ["Comparison idle pulse"],
+      "component": "Comparison",
+      "props": {
+        "left": { "title": "WHERE", "points": ["filters rows", "before grouping"], "tone": "active" },
+        "right": { "title": "HAVING", "points": ["filters groups", "after grouping"], "tone": "match" },
+        "verdict": "Filter early when you can",
+        "idle": "pulse"
+      }
+    }
+  ],
+  "history": []
+}

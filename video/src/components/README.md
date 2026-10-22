@@ -158,6 +158,7 @@ More than 8 items switches to a denser layout.
 | `highlightCols` | `(string \| number)[]` | `[]` | Names or indices, drawn in accent |
 | `highlightRows` | number[] | `[]` | Tinted with `semantic.active` |
 | `revealRows` | boolean | `true` | Rows slide in one by one |
+| `idle` | `"pulse" \| "none"` | `"none"` | After the reveal, `highlightRows` tints breathe (alpha 0.15 ↔ 0.35, 0.8 s) |
 
 Tables auto-size to their box: up to 1.35× for small tables, shrinking when wide or tall.
 
@@ -166,6 +167,15 @@ Tables auto-size to their box: up to 1.35× for small tables, shrinking when wid
 |---|---|---|---|
 | `columns`, `rows`, `title` | as DataTable | | |
 | `steps` | `RowHighlightStep[]` | required | Applied cumulatively |
+| `idle` | `"pulse" \| "none"` | `"none"` | After the last step, `active`/`match` row tints breathe (alpha 0.15 ↔ 0.35, 0.8 s) so holds never read as static |
+| `compact` | boolean | `false` | Table ≤ 58% of the width on the left; tags/tally get the right-hand column (problem boards) |
+
+**Idle default.** `idle` defaults to `"none"` here, in DataTable and in Comparison (`lib/idle.ts` →
+`IDLE_DEFAULT`), so approved v1 specs render unchanged. v2 specs set `"idle": "pulse"`; flip the constant
+once v1 re-renders no longer matter.
+
+The step chip band and title also fit by **height** (at most 40% of a short box, e.g. landscape `codeTop`
+with a tile), not just width.
 
 `RowHighlightStep`:
 | Field | Type | Notes |
@@ -177,6 +187,22 @@ Tables auto-size to their box: up to 1.35× for small tables, shrinking when wid
 | `order` | number[] | New display order (original indices). Rows left out fade away and the table shrinks. Use it for ORDER BY / LIMIT / filtered results |
 | `highlightCols` | `(string \| number)[]` | Columns emphasised from this step on |
 | `at` | number | Seconds from scene start |
+| `tally` | `{label, column, rows}` | Badge right of the table, level with the first listed row: `label` and the **computed** SUM of `column` over `rows` that aren't `noMatch` at that step. Later steps recompute it; it counts from the previous value over 0.6 s, with the terms underneath ("20 + 30 + 15") and struck rows' terms struck. At step 0 with `at: 0` it counts from 0 on frame 0 |
+| `tags` | `{id, row, col?, text, tone?, badge?}[]` | Chip with a 1.5 px leader: `row` = index (right edge of that row), `"header"` (above column `col`) or `"title"`. `tone` = SemanticState or `"warning"`; `badge` = round number chip. Slides in from the right (0.2 s); side tags auto-stack so none overlap |
+| `retag` | `{id, text?, tone?, check?}[]` | Text crossfades (0.3 s), tone animates, `check` draws a ✓ in `match` |
+| `untag` | string[] | Fade those tags out |
+| `cells` | `{row, col, state, pulse?}[]` | Single-cell tints (cumulative); `pulse` = two 1 → 1.12 pulses on the cell text |
+
+Boards open in the previous board's end state with negative-`at` steps (tags placed, ✓s drawn).
+
+| Sound | When |
+|---|---|
+| `ding` / `thud` / `click` | step rows turn match / noMatch / other (as before) |
+| `swoosh` / `glide` | `order` drops rows / re-sorts |
+| `tick` / `thud` | tally counts up / drops |
+| `pop` / `buzz` | tag appears (`buzz` for warning) |
+| `ding` / `click` | retag with ✓ / without |
+| `tick` | `cells` step |
 
 ## JoinMatcher
 | Prop | Type | Default | Notes |
@@ -297,6 +323,7 @@ before the engine slows it down.
 |---|---|---|---|
 | `left`, `right` | `{title, points: string[], tone?}` | required | `tone`: `match` / `noMatch` / `active` |
 | `verdict` | string | – | Accent line shown last |
+| `idle` | `"pulse" \| "none"` | `"none"` | After the last point/verdict, toned cards' glow and the verdict breathe |
 
 ## Timeline
 | Prop | Type | Default | Notes |

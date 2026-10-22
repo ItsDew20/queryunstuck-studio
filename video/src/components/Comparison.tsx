@@ -3,6 +3,7 @@ import { alpha, colors, semantic } from "../brand";
 import { fonts } from "../fonts";
 import { enter, progress, stepStarts, type Grid } from "../lib/anim";
 import { useScene } from "../lib/scene";
+import { IDLE_DEFAULT, idleWave, type IdleMode } from "../lib/idle";
 import { Card, Fill, useScale } from "../lib/ui";
 import type { CueFn } from "../lib/sfx";
 
@@ -18,6 +19,8 @@ export interface ComparisonProps {
   right: ComparisonSide;
   /** One-line conclusion shown at the end. */
   verdict?: string;
+  /** After the last point/verdict, toned cards' glow and the verdict breathe. */
+  idle?: IdleMode;
 }
 
 const toneColor = (t?: ComparisonSide["tone"]) => (t ? semantic[t] : colors.border);
@@ -26,11 +29,13 @@ const toneColor = (t?: ComparisonSide["tone"]) => (t ? semantic[t] : colors.bord
 export const comparisonStarts = (n: number, hasVerdict: boolean, fps: number, durationInFrames: number, grid?: Grid) =>
   stepStarts(Array.from({ length: n + (hasVerdict ? 1 : 0) }, () => ({})), fps, durationInFrames, 0.5, 1.2, grid);
 
-export const Comparison: React.FC<ComparisonProps> = ({ left, right, verdict }) => {
+export const Comparison: React.FC<ComparisonProps> = ({ left, right, verdict, idle = IDLE_DEFAULT }) => {
   const { frame, fps, durationInFrames, grid } = useScene();
   const s = useScale();
   const n = Math.max(left.points.length, right.points.length);
   const starts = comparisonStarts(n, !!verdict, fps, durationInFrames, grid);
+  const idleFrom = (starts[starts.length - 1] ?? 0) + 12;
+  const breathe = idle === "pulse" && frame >= idleFrom ? idleWave(frame, idleFrom, fps, 1.2) : null;
   const column = (side: ComparisonSide, dir: number) => {
     const c = toneColor(side.tone);
     return (
@@ -41,6 +46,7 @@ export const Comparison: React.FC<ComparisonProps> = ({ left, right, verdict }) 
           padding: `${34 * s}px ${30 * s}px`,
           ...enter(progress(frame, 0, 14), 0),
           transform: `translateX(${(1 - progress(frame, 0, 14)) * 60 * dir}px)`,
+          ...(breathe !== null && side.tone ? { boxShadow: `0 0 ${40 * s}px ${alpha(c, 0.35 - 0.2 * breathe)}` } : {}),
         }}
       >
         <div
@@ -90,6 +96,7 @@ export const Comparison: React.FC<ComparisonProps> = ({ left, right, verdict }) 
             fontSize: 48 * s,
             color: colors.accent,
             ...enter(progress(frame, starts[n], 12), 20),
+            ...(breathe !== null ? { transform: `scale(${1 + 0.03 * breathe})` } : {}),
           }}
         >
           {verdict}
