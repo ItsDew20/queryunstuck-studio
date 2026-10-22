@@ -8,9 +8,12 @@ import { IDLE_DEFAULT, idleWave, type IdleMode } from "../lib/idle";
 import { Card, Fill, useScale } from "../lib/ui";
 import type { Cue, CueFn } from "../lib/sfx";
 
+/** A point: plain text (spread evenly with the other column's point of the same row), or timed. */
+export type ComparisonPoint = string | { text: string; /** Seconds from scene start. */ at?: number };
+
 export interface ComparisonSide {
   title: string;
-  points: string[];
+  points: ComparisonPoint[];
   /** Optional semantic tint: "match" (good), "noMatch" (bad), "active" (accent) or none. */
   tone?: "match" | "noMatch" | "active";
   /** Small muted corner tag, e.g. "illustrative". */
@@ -43,15 +46,38 @@ const toneColor = (t?: ComparisonSide["tone"]) => (t ? semantic[t] : colors.bord
 export const comparisonStarts = (n: number, hasVerdict: boolean, fps: number, durationInFrames: number, grid?: Grid) =>
   stepStarts(Array.from({ length: n + (hasVerdict ? 1 : 0) }, () => ({})), fps, durationInFrames, 0.5, 1.2, grid);
 
+const pointText = (p: ComparisonPoint) => (typeof p === "string" ? p : p.text);
+
+/**
+ * Reveal frame of every point (per column) and of the verdict. Untimed points keep the v1 even
+ * spread by row; a point with `at` appears at that time (beat-snapped). Visuals and cues share this.
+ */
+export const comparisonFrames = (
+  { left, right, verdict }: Pick<ComparisonProps, "left" | "right" | "verdict">,
+  fps: number,
+  durationInFrames: number,
+  grid?: Grid,
+) => {
+  const n = Math.max(left.points.length, right.points.length);
+  const starts = comparisonStarts(n, !!verdict, fps, durationInFrames, grid);
+  const col = (side: ComparisonSide) =>
+    side.points.map((p, i) =>
+      typeof p !== "string" && p.at !== undefined ? snapToGrid([Math.round(p.at * fps)], grid, durationInFrames)[0] : starts[i],
+    );
+  const L = col(left);
+  const R = col(right);
+  return { left: L, right: R, verdict: verdict ? starts[n] : null, last: Math.max(0, ...L, ...R, verdict ? starts[n] : 0) };
+};
+
 export const Comparison: React.FC<ComparisonProps> = ({ left, right, verdict, idle = IDLE_DEFAULT, stamp }) => {
   const { frame, fps, durationInFrames, grid } = useScene();
   const s = useScale();
-  const n = Math.max(left.points.length, right.points.length);
-  const starts = comparisonStarts(n, !!verdict, fps, durationInFrames, grid);
-  const idleFrom = (starts[starts.length - 1] ?? 0) + 12;
+  const F = comparisonFrames({ left, right, verdict }, fps, durationInFrames, grid);
+  const idleFrom = F.last + 12;
   const breathe = idle === "pulse" && frame >= idleFrom ? idleWave(frame, idleFrom, fps, 1.2) : null;
   const column = (side: ComparisonSide, dir: number) => {
     const c = toneColor(side.tone);
+    const at = dir < 0 ? F.left : F.right;
     return (
       <Card
         glow={side.tone ? c : undefined}
@@ -107,10 +133,10 @@ export const Comparison: React.FC<ComparisonProps> = ({ left, right, verdict, id
               color: colors.text,
               padding: `${14 * s}px 0`,
               borderTop: `1px solid ${alpha(colors.border, 0.8)}`,
-              ...enter(progress(frame, starts[i], 10), 16),
+              ...enter(progress(frame, at[i], 10), 16),
             }}
           >
-            {pt}
+            {pointText(pt)}
           </div>
         ))}
       </Card>
@@ -132,7 +158,7 @@ export const Comparison: React.FC<ComparisonProps> = ({ left, right, verdict, id
             fontWeight: 800,
             fontSize: 48 * s,
             color: colors.accent,
-            ...enter(progress(frame, starts[n], 12), 20),
+            ...enter(progress(frame, F.verdict ?? 0, 12), 20),
             ...(breathe !== null ? { transform: `scale(${1 + 0.03 * breathe})` } : {}),
           }}
         >
@@ -183,12 +209,13 @@ const Stamp: React.FC<{ stamp: NonNullable<ComparisonProps["stamp"]>; frame: num
 };
 
 export const comparisonCues: CueFn<ComparisonProps> = ({ left, right, verdict, stamp }, { fps, durationInFrames, grid }) => {
-  const n = Math.max(left.points.length, right.points.length);
-  const starts = comparisonStarts(n, !!verdict, fps, durationInFrames, grid);
+  const F = comparisonFrames({ left, right, verdict }, fps, durationInFrames, grid);
+  // One tick per reveal moment (points of both columns that land together share it).
+  const ticks = [...new Set([...F.left, ...F.right])].sort((a, b) => a - b);
   const out: Cue[] = [
     { frame: 0, sound: "slide" as const },
-    ...starts.slice(0, n).map((f) => ({ frame: f, sound: "tick" as const })),
-    ...(verdict ? [{ frame: starts[n], sound: "chime" as const }] : []),
+    ...ticks.map((f) => ({ frame: f, sound: "tick" as const })),
+    ...(F.verdict !== null ? [{ frame: F.verdict, sound: "chime" as const }] : []),
   ];
   if (stamp) out.push({ frame: comparisonStampAt(stamp, fps, durationInFrames, grid) + 6, sound: stamp.tone === "active" ? "pop" : "buzz" });
   return out;
