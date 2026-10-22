@@ -234,7 +234,11 @@ export const GroupCollapse: React.FC<GroupCollapseProps> = (props) => {
     // Formulas keep their size and sit right of the (centred) table, so it may grow only into what
     // they leave free. The gate chip moves onto the bar when there's no room left of the table.
     const formulaW = showFormula ? Math.max(0, ...groups.map((g) => g.formula.length)) * 26 * s * 0.62 + 18 * s : 0;
-    const availW = width * 0.98 - 2 * formulaW;
+    // The gate chip sits left of the (centred) table and must never cover the group names, so its
+    // width is reserved like the formulas on the right.
+    const gLabel = gate ? gate.label ?? `${gate.op} ${gate.value}` : "";
+    const chipW = gate ? gLabel.length * 28 * s * 0.66 + 40 * s + 12 + 40 * s : 0;
+    const availW = width * 0.98 - 2 * Math.max(formulaW, chipW);
     const end = Math.min(availW / keptW, (height - reserve - 8) / tableH(G), (1.8 * 84 * s) / rh);
     // Only ever grow: rows reach >= 56 px and the table >= 70% of the width whenever the box allows.
     zoom = 1 + (Math.max(1, end) - 1) * foldP;

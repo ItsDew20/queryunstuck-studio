@@ -189,6 +189,12 @@
       "agent": "composer",
       "action": "v2 re-score: bed pulse (120 BPM), sync off; status unchanged (storyboarded)",
       "note": "v2 re-score (audit M2): new bed 'pulse' (added to video/scripts/gen_music.py: original synthesis, A minor/C major, drumless muted-pluck eighths at 120 BPM, seamless 16 s loop, phone_share 0.67). gain -12, duck 4, sync off. 106.5 cues/min, 35.5 s, nothing stretched. Picked for energy: a fast guess-the-output reel, where drift felt flat. I tested a 0.25 s synced grid (120 BPM) and it still put steps up to 0.27 s late (s7 count-up, s4 badges +0.1), so sync stays off and every step lands at its authored at. Scene starts (0.5 s multiples) and countdown ticks (4.0, 5.0 s) still fall on pulse beats. s5 counter reaches 7 at 1.93 s. s4 badge 7 pops at 2.77 s (only 0.23 s before the cut), so the VD must re-time it. Mix peak -9.8 dBFS. Track pieces/qu-001.wav re-rendered at 35.5 s."
+    },
+    {
+      "at": "2026-10-22T19:09:16+05:30",
+      "agent": "visual-director",
+      "action": "storyboard audit fixes applied (v2.1); status storyboarded",
+      "note": "M1 s1 first step at -1 (frame 0 = BEN 65 / 20+30+15, rows tinted), code HAVING note at 0.3. M2 s4 3.5 s (badge 7 at 2.77 s, 0.73 s hold); s5 counter reaches 7 at 1.93 s. M3 s3 3.5 s, StrikeSwap stampPosition center (stamp 1.4 s). M4 GroupCollapse fit content on s7/s8; s8 label HAVING, title 'after GROUP BY'; thumbnail.frame 720 (24.0 s, Ben struck, gate chip off him). M5 s10 on_screen_text = title only; left points at 1.0/1.8, right point at 3.2 (Comparison has no per-card at: both cards slide in at 0). M6 s2 teaser 'Then: WHERE total vs ORDER BY total' (teaserAt 0.5) + on_screen_text[3]. S1 s6 on_screen_text[2] dropped. S2 s5 chip 'INNER JOIN'. S3 s9 step 1 label 'SUM(amount) AS total'. S4 skipped. Total 36.5 s; music re-rendered (pulse, 36.5 s). Needs: captions.srt regen; script.md scene table still lists old s2/s3/s4/s6/s10 text and durations; s8 gate chip 'SUM > 50' overlaps the group name (Asha/Ben) with fit content."
     }
   ],
   "sources": [
@@ -256,7 +262,7 @@
         "Ben's orders total 65.",
         "Does HAVING SUM > 50 keep him?"
       ],
-      "beat": "Hook, motion on frame 0. Series badge 'GUESS THE OUTPUT' top-left from frame 0. Joined-rows table (7 rows) already drawn; Ben's rows (103, 104, 107) tinted active; a tally badge counts 0 -> 65 over 0.0-0.8 s with '20 + 30 + 15' under it. Code panel line 6 (HAVING) lit from 0.0, pulses at 1.8 s.",
+      "beat": "Hook, motion on frame 0. Frame 0 is the cover: badge 'GUESS THE OUTPUT', Ben's rows (103, 104, 107) tinted, tally 'BEN 65 / 20 + 30 + 15' already showing (first step at -1), code line 6 (HAVING) lit. Motion from 0.3 s: the HAVING code note appears and the idle pulse runs.",
       "narration": "Ben's orders add up to sixty-five. Does HAVING SUM greater than fifty keep him?",
       "code_block": 0,
       "component": "RowHighlight",
@@ -309,7 +315,7 @@
         "idle": "pulse",
         "steps": [
           {
-            "at": 0,
+            "at": -1,
             "rows": [
               2,
               3,
@@ -339,7 +345,7 @@
               "lines": [
                 6
               ],
-              "at": 1.8,
+              "at": 0.3,
               "note": "HAVING"
             }
           ]
@@ -352,7 +358,8 @@
       "on_screen_text": [
         "Keep Ben or drop him?",
         "KEEP · DROP",
-        "PAUSE AND GUESS"
+        "PAUSE AND GUESS",
+        "Then: WHERE total vs ORDER BY total"
       ],
       "beat": "Full-frame pause-and-guess on a primary fill (the only full-bleed colour block). Countdown ring drains every frame, numeral 3 -> 2 -> 1 (tick each second), ends on '?'. KEEP and DROP option cards pulse alternately. Deliberate 3 s freeze per creative.md; the ring keeps it from being static.",
       "narration": "Keep him or drop him? Pause and guess.",
@@ -366,12 +373,14 @@
         "seconds": 3,
         "label": "PAUSE AND GUESS",
         "fill": "primary",
-        "idle": "pulse"
+        "idle": "pulse",
+        "teaser": "Then: WHERE total vs ORDER BY total",
+        "teaserAt": 0.5
       }
     },
     {
       "id": "s3-answer",
-      "duration_sec": 3,
+      "duration_sec": 3.5,
       "on_screen_text": [
         "Dropped. HAVING never saw 65.",
         "WHERE ran first: his 15 was gone.",
@@ -412,12 +421,13 @@
               "note": "WHERE ran first"
             }
           ]
-        }
+        },
+        "stampPosition": "center"
       }
     },
     {
       "id": "s4-order",
-      "duration_sec": 3,
+      "duration_sec": 3.5,
       "on_screen_text": [
         "Written order ≠ logical order",
         "Logical order. The optimizer may reorder physically."
@@ -564,7 +574,8 @@
             2,
             3
           ]
-        }
+        },
+        "label": "INNER JOIN"
       }
     },
     {
@@ -572,8 +583,7 @@
       "duration_sec": 3,
       "on_screen_text": [
         "2. WHERE drops rows first",
-        "amount >= 20: the 10 and 15 go",
-        "Ben 65 → 50"
+        "amount >= 20: the 10 and 15 go"
       ],
       "beat": "Joined-rows table. Orders 106 (10) and 107 (15) struck at 0.4 s; Ben's tally badge re-counts 65 -> 50 at 1.0 s with the 15 struck in its formula ('20 + 30 + 15'); survivors pulse from 1.8 s. Code panel line 4.",
       "narration": "Two: WHERE drops rows first. The ten and the fifteen go, so Ben falls from sixty-five to fifty.",
@@ -743,7 +753,8 @@
           "activeLines": [
             5
           ]
-        }
+        },
+        "fit": "content"
       }
     },
     {
@@ -791,12 +802,12 @@
             90
           ]
         ],
-        "title": "after WHERE",
+        "title": "after GROUP BY",
         "groupBy": "name",
         "value": "amount",
         "aggregate": "sum",
         "outputColumn": "SUM(amount)",
-        "label": "GROUP BY name",
+        "label": "HAVING",
         "startCollapsed": true,
         "gate": {
           "op": ">",
@@ -809,7 +820,8 @@
           "activeLines": [
             6
           ]
-        }
+        },
+        "fit": "content"
       }
     },
     {
@@ -844,7 +856,7 @@
         "steps": [
           {
             "at": 0.4,
-            "label": "SELECT name, total",
+            "label": "SUM(amount) AS total",
             "highlightCols": [
               "total"
             ]
@@ -905,12 +917,7 @@
       "id": "s10-alias",
       "duration_sec": 5,
       "on_screen_text": [
-        "Same alias. Two clauses.",
-        "WHERE total > 50",
-        "PostgreSQL, SQL Server: alias not visible",
-        "DuckDB: no aggregates in WHERE",
-        "ORDER BY total",
-        "SELECT already ran"
+        "Same alias. Two clauses."
       ],
       "beat": "Split cards. Title on top. Left card (noMatch) 'WHERE total > 50' slides in at 0.3 s, its two points tick in at 1.0 and 1.8 s; right card (match) 'ORDER BY total' at 2.6 s, its point at 3.2 s. Code panel line 4 at 0.4 s, line 7 at 2.6 s. Line 1 is the title, lines 2-4 the left card, lines 5-6 the right card. The DuckDB point is code_blocks[1] (verified by code_blocks[2]).",
       "narration": "Same alias, two clauses. WHERE total fails: PostgreSQL and SQL Server can't see the alias there, and DuckDB refuses an aggregate in WHERE. ORDER BY total works, because SELECT already ran.",
@@ -923,15 +930,24 @@
           "title": "WHERE total > 50",
           "tone": "noMatch",
           "points": [
-            "PostgreSQL, SQL Server: alias not visible",
-            "DuckDB: no aggregates in WHERE"
+            {
+              "text": "PostgreSQL, SQL Server: alias not visible",
+              "at": 1.0
+            },
+            {
+              "text": "DuckDB: no aggregates in WHERE",
+              "at": 1.8
+            }
           ]
         },
         "right": {
           "title": "ORDER BY total",
           "tone": "match",
           "points": [
-            "SELECT already ran"
+            {
+              "text": "SELECT already ran",
+              "at": 3.2
+            }
           ]
         },
         "codeHighlight": {
@@ -1012,11 +1028,11 @@
   ],
   "render": {
     "reel_url": "https://media.queryunstuck.in/qu-001/reel.mp4",
-    "duration_sec": 41,
+    "duration_sec": 36.5,
     "srt_path": "captions.srt"
   },
   "thumbnail": {
-    "frame": 60,
+    "frame": 720,
     "url": "https://media.queryunstuck.in/qu-001/thumbnail.png"
   },
   "music": {
