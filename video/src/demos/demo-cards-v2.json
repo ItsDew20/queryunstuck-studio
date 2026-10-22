@@ -181,6 +181,24 @@
         "headline": "Parquet is a file format.\nIceberg is a table format.",
         "cta": "Follow for more"
       }
+    },
+    {
+      "id": "c1-myth",
+      "duration_sec": 4,
+      "on_screen_text": [
+        "Callout strike",
+        "Crossed-out wrong answer, then the correction"
+      ],
+      "component": "Callout",
+      "props": {
+        "text": "Temperature 0 is always deterministic",
+        "tone": "warning",
+        "strike": {
+          "at": 0.6,
+          "correction": "It can still vary",
+          "detail": "Demo copy: check your provider docs"
+        }
+      }
     }
   ],
   "history": []

@@ -349,6 +349,7 @@ before the engine slows it down.
 | `tone` | `tip \| warning \| info \| success` | `"tip"` | accent / noMatch / textMuted / match |
 | `label` | string | per tone | e.g. "Interview tip", "Gotcha" |
 | `detail` | string | – | Muted second line |
+| `strike` | `{at?, correction?, detail?}` | – | Crossed-out wrong answer: `text` is drawn large (1.4×); at `at` (0.5 s) a `semantic.noMatch` line draws through every word (`lib/strike`) and the text dims to 50%; 0.5 s later `correction` pops in below in `semantic.match` (then breathes), `detail` muted under it. Default `label` becomes "Myth". Sounds: `thud` at the strike, `ding` on the correction |
 
 ## EndCard (full frame)
 | Prop | Type | Default | Notes |
