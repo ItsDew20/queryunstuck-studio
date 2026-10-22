@@ -145,6 +145,12 @@
       "agent": "visual-director",
       "action": "storyboarded v2",
       "note": "s1 Comparison (stamp, badge+counter); s2-s3 FlowGraph two-lane snake map (fullBleed, camera, packets, spotlight 1-5); s4-s5 TokenWindow (spotlight 6-9); s6 FlowGraph (strike, gate badges, evals, RAG bracket, off-path nodes; spotlight 10-15); s7 ListCard groups/sweep, cut ending. Titles added to s4/s5 on_screen_text[0] ('Retrieve and build the prompt', 'Generate and check', fact-checked group headings). Carousel slide 3 now kind scene (map without Tool calling/Fine-tuning: 6 rows do not fit the slide). Stats: 53 events, 106/min, max gap 1.5 s, max same-component run 2."
+    },
+    {
+      "at": "2026-10-22T18:42:15+05:30",
+      "agent": "creative-director",
+      "action": "storyboard audit v2",
+      "note": "13 must-fix before panel preview (creative.md § Storyboard audit): composer re-score (pulse, sync off; first motion currently ~0.6 s, grid moves scene/spotlight timing); cover fill; counter regress 15->14 and one counter style; 'ANN search' label only from s3; lane labels off graph; packet chips over node labels; s6 camera/badge clipping; strike the wrong value not 'Answer'; bracket/ANN overlap; numbered pins + bigger map; stamped payoff headline; TokenWindow mid-word wrap; carousel map adds Tool calling/Fine-tuning row. Engine needs E1-E13 for the animator. Status stays storyboarded."
     }
   ],
   "sources": [
