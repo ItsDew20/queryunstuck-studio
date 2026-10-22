@@ -644,7 +644,7 @@ const geometry = (scene: Scene, r: Reserved, o: Orientation, hasCode: boolean, f
   // component is laid out only in the area above it, so nothing sits under the title text.
   let lower: Rect | null = null;
   if (lay === "fullBleed") {
-    const lh = lowerThirdLayout(text, anim.w, o).h;
+    const lh = Math.max(lowerThirdLayout(text, anim.w, o).h, r.bandHeight ?? 0);
     if (lh > 0) {
       lower = { ...anim, y: anim.y + anim.h - lh, h: lh };
       anim = { ...anim, h: anim.h - lh - LOWER_GAP[o] };

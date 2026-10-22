@@ -627,8 +627,9 @@ export const PartitionGrid: React.FC<PartitionGridProps> = (props) => {
     // Centre on the end state, so the last frame equals a freshly drawn grid of the same items.
     binH = binHFor(cross ? cross.endRows : maxSlots);
     top = Math.max(0, (height - binTop0 - binH) / 2);
-    if (cross && top + binTop0 + binHFor(peak) > height) top = Math.max(0, height - binTop0 - binHFor(peak));
   }
+  /** Centred resting position; with maxInFlight the grid only rises while the transit rows need room. */
+  const topRest = top;
   // Type grows with the chip (up to 1.6x) when content-fit chips exceed the old 84 px cap.
   const fs = Math.min(itemH * 0.45, 32 * s * Math.max(1, Math.min(1.6, itemH / (84 * s))));
   const pitchY = itemH + itemGap;
@@ -640,7 +641,16 @@ export const PartitionGrid: React.FC<PartitionGridProps> = (props) => {
   binTop = binTop0 + top;
   if (fit === "content") binH = binH + (height - binTop0 - binH) * ex;
   // maxInFlight: bins grow by the transit row while chips move, then ease to the end-state rows.
-  if (cross) binH = binHFor(cross.rowsAt(frame));
+  // The grid rises only as far as the current rows need and eases back with them, so the last
+  // frame sits exactly where a freshly drawn end-state grid would (loops line up with frame 0).
+  if (cross) {
+    const rows = cross.rowsAt(frame);
+    binH = binHFor(rows);
+    if (fit === "content") {
+      top = Math.max(0, Math.min(topRest, height - binTop0 - binH)) * (1 - ex);
+      binTop = binTop0 + top;
+    }
+  }
   const total = expand?.total ?? n;
   const pitch2 = width / Math.max(1, total);
   const gap2 = pitch2 > 12 ? pitch2 * 0.2 : Math.min(1, pitch2 * 0.25);

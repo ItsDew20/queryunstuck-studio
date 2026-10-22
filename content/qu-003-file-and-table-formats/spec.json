@@ -197,6 +197,12 @@
       "agent": "composer",
       "action": "v2 re-score: bed steady (120 BPM), sync off; status unchanged (storyboarded)",
       "note": "v2 re-score (lesson 10): bed steady (new, original, 120 BPM; the reel uses its first section: soft mallet eighths + pads, no drums), gain -12, duck 4, sync off. 43 cues / 29.0 s = 89 cues/min, nothing stretched, total 29.0 s = sum of scene lengths. Chose 120 BPM because all 8 scene starts (0.5 s multiples) fall on beats; 66 BPM calm had 2/8. Picked steady over pulse so the four reels don't all share one bed."
+    },
+    {
+      "at": "2026-10-22T19:06:57+05:30",
+      "agent": "visual-director",
+      "action": "storyboard audit fixes applied (M1-M3, M5, M6, S1-S3, S5, S6)",
+      "note": "M1 s4 3.5 s. M2 s5 centre stamp 'atomic metadata swap' at 4.0 (s5 5.8 s so it holds to 5.8; keeps total 29.8 s <= 30). M3 log:null on s5 Iceberg step, s6 and carousel 5 without log. M5 fit content on s1 (filesAt 0.62), s2, s3 (+keepDiskCopy), s5, s6; carousel 5 rebuilt as s6 end state, no log or step chip. M6 carousel 4 title 'So what is Iceberg?' (fact-checker text check pending). S1 carousel 2 start 1 + gotcha as subtitle; S2 carousel 3 read step dropped; S3 s4 label removed. Stats: 29.8 s, 86.6 events/min, longest gap 2.5 s, max 2 in a row. Music track re-rendered at 29.8 s. Stills and carousel re-rendered in viewer/sb. Carousel 5 diagram still small (carousel scene box height); carousel.urls still 6 (renderer)."
     }
   ],
   "sources": [
@@ -340,7 +346,9 @@
         },
         "layerAt": 0,
         "teaser": true,
-        "idle": "pulse"
+        "idle": "pulse",
+        "fit": "content",
+        "filesAt": 0.62
       }
     },
     {
@@ -423,7 +431,8 @@
             "note": "binary rows, schema embedded",
             "header": "schema"
           }
-        ]
+        ],
+        "fit": "content"
       }
     },
     {
@@ -510,12 +519,14 @@
             "read": null,
             "tier": "memory"
           }
-        ]
+        ],
+        "fit": "content",
+        "keepDiskCopy": true
       }
     },
     {
       "id": "s4-myth",
-      "duration_sec": 2.0,
+      "duration_sec": 3.5,
       "on_screen_text": [
         "Myth"
       ],
@@ -529,7 +540,6 @@
         },
         "text": "Iceberg replaces Parquet",
         "tone": "warning",
-        "label": "Myth",
         "strike": {
           "at": 0.5,
           "correction": "Table formats sit on top of data files like Parquet",
@@ -539,7 +549,7 @@
     },
     {
       "id": "s5-layer",
-      "duration_sec": 6.5,
+      "duration_sec": 5.8,
       "on_screen_text": [
         "Table formats: metadata over data files"
       ],
@@ -628,7 +638,8 @@
             "note": "A write commits a new snapshot via atomic metadata swap",
             "addFiles": [
               "p2"
-            ]
+            ],
+            "log": null
           },
           {
             "at": 4.0,
@@ -641,7 +652,13 @@
               "label": "S1 · time travel"
             }
           }
-        ]
+        ],
+        "fit": "content",
+        "stamp": {
+          "at": 4.0,
+          "text": "atomic metadata swap",
+          "tone": "match"
+        }
       }
     },
     {
@@ -710,12 +727,6 @@
           }
         ],
         "snapshot": "s2",
-        "log": {
-          "title": "_delta_log",
-          "entries": [
-            "commit 1"
-          ]
-        },
         "regionTags": {
           "files": "file format",
           "layer": "table format"
@@ -763,7 +774,8 @@
               ]
             }
           }
-        ]
+        ],
+        "fit": "content"
       }
     },
     {
@@ -909,9 +921,10 @@
           "CSV: plain-text rows, comma-separated",
           "JSON: text format for structured data",
           "JSON Lines: one JSON value per line",
-          "Avro: binary rows, schema embedded",
-          "CSV gotcha: RFC 4180 is 'Informational', not a standard"
-        ]
+          "Avro: binary rows, schema embedded"
+        ],
+        "start": 1,
+        "subtitle": "CSV gotcha: RFC 4180 is 'Informational', not a standard"
       },
       {
         "kind": "scene",
@@ -942,14 +955,7 @@
             ]
           ],
           "layout": "columns",
-          "steps": [
-            {
-              "at": 0.5,
-              "read": [
-                "amount"
-              ]
-            }
-          ]
+          "steps": []
         },
         "at": "end",
         "lines": [
@@ -961,7 +967,7 @@
       },
       {
         "kind": "scene",
-        "title": "Iceberg vs Parquet",
+        "title": "So what is Iceberg?",
         "component": "Callout",
         "props": {
           "text": "Iceberg replaces Parquet",
@@ -981,6 +987,7 @@
         "title": "Table formats: metadata over data files",
         "component": "FileLayer",
         "props": {
+          "fit": "content",
           "files": [
             {
               "id": "p0",
@@ -1005,7 +1012,7 @@
           "layer": {
             "label": "Table format"
           },
-          "layerAt": 0.2,
+          "layerAt": -1,
           "snapshots": [
             {
               "id": "s1",
@@ -1025,10 +1032,7 @@
               ]
             }
           ],
-          "snapshot": "s1",
-          "log": {
-            "title": "_delta_log"
-          },
+          "snapshot": "s2",
           "regionTags": {
             "files": "file format",
             "layer": "table format"
@@ -1036,29 +1040,26 @@
           "idle": "pulse",
           "steps": [
             {
-              "at": 1.6,
-              "label": "Delta Lake: ACID transaction log",
-              "note": "Readers see a consistent snapshot",
-              "logEntry": "commit 1"
-            },
-            {
-              "at": 3.4,
-              "label": "Iceberg: snapshots, schema evolution, time travel",
-              "note": "A write commits a new snapshot via atomic metadata swap",
+              "at": -1,
               "addFiles": [
-                "p2"
-              ]
-            },
-            {
-              "at": 4.0,
-              "snapshot": "s2"
-            },
-            {
-              "at": 4.8,
+                "p2",
+                "p3"
+              ],
+              "snapshot": "s2",
               "ghost": {
                 "snapshot": "s1",
                 "label": "S1 · time travel"
-              }
+              },
+              "tagFiles": [
+                {
+                  "id": "p3",
+                  "text": "update #2"
+                },
+                {
+                  "id": "p3",
+                  "text": "insert #4"
+                }
+              ]
             }
           ]
         },
@@ -1113,7 +1114,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "fit": "content"
         },
         "at": "end",
         "lines": []

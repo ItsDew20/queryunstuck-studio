@@ -87,6 +87,8 @@ export interface Reserved {
   camera?: CameraKey[];
   lineAt?: number[];
   layout?: Layout;
+  /** fullBleed: minimum lower-third band height (px), so scenes with different text share one component box (loops line up). */
+  bandHeight?: number;
   startAt: number;
 }
 
@@ -126,6 +128,7 @@ export const splitScene = (scene: Scene): { reserved: Reserved; props: Record<st
     lineAt: take("lineAt"),
     // `layout` is only reserved for the scene layouts; other values belong to the component.
     layout: take("layout", (v) => LAYOUTS.includes(v as Layout)),
+    bandHeight: take<number>("bandHeight", (v) => typeof v === "number"),
     startAt: take<number>("startAt") ?? 0,
   };
   return { reserved, props: all };
@@ -144,6 +147,7 @@ export const overlayNames = (r: Reserved): string[] =>
       ["camera", r.camera],
       ["lineAt", r.lineAt],
       ["layout", r.layout],
+      ["bandHeight", r.bandHeight],
       ["startAt", r.startAt || undefined],
     ] as [string, unknown][]
   )

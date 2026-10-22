@@ -217,6 +217,12 @@
       "agent": "composer",
       "action": "v2 re-score: bed pulse (120 BPM), sync off; status unchanged (storyboarded)",
       "note": "v2 re-score: bed 'pulse' (new, 120 BPM drumless plucked eighths), gain -12, duck 4, sync off. 112.3 cues/min, 39 s, nothing stretched. Picked for energy: an interview-question reel with a 3 s countdown. I tested 120 BPM sync and the swoosh beat-multiple rule pushed s3/s8 shuffle moves 0.13-0.9 s late, so sync stays off and steps land at their authored at. Scene starts and countdown ticks (3, 4, 5 s) still fall on pulse beats. Mix peak -11.7 dBFS. Track pieces/qu-002.wav re-rendered at 39 s."
+    },
+    {
+      "at": "2026-10-22T19:04:43+05:30",
+      "agent": "visual-director",
+      "action": "storyboard fix loop 1 (v2): M1-M4, O2, O3, O5 applied; status unchanged (storyboarded)",
+      "note": "M1 s3 retimed (A edges 0.4/0.8/1.2, B 1.9/2.3/2.7, C 3.4/3.8/4.2, clear 4.6); stamps 'Reduce pulls ✓' on option 1 at 5.4 then large centre 'Both.' at 5.5, held 2.0 s. M2 s1/s6/s8 fullBleed + fit content: cover grid full, teaser line visible. M3 s6 pulse A/B/C 2.6-3.4 plus again 5.2-6.0 (fills the 3.6 s gap after the merge); muted coalesced columns, Illustrative chip stays. M4 s8 fullBleed + enter none, starts grouped R0-R2, rewinds with maxInFlight 2 (moveAt 0.4, span 0.8, relabel 0.2), afterLabel '9 orders, 3 partitions', A pulse dropped so the last frame is clean; chip order, colours, size and caption match frame 0. OPEN (engine): last frame's grid sits ~116 px higher than frame 0 because PartitionGrid clamps `top` for the 2 transit rows (fit content + maxInFlight); animator should ease top back to the centred end-state value after the last landing. O3 s4 step labels dropped. O2 s5 reducers show their chips. O5 stale beats fixed (s5 spill under R2, s6 flash). Stats: 39 s, 72 events = 110.8/min, longest gap 2.3 s, run 2. Length unchanged, music not re-rendered."
     }
   ],
   "sources": [
@@ -427,7 +433,8 @@
           "start": 60,
           "span": 1
         },
-        "startAt": 1.0
+        "startAt": 1.0,
+        "bandHeight": 400
       }
     },
     {
@@ -558,7 +565,7 @@
         "Each task pulls its blocks from the map outputs",
         "Often over the network"
       ],
-      "beat": "Reveal half 2. FlowGraph: P0-P2 file nodes ('map output') left, R0-R2 right ('pulls A/B/C'). Focus R0 at 0.4 (others dim), chips A·10/A·7/A·4 travel and stack; R1 at 2.0 (B); R2 at 3.6 (C); 4.9 clear focus, all 9 edges glow; 5.2 stamp 'Both.' on 'Reduce tasks?'.",
+      "beat": "Reveal half 2. FlowGraph: P0-P2 file nodes ('map output') left, R0-R2 right ('pulls A/B/C'). Focus R0 at 0.4 (others dim), A chips travel at 0.4/0.8/1.2 and stack; R1 at 1.9 (B, 1.9/2.3/2.7); R2 at 3.4 (C, 3.4/3.8/4.2); 4.6 clear focus, all 9 edges glow. 5.4 small stamp 'Reduce pulls ✓' on the 'Reduce tasks?' chip, 5.5 large centre stamp 'Both.' (tone active) held to the end of the scene (2.0 s).",
       "narration": "Then each reduce task pulls its blocks from those map outputs, often over the network. So who moves the rows? Both.",
       "component": "FlowGraph",
       "props": {
@@ -639,7 +646,7 @@
               "A·7"
             ],
             "colorIndex": 0,
-            "at": 0.85
+            "at": 0.8
           },
           {
             "from": "P2",
@@ -648,7 +655,7 @@
               "A·4"
             ],
             "colorIndex": 0,
-            "at": 1.3
+            "at": 1.2
           },
           {
             "from": "P0",
@@ -657,7 +664,7 @@
               "B·20"
             ],
             "colorIndex": 1,
-            "at": 2.0
+            "at": 1.9
           },
           {
             "from": "P1",
@@ -666,7 +673,7 @@
               "B·3"
             ],
             "colorIndex": 1,
-            "at": 2.45
+            "at": 2.3
           },
           {
             "from": "P2",
@@ -675,7 +682,7 @@
               "B·9"
             ],
             "colorIndex": 1,
-            "at": 2.9
+            "at": 2.7
           },
           {
             "from": "P0",
@@ -684,7 +691,7 @@
               "C·5"
             ],
             "colorIndex": 2,
-            "at": 3.6
+            "at": 3.4
           },
           {
             "from": "P1",
@@ -693,7 +700,7 @@
               "C·12"
             ],
             "colorIndex": 2,
-            "at": 4.05
+            "at": 3.8
           },
           {
             "from": "P2",
@@ -702,7 +709,7 @@
               "C·6"
             ],
             "colorIndex": 2,
-            "at": 4.5
+            "at": 4.2
           }
         ],
         "focus": [
@@ -713,28 +720,35 @@
             ]
           },
           {
-            "at": 2.0,
+            "at": 1.9,
             "nodes": [
               "R1"
             ]
           },
           {
-            "at": 3.6,
+            "at": 3.4,
             "nodes": [
               "R2"
             ]
           },
           {
-            "at": 4.9,
+            "at": 4.6,
             "nodes": null
           }
         ],
-        "stamp": {
-          "at": 5.2,
-          "text": "Both.",
-          "tone": "active",
-          "option": 1
-        }
+        "stamp": [
+          {
+            "at": 5.4,
+            "text": "Reduce pulls ✓",
+            "tone": "match",
+            "option": 1
+          },
+          {
+            "at": 5.5,
+            "text": "Both.",
+            "tone": "active"
+          }
+        ]
       }
     },
     {
@@ -744,7 +758,7 @@
         "Now each key is in one place",
         "A = 21 · B = 32 · C = 23"
       ],
-      "beat": "Payoff. Layout codeTop: code_blocks[0] above the result table. Rows A/B/C tick in at 0.3/0.6/0.9; code steps 'SUM per key' at 1.2 and 'ORDER BY' at 2.4; total column pulses at 3.2.",
+      "beat": "Payoff. Layout codeTop: code_blocks[0] above the result table. Rows A/B/C tick in at 0.3/0.6/0.9 (no step-label chips, the table and subtitle carry the numbers); code steps 'SUM per key' at 1.2 and 'ORDER BY' at 2.4; total column pulses at 3.2.",
       "narration": "Now each key is in one place. A is 21, B 32, C 23.",
       "component": "RowHighlight",
       "code_block": 0,
@@ -797,24 +811,21 @@
             "rows": [
               0
             ],
-            "state": "match",
-            "label": "A = 21"
+            "state": "match"
           },
           {
             "at": 0.6,
             "rows": [
               1
             ],
-            "state": "match",
-            "label": "B = 32"
+            "state": "match"
           },
           {
             "at": 0.9,
             "rows": [
               2
             ],
-            "state": "match",
-            "label": "C = 23"
+            "state": "match"
           },
           {
             "at": 3.2,
@@ -851,7 +862,7 @@
         "disk I/O + serialization + network I/O",
         "Spills add more disk and GC"
       ],
-      "beat": "Cost. s3 graph returns in warning tone. 0.5 'disk I/O' badges on file nodes; 1.4 'serialization' on edge midpoints; 2.3 'network I/O'; 3.0 'spill' disk node fades in under R0 and a block drops into it; 3.8 '+ GC' on R0. Supporting lines reveal at 0.8 and 3.2.",
+      "beat": "Cost. s3 graph returns in warning tone. 0.5 'disk I/O' badges on file nodes; 1.4 'serialization' on edge midpoints; 2.3 'network I/O'; 3.0 'spill' disk node fades in under R2 and a block drops into it; 3.8 '+ GC' on R2. Supporting lines reveal at 0.8 and 3.2. Reducers show the chips they pulled in s3.",
       "narration": "That's why it's expensive: disk, serialization, network. Spills add more disk and GC.",
       "component": "FlowGraph",
       "props": {
@@ -888,7 +899,8 @@
             "sublabel": "pulls A",
             "icon": "task",
             "x": 0.88,
-            "y": 0.08
+            "y": 0.08,
+            "value": "A·10 A·7 A·4"
           },
           {
             "id": "R1",
@@ -896,7 +908,8 @@
             "sublabel": "pulls B",
             "icon": "task",
             "x": 0.88,
-            "y": 0.46
+            "y": 0.46,
+            "value": "B·20 B·3 B·9"
           },
           {
             "id": "R2",
@@ -904,7 +917,8 @@
             "sublabel": "pulls C",
             "icon": "task",
             "x": 0.88,
-            "y": 0.84
+            "y": 0.84,
+            "value": "C·5 C·12 C·6"
           },
           {
             "id": "disk",
@@ -1033,7 +1047,7 @@
         "Spark SQL default: 200",
         "AQE merges small shuffle partitions"
       ],
-      "beat": "Signature '3 of 200' (full-bleed). Opens on R0-R2 with grouped chips; 1.0 camera pulls back, columns multiply to 200, counter 'N = 3 → 200', the 3 filled columns land at scattered illustrative slots as dots; 2.6 empty columns flash muted; 3.4 AQE coalesce collapses runs of empty neighbours (no merged count shown). Grid captions 'Our example: N = 3', '3 keys fill at most 3', 'Illustrative'.",
+      "beat": "Signature '3 of 200' (full-bleed, fit content, grid above the lower third). Opens on R0-R2 with grouped chips; 1.0 camera pulls back, columns multiply to 200, counter 'N = 3 → 200', the 3 filled columns land at scattered illustrative slots as dots; 2.6-3.4 the 3 lit columns (A/B/C) pulse; 5.2-6.0 the three pulse again over the muted merged columns; 3.4 AQE coalesce merges runs of empty neighbours into muted columns (no merged count shown, 'Illustrative' stays). Captions 'Our example: N = 3', '3 keys fill at most 3 · Illustrative'.",
       "narration": "What to check: Spark SQL uses 200 shuffle partitions by default. Our three keys fill at most three. AQE merges the small ones.",
       "component": "PartitionGrid",
       "props": {
@@ -1131,7 +1145,39 @@
               199
             ]
           ]
-        }
+        },
+        "pulse": [
+          {
+            "key": "A",
+            "at": 2.6,
+            "until": 3.4
+          },
+          {
+            "key": "B",
+            "at": 2.6,
+            "until": 3.4
+          },
+          {
+            "key": "C",
+            "at": 2.6,
+            "until": 3.4
+          },
+          {
+            "key": "A",
+            "at": 5.2,
+            "until": 6.0
+          },
+          {
+            "key": "B",
+            "at": 5.2,
+            "until": 6.0
+          },
+          {
+            "key": "C",
+            "at": 5.2,
+            "until": 6.0
+          }
+        ]
       }
     },
     {
@@ -1142,7 +1188,7 @@
         "Shuffle = rows regrouped across partitions",
         "Save this for your next interview"
       ],
-      "beat": "Takeaway + loop. Grid opens on the R0-R2 grouped layout; 0.3 headers flip R→P; 0.6-3.3 the 6 moved chips rewind to their s1 slots on separated arcs; 3.5 A chips pulse to match frame 0. Transition 'cut' so the reel loops.",
+      "beat": "Takeaway + loop. fullBleed, enter none: grid is drawn on frame 0 in the grouped R0-R2 state (caption 'Grouped by key'); 0.2 headers flip R->P; 0.4-3.5 the 6 moved chips rewind to their s1 slots (maxInFlight 2, no overlap); caption '9 orders, 3 partitions' as in s1. Lower third + 2 caption chips, so the last frame equals s1 frame 0. Transition 'cut' so the reel loops.",
       "narration": "Map writes. Reduce pulls. Save this for your next interview.",
       "component": "PartitionGrid",
       "props": {
@@ -1209,23 +1255,22 @@
             "to": 2
           }
         ],
-        "relabelAt": 0.3,
+        "relabelAt": 0.2,
         "relabelTo": [
           "P0",
           "P1",
           "P2"
         ],
-        "moveAt": 0.6,
-        "moveSpan": 0.7,
+        "moveAt": 0.4,
+        "moveSpan": 0.8,
         "maxInFlight": 2,
         "fit": "content",
         "idle": "jitter",
-        "pulse": [
-          {
-            "key": "A",
-            "at": 3.5
-          }
-        ]
+        "layout": "fullBleed",
+        "enter": "none",
+        "beforeLabel": "Grouped by key",
+        "afterLabel": "9 orders, 3 partitions",
+        "bandHeight": 400
       }
     }
   ],
