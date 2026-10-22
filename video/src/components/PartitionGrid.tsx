@@ -184,8 +184,8 @@ const pathPos = (moves: PathMove[], rest: Cell, frame: number) => {
   return cur;
 };
 
-/** Rows of empty "transit" space added under the stacks while chips are moving. */
-export const TRANSIT_ROWS = 1;
+/** Rows of empty "transit" space added under the stacks while chips are moving (inside the grid). */
+export const TRANSIT_ROWS = 2;
 
 /** Goal slot of every item: per column, stayers (by start slot) then arrivals (item order); `toSlot` wins. */
 export const goalSlots = (items: PartitionItem[], n: number) => {
@@ -312,7 +312,7 @@ const searchMoves = (start: Cell[], goals: Cell[], n: number, H: number): Step[]
     }
     return top;
   };
-  const W = 1.6;
+  const W = 1.2;
   for (let expanded = 0; open.length && expanded < 40000; expanded++) {
     const cur = pop();
     if (cur.pos.every((p, i) => p === goalIdx[i])) {
@@ -334,7 +334,7 @@ const searchMoves = (start: Cell[], goals: Cell[], n: number, H: number): Step[]
         const path = pathTo(prev, t);
         const crosses = path.some((c) => c.bin !== path[0].bin);
         // Each move costs 1; crossings (a swoosh each) and disturbing a placed chip cost extra.
-        const g = cur.g + 1 + (crosses ? 0.3 : 0) + (atGoal ? 0.8 : 0) + 0.02 * path.length;
+        const g = cur.g + 1 + (crosses ? 1 : 0) + (atGoal ? 1 : 0) + 0.02 * path.length;
         const key = pos.join(",");
         const best = seen.get(key);
         if (best !== undefined && best <= g) continue;
@@ -473,13 +473,27 @@ export const crossingPlan = (
       steps = sim.steps;
       if (!sim.ok || moveStart < 0 || sim.lastLand + SETTLE_FRAMES < durationInFrames) break;
     }
+    // Still too long: compress the whole schedule in time so the last chip lands before the end.
+    // Uniform time scaling keeps every path and their order, so it stays collision-free (the scene's
+    // swoosh check may then stretch the scene, which only helps).
+    const endBy = durationInFrames - 1 - SETTLE_FRAMES;
+    if (sim!.ok && moveStart >= 0 && sim!.lastLand > endBy && endBy > moveStart) {
+      const k = (endBy - moveStart) / (sim!.lastLand - moveStart);
+      sim!.moves.forEach((ms) =>
+        ms.forEach((m) => {
+          m.start = moveStart + (m.start - moveStart) * k;
+          m.dur = Math.max(1, m.dur * k);
+        }),
+      );
+      sim!.lastLand = endBy;
+    }
     if (planCache.size > 200) planCache.clear();
     planCache.set(ck, sim!);
   }
   const s = sim!;
   const departs = s.moves.map((ms) => (ms.length ? ms[0].start : null));
   const firstDepart = Math.min(...departs.filter((x): x is number => x !== null), Infinity);
-  const crossStarts = s.moves.flatMap((ms) => ms.filter((m) => m.cross).map((m) => m.start)).sort((a, b) => a - b);
+  const crossStarts = s.moves.flatMap((ms) => ms.filter((m) => m.cross).map((m) => Math.round(m.start))).sort((a, b) => a - b);
   const anyMove = s.moves.some((ms) => ms.length);
   const usedRows = Math.max(s.restRows, ...s.moves.flatMap((ms) => ms.flatMap((m) => m.cells.map((c) => c.slot + 1))));
   const settleAt = anyMove ? Math.ceil(s.lastLand) : null;
@@ -488,7 +502,8 @@ export const crossingPlan = (
     if (!anyMove) return s.restRows;
     const grow = usedRows > s.startRows ? progress(frame, firstDepart - GROW_FRAMES, GROW_FRAMES) : 0;
     const during = s.startRows + (usedRows - s.startRows) * grow;
-    const back = progress(frame, s.lastLand, SETTLE_FRAMES);
+    // The ease always completes by the last frame, so the final frame is the end-state grid.
+    const back = progress(frame, s.lastLand, Math.max(1, Math.min(SETTLE_FRAMES, durationInFrames - 1 - s.lastLand)));
     return during + (s.endRows - during) * back;
   };
   /** Frame the item finally lands on its goal (it takes the destination colour then), or null if it never moves. */
