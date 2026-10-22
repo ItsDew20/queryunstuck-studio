@@ -53,6 +53,15 @@ def check_piece(folder: Path) -> list[str]:
     if errs:
         return errs  # structural errors first
 
+    # Spotlight items stand for an on-screen line "<n>. <term>: <def>" (that's what gets fact-checked).
+    # Warning only: the line is still drawn, just in the title zone instead of the spotlight.
+    for sc in spec.get("scenes", []):
+        sp = (sc.get("props") or {}).get("spotlight") or {}
+        for it in sp.get("items", []):
+            line = f"{it.get('n')}. {it.get('term')}: {it.get('def')}"
+            if line not in sc.get("on_screen_text", []):
+                print(f"WARN {spec_path}: scene {sc['id']}: spotlight item has no on_screen_text line {line!r}")
+
     sid, status, fmt = spec["id"], spec["status"], spec["format"]
     expected_name = f"{sid}-{spec['slug']}"
     if folder.name != expected_name:

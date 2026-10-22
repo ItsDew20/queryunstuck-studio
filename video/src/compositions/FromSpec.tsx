@@ -1,3 +1,11 @@
+// spec.json -> video. Track A (v2 engine) structure, for merging:
+// - Reserved scene props are split off by `splitScene` (lib/reserved.ts); overlay timing lives there and
+//   overlay visuals in lib/overlays.tsx. `planCarry` works out what each scene inherits (tile value,
+//   guess bar, counter/badge/spotlight carry-over) before `planScenes` computes timing and cues.
+// - `geometry` replaces the inline rect choice in SceneView (same rects as v1 when no new prop is set).
+// - Transitions: each scene's Sequence runs `tail` (XFADE) frames past its slot so scenes overlap.
+// - Untouched v1 logic: `sameData`/`sameCode` continuations, `FULL_FRAME`, title metrics, cue mixing.
+//   Other tracks' changes to `sameData` (CONTINUATION_KEYS) and FULL_FRAME merge in as-is.
 import React from "react";
 import { AbsoluteFill, CalculateMetadataFunction, interpolate, Sequence, useCurrentFrame } from "remotion";
 import { alpha, brand, colors, layout } from "../brand";

@@ -31,6 +31,56 @@ panel. It is stripped before the component's own props are passed.
 
 ### Reserved prop: `transition`
 `"transition": "whoosh"` or `"none"` overrides the automatic scene-change whoosh.
+`"transition": "cut"` is a hard cut into the scene (no crossfade, no whoosh); on the last scene it also
+skips the end fade, so a looping piece can end on a full frame without an EndCard.
+
+### Scene changes overlap
+A scene never fades through the empty background. The outgoing scene keeps drawing for `XFADE`
+(8) frames after its slot while the incoming scene fades in on top of it; parts that carry on
+(continuation tables, code panels, and the persistent overlays below) are drawn only by the incoming
+scene, at full opacity. Timing and cues are unchanged by this: only the 8 frames around each change look different.
+
+### Reserved props (v2 engine): overlays, layout, clock
+These keys in `scene.props` are handled by `FromSpec` (timing helpers in `lib/reserved.ts`, visuals in
+`lib/overlays.tsx`, one helper for both, so sound and picture cannot drift) and stripped before the
+component gets its props. Overlays draw over any non-full-frame component (CodePanel included);
+`badge` and `counter` also draw on full-frame scenes (`counter` never on EndCard).
+
+| Prop | Shape | What it draws | Sound |
+|---|---|---|---|
+| `badge` | `"INTERVIEW Q"` or `{text, tone?}` | Series chip top-left, drawn on frame 0; carried without a fade into consecutive scenes with the same text | – |
+| `counter` | `{value, total, steps?: [{at, value}]}` | `value/total` pill on the same row as the badge (badge first); counts up with a 1.1× bump | `tick` per step |
+| `tile` | `{label, steps: [{at?, value, tone?, strike?, note?}], position?: "right" \| "topRight"}` | Dashboard metric card. `right` (default without `code_block`) is vertically centred; `topRight` (default with one) is top-aligned. Either way the component narrows so the tile never covers it. Value rolls like an odometer; `strike: true` strikes the old value first; `note` pops a chip under it. After the last step the value breathes (unless the component's `idle` is `"none"`) | roll `tick` (`ding` when the new tone is `match`), strike `thud`, note `pop` |
+| `spotlight` | `{total, badge?, items: [{at?, n, term, def, note?}]}` | Lower-third term card (bottom zone; the component box shrinks to make room) plus a `badge · n/total` chip that ticks and turns `match` at `n = total`. `n` carries across scenes. An `on_screen_text` line equal to `"<n>. <term>: <def>"` is drawn only through the spotlight | `note` rising with `n`; `ding` at `n = total` |
+| `guess` | `{at, options (≤ 3), seconds? (3), prompt? ("Pause and guess"), persist? (true), speaker?, pointAt?}` or `null` | Dims the component to 40% (it keeps animating) and shows a countdown panel: prompt, `GuessRing` from `lib/guess.tsx` (drains every frame, N→1), option chips. Then the options shrink into a **guess bar** at the top of the anim box, and the component glides down to make room. The bar persists into later scenes until a scene sets `guess: null`; `persist: false` drops it at the scene end. `speaker` draws the prompt as a speech bubble with that chip, its tail pointing at the options or at option `pointAt` | `guessCues`: `tick` per second, `ding` at the end |
+| `stamp` | `{at, text?, tone? ("noMatch"), option?, strike?}` or a list | With `option` (and a guess bar): lands on that bar chip, or with `strike: true` crosses it out (`lib/strike.tsx`). Bar stamps carry with the bar. Without `option`: slams into the centre of the anim box (scale 1.3 → 1, short shake) | `ding` (match) / `thud` (noMatch, strikes) / `pop` (active) |
+| `camera` | `[{at, to: {x?, y?, scale?}, dur? (0.6)}]` | Pan/zoom of the anim box (plus a tile): `x, y` = focus point 0..1, `scale` 1–2.5, ease in-out; `scale: 1` returns. A negative `at` starts the scene already zoomed | `glide` per move |
+| `lineAt` | `number[]` | Reveal time (s) for each supporting line `on_screen_text[1..]` (default: the usual stagger at the start). Space is reserved, so nothing jumps | `pop` per line after 0 |
+| `layout` | `"standard" \| "codeTop" \| "fullBleed"` | `codeTop`: the code panel sits above the component. `fullBleed`: no title zone; the component fills the safe area, `on_screen_text[0]` is a large lower third and the other lines are caption chips. On a continuation the table glides to its new box. Other values (e.g. StorageLayout's `"rows"`) are left to the component | – |
+| `startAt` | seconds | The component's clock starts this far in, so frame 0 shows a built state; its cues before that are dropped. Overlays keep scene time. Components must read time through `useScene()` | – |
+
+`stamp` is a component prop for `Comparison` and `StrikeSwap`, so on those scenes it is passed through
+(`OWN_PROPS` in `lib/reserved.ts`).
+
+```json
+"props": {
+  "badge": "GUESS THE OUTPUT",
+  "counter": { "value": 0, "total": 6, "steps": [{ "at": 3.5, "value": 1 }] },
+  "tile": { "label": "clicks", "steps": [{ "at": -1, "value": 4 }, { "at": 7.6, "value": 3, "strike": true, "tone": "match", "note": "event 3 counted twice" }] },
+  "guess": { "at": 3.0, "options": ["event 3", "event 4", "event 7"], "prompt": "Which click is counted twice?" },
+  "stamp": [{ "at": 6.2, "option": 0, "tone": "match" }, { "at": 6.5, "option": 2, "strike": true }],
+  "camera": [{ "at": 5, "to": { "x": 0.8, "y": 0.4, "scale": 1.3 } }, { "at": 9, "to": { "scale": 1 } }],
+  "lineAt": [8.0],
+  "layout": "fullBleed",
+  "startAt": 1.2
+}
+```
+
+**Carry-over rules** (computed once from the scene list, `planCarry` in `FromSpec.tsx`): a tile keeps
+its last value for later scenes with the same label (before its first step it shows that value, or
+the first step's value on frame 0 if nothing carries). A guess bar carries until `guess: null`, a new
+`guess`, or `persist: false`. The spotlight `n` carries. Badge, counter, tile, bar and spotlight chip
+don't fade when the neighbouring scene draws them too. All demoed in `src/demos/demo-overlays.json`.
 
 ### Continuations
 When two consecutive scenes show the **same table** (equal `columns` and `rows`), the second is
@@ -255,6 +305,19 @@ before the engine slows it down.
 | `next` | string | – | "Next: …" teaser |
 
 Always shows `brand.handle` and `brand.tagline`.
+
+---
+
+## Carousel slide kind `scene` (`compositions/Carousel.tsx`)
+```json
+{ "kind": "scene", "title": "The retrieval path", "component": "FlowGraph", "props": { "nodes": [], "edges": [] },
+  "at": "end", "duration_sec": 6, "lines": ["Chunking: split documents into passages"], "start": 1 }
+```
+Draws any registered component as a still under the title, in the same scene context FromSpec uses
+(box = slide width minus margins × about 56% of the height, shrinking as `lines` grow, ≤ 5 lines).
+`at` is seconds into a `duration_sec` scene (default 6), or `"end"` (default) for the final state
+(all steps applied). `lines` use the list-slide style, numbered when `start` is set. Reserved scene
+props in `props` are ignored and sound cues don't apply.
 
 ---
 

@@ -1,8 +1,11 @@
 import React from "react";
 import { AbsoluteFill, CalculateMetadataFunction, useCurrentFrame } from "remotion";
 import { alpha, brand, colors, layout, radius } from "../brand";
+import { registry } from "../components";
 import { fonts } from "../fonts";
-import type { Spec } from "../types";
+import { splitScene } from "../lib/reserved";
+import { SceneProvider } from "../lib/scene";
+import type { CarouselSlide, Spec } from "../types";
 
 // Instagram carousel: one 4:5 slide per frame (frame N = slide N). Rendered as JPEG stills by
 // scripts/carousel.mjs. Carousels are for reading, so text-dense slides are fine here.
@@ -67,6 +70,33 @@ const Line: React.FC<{ text: string; n?: number }> = ({ text, n }) => {
   );
 };
 
+/**
+ * `kind: "scene"`: a component drawn as a still, in the same scene context FromSpec gives it, at
+ * `at` seconds into a `duration_sec` scene (default 6 s), or on its last frame for `"end"`.
+ * The box shrinks as `lines` grow so the numbered lines below still fit. Sound cues are ignored.
+ */
+const SceneStill: React.FC<{ slide: CarouselSlide; frame: number }> = ({ slide, frame }) => {
+  if (!slide.component) return null;
+  const C = registry[slide.component];
+  if (!C) return null;
+  const fps = layout.reel.fps;
+  const dur = Math.max(1, Math.round((slide.duration_sec ?? 6) * fps));
+  const at = slide.at ?? "end";
+  const target = at === "end" ? dur - 1 : Math.max(0, Math.min(dur - 1, Math.round(at * fps)));
+  const lines = Math.min(5, slide.lines?.length ?? 0);
+  const w = L.width - L.margin * 2;
+  const h = Math.round(L.height * Math.max(0.3, 0.56 - 0.06 * lines));
+  // Reserved scene props (overlays, codeHighlight…) are FromSpec's; only the component's own props apply.
+  const { props } = splitScene({ id: "slide", duration_sec: dur / fps, on_screen_text: [], component: slide.component, props: slide.props });
+  return (
+    <div style={{ position: "relative", width: w, height: h, flexShrink: 0 }}>
+      <SceneProvider value={{ width: w, height: h, orientation: "portrait", durationInFrames: dur, fps, frameOffset: target - frame }}>
+        <C {...props} />
+      </SceneProvider>
+    </div>
+  );
+};
+
 export const Carousel: React.FC<Spec> = (spec) => {
   const frame = useCurrentFrame();
   const slides = spec.carousel?.slides ?? [];
@@ -101,25 +131,26 @@ export const Carousel: React.FC<Spec> = (spec) => {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          alignItems: slide.kind === "list" ? "stretch" : "center",
-          textAlign: slide.kind === "list" ? "left" : "center",
-          gap: 22,
+          alignItems: slide.kind === "list" || slide.kind === "scene" ? "stretch" : "center",
+          textAlign: slide.kind === "list" || slide.kind === "scene" ? "left" : "center",
+          gap: slide.kind === "scene" ? 18 : 22,
         }}
       >
         <div
           style={{
             fontFamily: fonts.heading,
             fontWeight: 900,
-            fontSize: slide.kind === "cover" ? 92 : slide.kind === "takeaway" ? 78 : 60,
+            fontSize: slide.kind === "cover" ? 92 : slide.kind === "takeaway" ? 78 : slide.kind === "scene" ? 56 : 60,
             lineHeight: 1.1,
             color: colors.text,
             whiteSpace: "pre-line",
+            textAlign: slide.kind === "scene" ? "center" : undefined,
             marginBottom: slide.kind === "list" ? 18 : 10,
           }}
         >
           {slide.title}
         </div>
-        {slide.kind !== "list" ? (
+        {slide.kind !== "list" && slide.kind !== "scene" ? (
           <div style={{ width: 200, height: 12, borderRadius: 6, background: colors.accent, margin: "14px auto 24px" }} />
         ) : null}
         {slide.subtitle ? (
@@ -127,8 +158,11 @@ export const Carousel: React.FC<Spec> = (spec) => {
             {slide.subtitle}
           </div>
         ) : null}
-        {slide.kind === "list"
-          ? (slide.lines ?? []).map((l, i) => <Line key={i} text={l} n={slide.start !== undefined ? slide.start + i : undefined} />)
+        {slide.kind === "scene" ? <SceneStill slide={slide} frame={frame} /> : null}
+        {slide.kind === "list" || slide.kind === "scene"
+          ? (slide.lines ?? [])
+              .slice(0, slide.kind === "scene" ? 5 : undefined)
+              .map((l, i) => <Line key={i} text={l} n={slide.start !== undefined ? slide.start + i : undefined} />)
           : (slide.lines ?? []).map((l, i) => (
               <div key={i} style={{ fontFamily: fonts.body, fontWeight: 600, fontSize: 40, color: colors.textMuted }}>
                 {l}
