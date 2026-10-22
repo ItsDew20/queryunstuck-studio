@@ -193,6 +193,18 @@
       "agent": "visual-director",
       "action": "v2 storyboarded",
       "note": "8 scenes: s1 PartitionGrid (fullBleed, badge INTERVIEW Q, guess at 3.0, startAt so frame 0 shows chips), s2 PartitionGrid continuation (tag-in-place, code panel, stamp Map writes), s3 FlowGraph (payload+focus, stamp Both.), s4 RowHighlight (codeTop, tally-free, cells pulse), s5 FlowGraph warning (badges, spill drop), s6 PartitionGrid expand 3->200 + coalesce (Illustrative kept in caption), s7 FlowGraph broadcast, s8 PartitionGrid rewind loop with transition cut. Stats: first motion 0, max gap 2.5 s, 75 events (115/min), max same-component run 2. Gaps: s1 pulse/link timing shifted by startAt; s6 empty-column flash at 2.6 not expressible; s5 spill drops from R2 not R0 (layout)."
+    },
+    {
+      "at": "2026-10-22T12:21:45+05:30",
+      "agent": "creative-director",
+      "action": "storyboard audit (v2)",
+      "note": "creative.md ## Storyboard audit. Pacing passes (110.8 events/min, max gap 2.5 s, run 2). Hook frame matches plan; signature 3->200 landed but weak. Must-fix before panel: M1 s3 'Both.' tiny for 0.8 s -> retime + centre stamp held 1.5 s (visual-director); M2 fullBleed grid sits low under lower-third scrim, cover bottom row dimmed (animator); M3 s6 coalesced columns accent-outlined dominate -> muted + pulse A/B/C at 2.6 (animator + visual-director); M4 s8 loop not seamless -> fullBleed + afterLabel + end-state column height (visual-director + animator). Workarounds 1,3,4,5,6,7 accepted; 2 replaced by pulse. Optional O1-O6. Status unchanged."
+    },
+    {
+      "at": "2026-10-22T12:24:42+05:30",
+      "agent": "audience-panel",
+      "action": "viewer preview (v2): VIEWER FAIL",
+      "note": "Preview of v2 storyboard (unrendered; 50 stills + 0.25-scale muted contact sheets in viewer/preview). Mean overall 6.3 (v1 final 5.3), hook 7.3 (Fresher 8, Working DE 6, Switcher 8), stops 3/3, finish 2/3. All pacing limits pass (first event 0.5 s, longest static 1.6 s, gap 2.5 s, 110.8 events/min, run 2). Fails on Working DE hook < 7 and mean overall < 7. Top fixes: M1 big centred answer reveal; s8 loop rebuild (M4 + rewind contradicts thesis, overlaps); scope/cut broadcast (no join in a GROUP BY reel); s6 M2/M3 + merge mustn't read as a count; teaser during guess freeze for Working DE. Fresh vs v1/qu-003/qu-004; don't post back to back with qu-001 v2 (same Interview Q opener). Preview loop 1 of 2. Status unchanged."
     }
   ],
   "sources": [
@@ -1344,6 +1356,26 @@
         "00:09 s3: third-scene-in-a-row grid held still 3.8 s while reading",
         "00:14 s4: P→R relabel with no transition; chips overlap mid-move and rows move twice (s4 and s5)",
         "00:30 s7: one static red callout held 4.0 s; the storyboarded cost badges and spill never appear"
+      ]
+    },
+    "preview": {
+      "at": "2026-10-22T12:24:42+05:30",
+      "verdict": "FAIL",
+      "overall": 6.3,
+      "hook": 7.3,
+      "pacing": 6.7,
+      "novelty": 6.7,
+      "clarity": 6.0,
+      "payoff": 6.3,
+      "shareability": 4.3,
+      "would_finish": "2/3",
+      "longest_static_sec": 1.6,
+      "drop_offs": [
+        "00:03 s1 guess freeze: Working DE already knows it's both; nothing on screen promises more, so they swipe during the 3-2-1",
+        "00:16 s3: the hook's answer 'Both.' is a ~25 px sticker on screen for 0.8 s; easy to miss with sound off",
+        "00:28 s6: 200 columns are 3 px slivers in a 300 px band, then 4 bold empty boxes read as '4 (or 7) partitions after AQE'",
+        "00:31 s7: 'Small side? Broadcast it' with no join on screen in a GROUP BY reel; viewers can't tell what it fixes",
+        "00:35 s8: grouped state never shown, chips overlap and fly straight between partitions under 'Map writes. Reduce pulls.'; end frame doesn't match frame 0"
       ]
     }
   }

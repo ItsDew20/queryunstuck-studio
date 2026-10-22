@@ -260,3 +260,49 @@ Most of this is reusable across pieces: `guess`, `stamp` (+ `strike`), `camera`,
 `badge`, FlowGraph `payload/focus/badges/drops` and the PartitionGrid continuation. The
 piece-specific ones are PartitionGrid `tag`, `expand` and `coalesce`, and they still fit any partitioning
 story (Kafka keys in qu-005, for example).
+
+## Storyboard audit
+2026-10-22, v2 storyboard (visual-director 12:16). Evidence: `engagement_stats.py` (39 s, 72 events = 110.8/min,
+longest gap 2.5 s at 0:27 in s6, max same-component run 2, 3 kinds, 125 words), stills in `viewer/sb/`, plus extra
+frames 12, 50, 505, 515, 755, 840, 860, 899, 1045 and 1168 rendered from this spec.
+
+**Pacing vs playbook:** first motion 0 s (jitter; first event 0.4 s) passes. Longest gap 2.5 s passes (limit 3 s).
+110.8 events/min passes (min 30). Same-component run 2 passes. Interrupts every 3–6 s pass. The s1 3.0–6.0 s guess freeze
+is the recorded exception above (the ring sweeps and ticks, so it's never static).
+**Hook frame:** it matches the plan (INTERVIEW Q badge, 9 chips on frame 0, question as the lower third, GROUP BY chip)
+with one exception: the grid sits low, the top ~600 px are empty and the lower-third scrim dims the bottom chip
+row (C·5, C·12, A·4) on the cover. See M2.
+**Signature (3 → 200):** it landed. Counter 3 → 196 → 200, three lit columns among the grey (frame 840/860). Two
+problems: the band is only ~300 px tall (M2), and after the AQE merge the four merged empty columns draw as big
+accent-outlined boxes, so the end frame reads as "4 big partitions" with the 3 data columns reduced to slivers (M3).
+
+### Workarounds reported by the visual-director: rulings
+| # | workaround | ruling |
+|---|---|---|
+| 1 | s1 dormant `tag` (start 60 s) + `startAt` 1.0 | **Accept.** Nothing crosses, frame 0 is built, and the 9 dormant tag ticks fall past the scene end and are dropped (`FromSpec` filters cues to `0 ≤ frame < d`). Pulse/link times are in component time (+1.0), so they land at 0.4/1.1/1.8/2.3 s as planned |
+| 2 | s6 "empty columns flash" dropped | **Replace, don't drop:** pulse the 3 lit keys instead (M3). Pointing at the 3 is a better beat than flashing the 197, and it fills the 2.5 s gap at 0:27 |
+| 3 | s6 captions merged ("3 keys fill at most 3 · Illustrative") | **Accept.** Both texts are approved, "Illustrative" stays on screen through the merge |
+| 4 | s4 RowHighlight instead of DataTable | **Accept.** It adds the row tick-ins and cell pulses the plan asked for, and it's the only non-PG/FG scene, so it adds variety |
+| 5 | s5 spill from R2, not R0 | **Accept.** R2 is the bottom node, so the disk drops straight down and no claim depends on which reducer spills. Fix the stale beat text (O5) |
+| 6 | s5 R nodes empty (no travelling chips) | **Accept for the panel preview.** s4 sits between s3 and s5, so no one expects a continuation; the cost badges are the message. Optional polish in O2 |
+| 7 | Badge on all 8 scenes | **Accept.** It's small and stays in the title zone, and keeping it on s8 makes the loop cut to frame 0 seamless. Dropping it mid-piece would add a pop-in for nothing |
+
+### Issues
+| # | issue | scene | owner | fix | when |
+|---|---|---|---|---|---|
+| M1 | The hook's answer, "Both.", is a ~25 px sticker on the bar chip, on screen for 0.8 s (stamp at 5.2 s of 6, then s4 clears the bar). The payoff of the hook is barely visible | s3 | visual-director | Retime: A edges 0.4/0.8/1.2; focus R1 + B edges 1.8/2.2/2.6; focus R2 + C edges 3.1/3.5/3.9; clear focus 4.3. `stamp` becomes a list: `{at: 4.4, option: 1, text: "Reduce pulls ✓", tone: "match"}` (approved s8 wording, same claim) and `{at: 4.5, text: "Both.", tone: "active"}` with no `option`, so it slams into the centre of the box, large, and holds 1.5 s | **before panel** |
+| M2 | `fullBleed` centres the component in the whole box behind the lower third: the grid sits low, the top ~35% of the frame is empty, and the lower-third scrim dims the bottom chip row on frame 0 (the cover). Same in s6: the 200-column band is ~300 px tall | s1, s6, (s8 after M4) | animator | In `fullBleed`, lay out the component in the area **above** the lower third (no scrim over it), and let PartitionGrid `fit: "content"` raise the 84 px chip cap to fill that area (expanded columns take the full height). Re-render frame 0 and frame 860 to confirm | **before panel** |
+| M3 | Signature end state: the coalesced empty columns draw as accent-outlined boxes and dominate. The 3 data columns become slivers, so the frame reads as "4 partitions". The gap 1.0 → 3.4 s has no event (dropped flash) | s6 | animator + visual-director | Animator: coalesced columns draw muted (`textMuted` outline, surface fill, no accent), so the 3 partition-coloured columns stay the brightest thing on screen. Visual-director: add `pulse` A/B/C `{at: 2.6, until: 3.4}` (the replacement for the flash beat) | **before panel** |
+| M4 | The loop doesn't loop: s8 is `standard` (title on top, grid at y≈800–1350, taller columns with empty space below), while frame 0 is `fullBleed` (grid at y≈820–1125, caption "9 orders, 3 partitions"). The cut from 1168 → 0 jumps the grid. Chip order and colours do already match | s8 | visual-director + animator | Visual-director: s8 `layout: "fullBleed"` (line 0 becomes the lower third, lines 1–2 caption chips), `afterLabel: "9 orders, 3 partitions"`. Animator: in `maxInFlight` mode the column height eases to the end-state slot count after the last landing, so the final frame equals a freshly drawn grid of the same items. Check: frames 1168 and 0 side by side, with the grid in the same place at the same size | **before panel** |
+| O1 | The crossfade overlaps both title zones: at frame 515 "Reduce side…" and "Now each key…" print over each other, and the code panel sits over the graph (~6 frames) | s3→s4 (engine, every boxed cut) | animator | The title zone fades out over the first half of the overlap and in over the second; the anim zone keeps its crossfade | optional |
+| O2 | Reducers are empty in the cost graph after we just watched them fill | s5 | visual-director | R0/R1/R2 `value`: "A·10 A·7 A·4" / "B·20 B·3 B·9" / "C·5 C·12 C·6" (existing approved chip labels) | optional |
+| O3 | The numbers appear three times at once (subtitle, step-label chip "C = 23", table) | s4 | visual-director | Drop `label` from the three row steps; keep "total" on the cell-pulse step | optional |
+| O4 | The "stays put" badge sits beside the "copy" chip, so it can read as "the copy stays put". exec 1/2 render nearly touching with the exec 3 edge threaded between them | s7 | visual-director | Put the three executors in one row (y 0.8, x 0.17/0.5/0.83) so the fan-out is symmetric, and target the badges at the sublabel side (or the node bottom) away from the copy chip. Verify with a still at 2.8 s | optional |
+| O5 | Stale text in beats: s5 says spill/GC under R0 (it's R2); s6 still lists the 2.6 s flash | s5, s6 | visual-director | Update `beat` to match the props (and M3) | optional |
+| O6 | "Interview Q" appears twice on the cover (badge + lower third) | s1 | scriptwriter | Leave it for this preview. If the panel flags the cover as wordy, the lower third becomes "Who moves the rows in a Spark shuffle?" (`hook` too; no claim changes) | optional |
+
+**Repetition check:** PartitionGrid 4×, FlowGraph 3×, RowHighlight 1×, never 3 in a row. Layouts: 2 fullBleed (3 after M4),
+1 codeTop, the rest standard, plus a warning-tone colour flip in s5. s3 and s5 being the same graph is the planned callback.
+Nothing here repeats qu-001's opener beyond the shared series template (badge + guess freeze + stamps), which is intended.
+
+Route M1–M4 before the audience-panel preview; the O items can ride along if cheap, or go after the panel.
