@@ -159,6 +159,19 @@ untouched.
 | `typeIn` | boolean | `false` | Reveal lines one by one |
 | `showLineNumbers` | boolean | `true` | |
 | `maxFontSize` | number | `46` | Text shrinks to fit the box; the panel hugs its content and is centred vertically |
+| `reorder` | `{groups, order, at?, badges?, note?}` | – | Line groups glide into new slots; **the code text is never edited** and line numbers stay attached. See below |
+
+`reorder` (when CodePanel is the scene component): `groups` = 1-based line groups that move together
+(e.g. `[[1],[2,3],[4]]`), `order` = new order of the groups by index, `at` (0.5 s) = start, `badges` = chip
+per new slot, `note` = header text from `at` (e.g. "logical order (not runnable)"). The panel draws in
+written order at frame 0; groups glide (0.5 s ease-in-out, 0.12 s apart, shortest trips first). The group
+that travels furthest is lifted (opaque, accent, on top) from `at` and moves last, so lines sliding under it
+never garble. Badges pop in the new order once everything has landed. Uncovered lines keep their place.
+Sounds: `glide` per moving group (repeats inside 150 ms merge), rising `note` per badge (0.2 s apart).
+
+```json
+"reorder": { "groups": [[1],[2],[3],[4],[5],[6],[7]], "order": [1,2,3,4,0,5,6], "at": 0.8, "badges": [1,2,3,4,5,6,7], "note": "logical order (not runnable)" }
+```
 
 ## DataTable
 | Prop | Type | Default | Notes |

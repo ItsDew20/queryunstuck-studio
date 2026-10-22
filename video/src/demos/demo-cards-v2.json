@@ -199,6 +199,63 @@
           "detail": "Demo copy: check your provider docs"
         }
       }
+    },
+    {
+      "id": "k1-reorder",
+      "duration_sec": 5,
+      "on_screen_text": [
+        "CodePanel reorder",
+        "Written order to logical order; line numbers stay attached"
+      ],
+      "component": "CodePanel",
+      "code_block": 0,
+      "props": {
+        "reorder": {
+          "groups": [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ],
+            [
+              5
+            ],
+            [
+              6
+            ],
+            [
+              7
+            ]
+          ],
+          "order": [
+            1,
+            2,
+            3,
+            4,
+            0,
+            5,
+            6
+          ],
+          "at": 0.8,
+          "badges": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "note": "logical order (not runnable)"
+        }
+      }
     }
   ],
   "history": []
