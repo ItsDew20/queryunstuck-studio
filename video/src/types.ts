@@ -14,7 +14,8 @@ export type ComponentName =
   | "Callout"
   | "EndCard"
   | "StorageLayout"
-  | "FileLayer";
+  | "FileLayer"
+  | "TokenWindow";
 
 export type CodeLang = "sql" | "python" | "dax" | "yaml" | "bash" | "text";
 

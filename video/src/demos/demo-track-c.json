@@ -510,6 +510,128 @@
           }
         ]
       }
+    },
+    {
+      "id": "c8-prompt",
+      "duration_sec": 4.4,
+      "on_screen_text": [
+        "Building the prompt"
+      ],
+      "component": "TokenWindow",
+      "props": {
+        "parts": [
+          {
+            "label": "instructions",
+            "text": "Answer using only the provided context.",
+            "colorIndex": 3
+          },
+          {
+            "label": "question",
+            "text": "How long do refunds take?",
+            "colorIndex": 4
+          },
+          {
+            "label": "retrieved chunk",
+            "text": "Refunds are processed within 5 business days.",
+            "colorIndex": 0
+          }
+        ],
+        "window": {
+          "label": "Context window",
+          "capacity": 48,
+          "reservedLabel": "The answer counts too"
+        },
+        "output": {
+          "tiles": 8,
+          "texts": [
+            "Refunds take 5 business days.",
+            "Refunds are processed within 5 business days."
+          ],
+          "colorIndex": 1
+        },
+        "dial": {
+          "label": "temperature",
+          "value": 0,
+          "min": 0,
+          "max": 1
+        },
+        "tokenNote": "Splits vary by model",
+        "steps": [
+          {
+            "at": 0,
+            "phase": "assemble"
+          },
+          {
+            "at": 1.6,
+            "phase": "tokenize"
+          },
+          {
+            "at": 2.6,
+            "phase": "fill"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c9-generate",
+      "duration_sec": 4.0,
+      "on_screen_text": [
+        "Same input. Different output."
+      ],
+      "component": "TokenWindow",
+      "props": {
+        "parts": [
+          {
+            "label": "instructions",
+            "text": "Answer using only the provided context.",
+            "colorIndex": 3
+          },
+          {
+            "label": "question",
+            "text": "How long do refunds take?",
+            "colorIndex": 4
+          },
+          {
+            "label": "retrieved chunk",
+            "text": "Refunds are processed within 5 business days.",
+            "colorIndex": 0
+          }
+        ],
+        "window": {
+          "label": "Context window",
+          "capacity": 48,
+          "reservedLabel": "The answer counts too"
+        },
+        "output": {
+          "tiles": 8,
+          "texts": [
+            "Refunds take 5 business days.",
+            "Refunds are processed within 5 business days."
+          ],
+          "colorIndex": 1
+        },
+        "dial": {
+          "label": "temperature",
+          "value": 0,
+          "min": 0,
+          "max": 1
+        },
+        "tokenNote": "Splits vary by model",
+        "steps": [
+          {
+            "at": -1,
+            "phase": "fill"
+          },
+          {
+            "at": 0.2,
+            "phase": "generate"
+          },
+          {
+            "at": 2.4,
+            "phase": "alternate"
+          }
+        ]
+      }
     }
   ]
 }

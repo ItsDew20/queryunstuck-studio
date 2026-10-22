@@ -16,6 +16,7 @@ import { TitleCard, titleCardCues } from "./TitleCard";
 import { WindowFrame, windowFrameCues } from "./WindowFrame";
 import { StorageLayout, storageLayoutCues } from "./StorageLayout";
 import { FileLayer, fileLayerCues } from "./FileLayer";
+import { TokenWindow, tokenWindowCues } from "./TokenWindow";
 
 export {
   Callout,
@@ -33,6 +34,7 @@ export {
   WindowFrame,
   StorageLayout,
   FileLayer,
+  TokenWindow,
 };
 
 // Keep in sync with the `component` enum in schemas/content-spec.schema.json.
@@ -53,6 +55,7 @@ export const registry: Record<ComponentName, React.FC<any>> = {
   EndCard,
   StorageLayout,
   FileLayer,
+  TokenWindow,
 };
 
 /** Sound-effect cues per component, computed from the same timing helpers as the visuals. */
@@ -72,6 +75,7 @@ export const cueRegistry: Record<ComponentName, CueFn> = {
   EndCard: endCardCues,
   StorageLayout: storageLayoutCues,
   FileLayer: fileLayerCues,
+  TokenWindow: tokenWindowCues,
 };
 
 /** Components that own the whole frame instead of the title/animation/code zones. */
@@ -83,4 +87,5 @@ export const FULL_FRAME: ReadonlySet<ComponentName> = new Set(["TitleCard", "End
  */
 export const CONTINUATION_KEYS: Partial<Record<ComponentName, string[]>> = {
   FileLayer: ["files", "layer"],
+  TokenWindow: ["parts", "window"],
 };
