@@ -37,6 +37,8 @@ When two consecutive scenes show the **same table** (equal `columns` and `rows`)
 treated as a continuation: the table doesn't fade, there is no whoosh, and only the title crossfades.
 Likewise a side/bottom code panel with the same `code_block` stays on screen, carrying over its last
 highlighted lines until the next step. Give both scenes the same `title` so the table doesn't move.
+Components listed in `CONTINUATION_KEYS` (`components/index.ts`) use their own keys instead, for
+consecutive scenes of the same component: FileLayer (`files` + `layer`), TokenWindow (`parts` + `window`).
 
 ### Sound effects
 Every component exports a `<name>Cues(props, {fps, durationInFrames})` function beside it. It
@@ -255,6 +257,132 @@ before the engine slows it down.
 | `next` | string | – | "Next: …" teaser |
 
 Always shows `brand.handle` and `brand.tagline`.
+
+## StorageLayout
+Row vs column byte layout: the same table's cells as chips in one strip, record by record or column
+by column. Chips are coloured by column (`partitionPalette[col]`).
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `columns` | string[] | required | |
+| `rows` | `Cell[][]` | required | Small: up to 4 × 4 |
+| `title` | string | – | Mini table name, e.g. `"orders"` |
+| `layout` | `"rows" \| "columns"` | `"rows"` | Initial strip order |
+| `showTable` | boolean | `true` | Mini source table above the strip; cells fly from it into the strip from frame 0 (done by 0.6 s). `false` = strip already built (continuations) |
+| `tierLabels` | `[string, string]` | `["on disk", "in memory"]` | Lane labels, drawn once a step uses `tier` |
+| `steps` | `StorageStep[]` | `[]` | Cumulative, timed (`at`, negative = applied silently) |
+| `idle` | `"pulse" \| "none"` | `"pulse"` | Gentle chip wave + glow on read chips |
+
+`StorageStep`: `{ at?, label?, note?, layout?, header?: string | null, read?: (string|number)[] | null, tier?: "disk" | "memory" }`
+- `layout`: every chip arcs to its new slot (30 ms stagger, about 0.6 s). Rows get record dividers; columns get a bracket with the column name.
+- `header`: a neutral block (e.g. `"schema"`) slides into slot 0 and the chips shift right. `null` removes it.
+- `read`: listed columns stay full and scale 1.15×, others dim to 30%. A cursor walks the strip slot by slot at constant speed, so in `rows` it has to cross every record and in `columns` it finishes in one block.
+- `tier`: two lanes appear (memory above, disk below, the table's area becomes the memory lane) and the strip moves to the named lane.
+- The geometry depends only on `columns`, `rows` and the box, so a continuation scene (same `columns` + `rows`, `showTable: false`, negative-`at` steps for the old state) keeps the strip exactly in place.
+
+```json
+{ "component": "StorageLayout", "props": { "title": "orders", "columns": ["order_id", "customer", "amount"],
+  "rows": [[1, "A", 9.5], [2, "B", "4.0"], [3, "A", "7.0"]],
+  "steps": [{ "at": 0.6, "label": "CSV", "note": "plain-text rows, comma-separated" },
+            { "at": 3.3, "label": "Avro", "header": "schema" }] } }
+```
+
+| Sound | When |
+|---|---|
+| `tick` | cells landing in the strip (≥ 150 ms apart); each read chip the cursor reaches |
+| `note` (pitched by step) | each `label` / `note` caption |
+| `glide` | `layout` change |
+| `pop` / `click` | `header` added / removed; `click` also when `read` is cleared |
+| `swoosh` | `tier` change |
+
+## FileLayer
+Data files as dog-eared tiles (vertical colour bands = columnar hint) in a bottom row, a dashed
+metadata layer above them, and pointer arrows from the current snapshot chip to its files.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `files` | `{id, label, sublabel?, stripes?, hidden?}[]` | required | `stripes` default 3, 0 = plain. `hidden` files appear via `addFiles`; visible tiles re-centre smoothly. Wraps to 2 rows above 5 |
+| `layer` | `{label, sublabel?}` | required | Dashed accent box over the file row |
+| `layerAt` | number | `0.2` | Drop-in (s). `0` = moving on frame 0; negative = already built (layer, arrows, tags) |
+| `teaser` | boolean | `false` | Hook: layer stops 70% of the way down, a `?` pulses after the label, arrows only flicker as stubs |
+| `snapshots` | `{id, label, files}[]` | `[]` | Without snapshots, arrows point at every visible file |
+| `snapshot` | string | first | Snapshot drawn from the start |
+| `log` | `{title, entries?}` | – | Stacked list in the layer's right side (last 3 shown) |
+| `regionTags` | `{files?, layer?}` | – | Small persistent tags ("file format" / "table format") |
+| `arrowDots` | number | `1` | Travelling dots per arrow (idle motion) |
+| `steps` | `FileLayerStep[]` | `[]` | Cumulative, timed |
+| `idle` | `"pulse" \| "none"` | `"pulse"` | Dots, marching dashes, tile bob |
+
+`FileLayerStep`: `{ at?, label?, note?, addFiles?, snapshot?, ghost?: {snapshot, label}, logEntry?, tagFiles?: {id, text}[], dimFiles?: string[] | null, reader?: {label, files} | null, annotations?: {target: "layer" | fileId, text, side?}[], focus?: "layer" | "files" | null }`
+- **`snapshot` = atomic swap:** the whole arrow set is replaced in one frame (no draw-in, no stagger), the layer flashes solid accent and the snapshot chip bumps. Frame `at·fps − 1` shows the old set, frame `at·fps` the new one.
+- `ghost`: the old snapshot's arrows stay as dashed 40% lines from their own dashed chip (its `label`, e.g. "S1 · time travel").
+- `addFiles`: tile slides up into its slot; it gets an arrow only once a snapshot that lists it is current. `tagFiles`: chips under the tile. `dimFiles`: 30% opacity.
+- `reader`: a magnifier glyph + label slides in from the right edge below the files; arrows draw only to the listed files, which glow; the rest dim.
+- `annotations`: leader-line callouts; `layer` boxes sit above the layer, file boxes below the files (`side` = left/right alignment). Used for the carousel diagram.
+- `focus`: 0.5 s ease to 1.15× on that region.
+- Continuation: equal `files` + `layer` in consecutive FileLayer scenes = no fade, no whoosh. Open the next scene with `layerAt: -1` and negative-`at` steps that rebuild the old state.
+
+```json
+{ "component": "FileLayer", "props": { "files": [{"id": "p0", "label": "part-0.parquet"}, {"id": "p1", "label": "part-1.parquet"},
+  {"id": "p2", "label": "part-2.parquet", "hidden": true}], "layer": {"label": "Table format"},
+  "snapshots": [{"id": "s1", "label": "S1", "files": ["p0", "p1"]}, {"id": "s2", "label": "S2", "files": ["p0", "p1", "p2"]}],
+  "steps": [{"at": 3.4, "addFiles": ["p2"]}, {"at": 4.0, "snapshot": "s2"}, {"at": 4.8, "ghost": {"snapshot": "s1", "label": "S1 · time travel"}}] } }
+```
+
+| Sound | When |
+|---|---|
+| `slide` / `tick` | teaser: layer moving on frame 0 / each stub flicker |
+| `thud` → `swoosh` | layer lands, then arrows draw |
+| `pop` | region tags, `addFiles`, each `tagFiles` chip |
+| `note` | captions (pitched by step) and `logEntry` |
+| `ding` | snapshot swap |
+| `swoosh` | `ghost` arrows; reader arrow travelling |
+| `slide` | reader entering; `focus` change |
+| `click` | `dimFiles`, reader cleared |
+| `sparkle` | each annotation |
+
+## TokenWindow
+Prompt → tokens → context window → generate. Token boundaries come from a seeded generator (1-5
+characters, ignoring words and spaces), so no real tokenizer or tokens-per-word ratio is implied.
+**No counts, sizes or percentages are ever displayed.**
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `parts` | `{label, text, colorIndex?}[]` | required | Prompt parts (instructions, question, retrieved chunk) |
+| `window` | `{label, capacity, reservedLabel?}` | required | `capacity` = slots in the bar (visual only). `reservedLabel` labels the empty end segment |
+| `output` | `{tiles, texts?, colorIndex?}` | – | `tiles` fill the reserved segment; `texts` = answer wordings (default colour `partitionPalette[1]`) |
+| `dial` | `{label, value, min, max}` | – | Semicircular gauge on the model block, shown as "label value" |
+| `steps` | `{at?, phase}[]` | required | `phase`: `assemble`, `tokenize`, `fill`, `generate`, `alternate`. A phase skipped before a later one counts as already done |
+| `promptLabel` / `model` | string | `"Prompt"` / `"Model"` | Card and block labels |
+| `tokenNote` | string | – | Muted line under the tiles after `tokenize` (e.g. "Splits vary by model") |
+| `seed` | number | from the text | Tile boundaries |
+| `idle` | `"pulse" \| "none"` | `"pulse"` | Tile bob, reserved-segment pulse (0.8 s), bar shimmer |
+
+- `assemble`: part chips slide in alternately from left and right into the Prompt card.
+- `tokenize`: the chips break into tiles, which separate with a small gap.
+- `fill`: tiles arc into the bar left to right; the dashed reserved segment pulses until `generate`.
+- `generate`: model block pops in, needle sweeps to `value`, output tiles drop one at a time while the answer line types `texts[0]`.
+- `alternate`: the answer swaps wording every 0.8 s (fade out, then in), and a red "≠" chip pops; it loops for the rest of the scene.
+- Continuation: equal `parts` + `window` = one view. Start the second scene with `{ "at": -1, "phase": "fill" }`.
+
+```json
+{ "component": "TokenWindow", "props": {
+  "parts": [{"label": "question", "text": "How long do refunds take?", "colorIndex": 4}],
+  "window": {"label": "Context window", "capacity": 48, "reservedLabel": "The answer counts too"},
+  "output": {"tiles": 8, "texts": ["Refunds take 5 business days.", "Refunds are processed within 5 business days."]},
+  "dial": {"label": "temperature", "value": 0, "min": 0, "max": 1},
+  "steps": [{"at": 0, "phase": "assemble"}, {"at": 1.6, "phase": "tokenize"}, {"at": 2.6, "phase": "fill"}] } }
+```
+
+| Sound | When |
+|---|---|
+| `slide` | each part chip arriving |
+| `type` | run while tiles split (every 200 ms) |
+| `tick` | tiles landing in the bar (≥ 200 ms apart); each output tile |
+| `pop` / `glide` | model block / needle sweep |
+| `buzz` / `click` | "≠" chip / second wording swap |
+
+Demo: `src/demos/demo-track-c.json` (qu-003's `orders` rows and table-format story, qu-004's refund example).
 
 ---
 
