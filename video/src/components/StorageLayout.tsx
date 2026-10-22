@@ -37,6 +37,16 @@ export interface StorageLayoutProps {
   steps?: StorageStep[];
   /** Gentle idle motion after the last step (default "pulse"). */
   idle?: "pulse" | "none";
+  /**
+   * "box" (default): v1 sizing. "content": the diagram scales to fill the box (up to 1.6x), the strip
+   * wraps to 2 lines when that makes chips clearly bigger, and caption notes are >= 32 px.
+   */
+  fit?: "box" | "content";
+  /**
+   * When a `tier: "memory"` step lifts the strip, leave a dimmed (30%) copy of the chips in the
+   * "on disk" lane, so the file visibly stays on disk (default false).
+   */
+  keepDiskCopy?: boolean;
 }
 
 interface SState {
@@ -98,12 +108,13 @@ const elements = (layout: "rows" | "columns", R: number, C: number, header: bool
   ...orderFor(layout, R, C).map((g) => blockW(g.length)),
 ];
 /** Best break into two lines (index of the first element on line 2). */
-const bestBreak = (els: number[]) => {
+const bestBreak = (els: number[], late = false) => {
   let best = 1;
   let bestW = Infinity;
   for (let b = 1; b < els.length; b++) {
     const w = Math.max(lineCoef(els.slice(0, b)), lineCoef(els.slice(b)));
-    if (w < bestW) {
+    // `late`: on a tie, keep more on line 1 so the strip reads like wrapped text.
+    if (w < bestW - 1e-9 || (late && Math.abs(w - bestW) < 1e-9)) {
       bestW = w;
       best = b;
     }
@@ -115,24 +126,32 @@ const bestBreak = (els: number[]) => {
 const geometry = (p: StorageLayoutProps, width: number, height: number, s0: number) => {
   const R = p.rows.length;
   const C = p.columns.length;
+  const content = (p.fit ?? "box") === "content";
   const build = (s: number) => {
     const both = (["rows", "columns"] as const).map((l) => elements(l, R, C, true));
     const coef1 = Math.max(...both.map(lineCoef));
     let lines = 1;
-    let w = width / coef1;
-    if (w < 60 * s && both[0].length > 1) {
+    // Content mode keeps chips clear of the lane borders.
+    const avail = content ? width - 48 * s : width;
+    let w = avail / coef1;
+    const w2 = avail / Math.max(...both.map((e) => bestBreak(e, content).w));
+    // Content mode: wrap to 2 lines when that makes chips at least 1.3x wider (and they are small).
+    const wrap = content ? w < 100 * s && w2 >= 1.3 * w : w < 60 * s;
+    if (wrap && both[0].length > 1) {
       lines = 2;
-      w = width / Math.max(...both.map((e) => bestBreak(e).w));
+      w = w2;
     }
     w = Math.min(w, 132 * s);
     const chipH = Math.min(84 * s, Math.max(54 * s, w * 0.85));
     const bracketH = 52 * s;
-    const lineGap = bracketH + 12 * s;
+    const lineGap = bracketH + (content ? 36 : 12) * s;
     const stripH = lines * chipH + (lines - 1) * lineGap + bracketH;
     const laneLabelH = 36 * s;
     const lanePad = 18 * s;
     const laneH = laneLabelH + lanePad * 2 + stripH;
-    const capH = 120 * s;
+    /** Caption scale: content mode keeps the note (26 * capS) at >= 32 px. */
+    const capS = content ? Math.max(s, 32 / 26) : s;
+    const capH = content ? 150 * capS : 120 * s;
     const tTitleH = p.title ? 46 * s : 0;
     const tHeadH = 48 * s;
     const tRowH = 54 * s;
@@ -140,16 +159,20 @@ const geometry = (p: StorageLayoutProps, width: number, height: number, s0: numb
     const upperH = Math.max(tableH, laneH);
     const gap = 24 * s;
     const total = capH + upperH + gap + laneH;
-    return { s, lines, w, chipH, bracketH, lineGap, stripH, laneLabelH, lanePad, laneH, capH, tTitleH, tHeadH, tRowH, tableH, upperH, gap, total };
+    return { s, content, capS, lines, w, chipH, bracketH, lineGap, stripH, laneLabelH, lanePad, laneH, capH, tTitleH, tHeadH, tRowH, tableH, upperH, gap, total };
   };
   let g = build(s0);
-  if (g.total > height) g = build(s0 * (height / g.total));
+  if (content) {
+    let s = s0;
+    for (let k = 0; k < 4; k++) s = Math.min(1.6 * s0, s * (height / build(s).total));
+    g = build(s);
+  } else if (g.total > height) g = build(s0 * (height / g.total));
   // Spread spare height: some above, some between caption and table, some between table and strip.
   const extra = Math.max(0, height - g.total);
-  const share = Math.min(extra * 0.25, 150 * g.s);
-  const top = share;
-  const capGap = share;
-  g = { ...g, gap: g.gap + share };
+  const share = content ? extra / 3 : Math.min(extra * 0.25, 150 * g.s);
+  const top = content ? extra * 0.1 : share;
+  const capGap = content ? extra * 0.4 : share;
+  g = { ...g, gap: g.gap + (content ? extra * 0.5 : share) };
   const tw = Math.min(200 * g.s, (width * 0.78) / C);
   const tableX = (width - tw * C) / 2;
   const tableY = top + g.capH + capGap + (g.upperH - g.tableH) / 2;
@@ -172,10 +195,12 @@ const place = (st: SState, g: Geo): Placed => {
   const { R, C, w, chipH, lineGap, width, lines } = g;
   const groups = orderFor(st.layout, R, C);
   const els = elements(st.layout, R, C, st.header !== null);
-  const brk = lines === 2 ? bestBreak(els).b : els.length;
+  const brk = lines === 2 ? bestBreak(els, g.content).b : els.length;
   const lineOf = (e: number) => (e < brk ? 0 : 1);
   const lineWidth = (ln: number) => lineCoef(els.filter((_, e) => lineOf(e) === ln)) * w;
-  const xs = [0, 1].map((ln) => (width - lineWidth(ln)) / 2);
+  // Content mode wraps like text: line 2 starts under line 1 (the block of both lines is centred).
+  const blockX = (width - Math.max(lineWidth(0), lineWidth(1))) / 2;
+  const xs = [0, 1].map((ln) => (g.content ? blockX : (width - lineWidth(ln)) / 2));
   const pos: Placed["pos"] = new Map();
   const blocks: Placed["blocks"] = [];
   const order: number[] = [];
@@ -280,7 +305,7 @@ export const StorageLayout: React.FC<StorageLayoutProps> = (props) => {
 
   return (
     <div style={{ position: "absolute", inset: 0 }}>
-      <StepCaption steps={steps} starts={starts} frame={frame} s={s} top={g.top} height={g.capH} width={width} />
+      <StepCaption steps={steps} starts={starts} frame={frame} s={g.capS} top={g.top} height={g.capH} width={width} />
 
       {/* Lanes */}
       {lanesP > 0
@@ -527,6 +552,45 @@ export const StorageLayout: React.FC<StorageLayoutProps> = (props) => {
           </div>
         );
       })()}
+
+      {/* Dimmed copy left in the disk lane while the strip is in memory (fades with the lift). */}
+      {props.keepDiskCopy && memP > 0
+        ? rows.flatMap((row, r) =>
+            row.map((v, c) => {
+              const id = r * C + c;
+              const z = P.pos.get(id)!;
+              const col = partitionColor(c);
+              return (
+                <div
+                  key={`disk${id}`}
+                  style={{
+                    position: "absolute",
+                    left: stripX + z.x,
+                    top: g.lowerLaneY + g.laneLabelH + g.lanePad + z.y,
+                    width: g.w,
+                    height: g.chipH,
+                    borderRadius: radius.chip * 0.7,
+                    background: alpha(col, 0.12),
+                    border: `3px dashed ${col}`,
+                    boxSizing: "border-box",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontFamily: fonts.code,
+                    fontWeight: 700,
+                    fontStyle: v === null ? "italic" : "normal",
+                    fontSize: valueFs(v),
+                    color: v === null ? colors.textMuted : colors.text,
+                    opacity: 0.3 * memP,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {fmt(v)}
+                </div>
+              );
+            }),
+          )
+        : null}
 
       {/* Chips */}
       {rows.flatMap((row, r) =>

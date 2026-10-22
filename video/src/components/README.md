@@ -451,6 +451,8 @@ by column. Chips are coloured by column (`partitionPalette[col]`).
 | `tierLabels` | `[string, string]` | `["on disk", "in memory"]` | Lane labels, drawn once a step uses `tier` |
 | `steps` | `StorageStep[]` | `[]` | Cumulative, timed (`at`, negative = applied silently) |
 | `idle` | `"pulse" \| "none"` | `"pulse"` | Gentle chip wave + glow on read chips |
+| `fit` | `"box" \| "content"` | `"box"` | `"content"`: scales the diagram to fill the box (up to 1.6×), caption notes ≥ 32 px, and the strip wraps to 2 lines like text (line 2 starts under line 1) when that makes chips ≥ 1.3× wider. Still a function of `columns`, `rows` and the box only, so continuations line up (set it on both scenes) |
+| `keepDiskCopy` | boolean | `false` | After a `tier: "memory"` lift, a dimmed (30%, dashed) copy of the chips stays in the "on disk" lane, so the file doesn't look like it left disk. Fades in with the lift (same `swoosh`, no extra cue) |
 
 `StorageStep`: `{ at?, label?, note?, layout?, header?: string | null, read?: (string|number)[] | null, tier?: "disk" | "memory" }`
 - `layout`: every chip arcs to its new slot (30 ms stagger, about 0.6 s). Rows get record dividers; columns get a bracket with the column name.
@@ -491,12 +493,15 @@ metadata layer above them, and pointer arrows from the current snapshot chip to 
 | `arrowDots` | number | `1` | Travelling dots per arrow (idle motion) |
 | `steps` | `FileLayerStep[]` | `[]` | Cumulative, timed |
 | `idle` | `"pulse" \| "none"` | `"pulse"` | Dots, marching dashes, tile bob |
+| `fit` | `"box" \| "content"` | `"box"` | `"content"`: the diagram scales to fill the box (tiles up to 1.6×), caption notes ≥ 32 px, filenames keep ≥ 28 px apart (a long name splits at its last `.` onto 2 lines under the tile). Caption, tag and reader rows are always reserved so continuation scenes line up (set `fit` on both); `teaser` scenes reserve only the layer and tiles |
+| `filesAt` | number (0–1) | – | With `fit: "content"`: top of the tile row as a fraction of the component's height (e.g. `0.6` = tiles in the lower part of a cover). Clamped so the rows below still fit |
 
-`FileLayerStep`: `{ at?, label?, note?, addFiles?, snapshot?, ghost?: {snapshot, label}, logEntry?, tagFiles?: {id, text}[], dimFiles?: string[] | null, reader?: {label, files} | null, annotations?: {target: "layer" | fileId, text, side?}[], focus?: "layer" | "files" | null }`
+`FileLayerStep`: `{ at?, label?, note?, addFiles?, snapshot?, ghost?: {snapshot, label}, logEntry?, log?: null, tagFiles?: {id, text}[], dimFiles?: string[] | null, reader?: {label, files} | null, annotations?: {target: "layer" | fileId, text, side?}[], focus?: "layer" | "files" | null }`
 - **`snapshot` = atomic swap:** the whole arrow set is replaced in one frame (no draw-in, no stagger), the layer flashes solid accent and the snapshot chip bumps. Frame `at·fps − 1` shows the old set, frame `at·fps` the new one.
+- `log: null`: the `log` box fades out (0.33 s) and stays gone, so a vendor-specific log (e.g. `_delta_log`) never sits inside the layer during another format's step. A continuation scene that should start without it simply omits the `log` prop.
 - `ghost`: the old snapshot's arrows stay as dashed 40% lines from their own dashed chip (its `label`, e.g. "S1 · time travel").
 - `addFiles`: tile slides up into its slot; it gets an arrow only once a snapshot that lists it is current. `tagFiles`: chips under the tile. `dimFiles`: 30% opacity.
-- `reader`: a magnifier glyph + label slides in from the right edge below the files; arrows draw only to the listed files, which glow; the rest dim.
+- `reader`: a magnifier glyph + label slides in from the right below the files; arrows draw only to the listed files, which glow; the rest dim. The glyph sits left of the label with at least 16 px clear; the group centres under the read files (clamped to the box); the label is at least 30 px and wraps to at most 2 lines.
 - `annotations`: leader-line callouts; `layer` boxes sit above the layer, file boxes below the files (`side` = left/right alignment). Used for the carousel diagram.
 - `focus`: 0.5 s ease to 1.15× on that region.
 - Continuation: equal `files` + `layer` in consecutive FileLayer scenes = no fade, no whoosh. Open the next scene with `layerAt: -1` and negative-`at` steps that rebuild the old state.
@@ -517,7 +522,7 @@ metadata layer above them, and pointer arrows from the current snapshot chip to 
 | `ding` | snapshot swap |
 | `swoosh` | `ghost` arrows; reader arrow travelling |
 | `slide` | reader entering; `focus` change |
-| `click` | `dimFiles`, reader cleared |
+| `click` | `dimFiles`, reader cleared, `log: null` |
 | `sparkle` | each annotation |
 
 ## TokenWindow

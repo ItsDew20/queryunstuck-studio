@@ -39,6 +39,8 @@ export interface FileLayerStep extends Timed {
   /** Keep an old snapshot's arrows as dashed 40% lines with a label (e.g. "S1 · time travel"). */
   ghost?: { snapshot: string; label: string };
   logEntry?: string;
+  /** `null` fades the `log` box out (e.g. leaving Delta Lake for Iceberg/Hudi). */
+  log?: null;
   tagFiles?: { id: string; text: string }[];
   dimFiles?: string[] | null;
   reader?: { label: string; files: string[] } | null;
@@ -64,6 +66,18 @@ export interface FileLayerProps {
   /** Travelling dots per pointer arrow (default 1, 0 = none). */
   arrowDots?: number;
   idle?: "pulse" | "none";
+  /**
+   * "box" (default): v1 sizing. "content": the diagram scales to fill the box (tiles up to 1.6x),
+   * step captions use notes >= 32 px, tile filenames keep >= 28 px apart (wrapping at "." under the
+   * tile when needed). Captions, tags and the reader row are always reserved (so continuation scenes
+   * line up), except in `teaser` mode where only the layer and tiles are laid out.
+   */
+  fit?: "box" | "content";
+  /**
+   * With `fit: "content"`: top of the tile row as a fraction (0-1) of the component's height, e.g.
+   * 0.6 puts the tiles in the lower part of a cover frame. Clamped so everything below still fits.
+   */
+  filesAt?: number;
 }
 
 const DROP_FRAMES = 21;
@@ -83,6 +97,8 @@ interface FLState {
   snapshot: string | null;
   ghost: { snapshot: string; label: string } | null;
   log: string[];
+  /** Whether the `log` box is shown (a step `log: null` hides it). */
+  logOn: boolean;
   tags: { id: string; text: string; step: number; k: number }[];
   dim: string[] | null;
   reader: { label: string; files: string[] } | null;
@@ -96,6 +112,7 @@ export const fileLayerStates = (p: FileLayerProps): FLState[] => {
     snapshot: p.snapshot ?? p.snapshots?.[0]?.id ?? null,
     ghost: null,
     log: p.log?.entries ?? [],
+    logOn: !!p.log,
     tags: [],
     dim: null,
     reader: null,
@@ -110,6 +127,7 @@ export const fileLayerStates = (p: FileLayerProps): FLState[] => {
       snapshot: s.snapshot ?? st.snapshot,
       ghost: s.ghost ?? st.ghost,
       log: s.logEntry ? [...st.log, s.logEntry] : st.log,
+      logOn: s.log === null ? false : st.logOn,
       tags: [...st.tags, ...(s.tagFiles ?? []).map((t, k) => ({ ...t, step: i, k }))],
       dim: s.dimFiles !== undefined ? s.dimFiles : st.dim,
       reader: s.reader !== undefined ? s.reader : st.reader,
@@ -194,6 +212,8 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
   // ---- geometry (design units x s, fitted to the box) ----
   const perRow = Math.min(5, Math.max(1, Math.ceil(files.length / Math.ceil(files.length / 5))));
   const nRows = Math.ceil(files.length / perRow);
+  const content = (props.fit ?? "box") === "content";
+  const C = content ? fileLayerContentGeometry(props, width, height, s0, perRow, nRows) : null;
   const sizes = (s: number) => {
     const capH = 170 * s;
     const layerH = 200 * s;
@@ -205,17 +225,19 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
     const readerH = 110 * s;
     return { s, capH, layerH, arrowH, tileH, labelH, tagsH, rowH, readerH, total: capH + layerH + arrowH + nRows * rowH + readerH };
   };
-  let G = sizes(s0);
-  if (G.total > height) G = sizes(s0 * (height / G.total));
+  let G = C ? C.G : sizes(s0);
+  if (!C && G.total > height) G = sizes(s0 * (height / G.total));
   const s = G.s;
-  const spare = Math.max(0, height - G.total);
-  const top = spare * 0.15;
-  const arrowH = G.arrowH + spare * 0.55;
+  const spare = C ? 0 : Math.max(0, height - G.total);
+  const top = C ? C.top : spare * 0.15;
+  const arrowH = C ? C.arrowH : G.arrowH + spare * 0.55;
   const layerY = top + G.capH;
   const filesY = layerY + G.layerH + arrowH;
   const readerY = filesY + nRows * G.rowH;
-  const slotW = Math.min(width / perRow, 280 * s);
-  const tileW = Math.min(slotW * 0.72, 170 * s);
+  const slotW = C ? C.slotW : Math.min(width / perRow, 280 * s);
+  const tileW = C ? C.tileW : Math.min(slotW * 0.72, 170 * s);
+  /** Caption scale: content mode keeps the note (26 * capS) at >= 32 px. */
+  const capS = C ? C.capS : s;
 
   /** Slot centre x and row top for every visible file in a given visible set. */
   const slotsFor = (visible: string[]) => {
@@ -246,6 +268,8 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
   const spanR = Math.max(...xs) + slotW / 2;
   const layerW = Math.min(width * 0.9, Math.max(spanR - spanL + 80 * s, 760 * s));
   const layerX = (width - layerW) / 2;
+
+  const readerFontBase = C ? 32 : 30;
 
   // ---- layer drop ----
   const drop = Math.min(arrowH * 1.1, layerY + 20 * s);
@@ -317,13 +341,22 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
   const readerF = readerIdx >= 0 ? starts[readerIdx] : 0;
   const readerP = cur.reader ? progress(frame, readerF, READER_IN) : 0;
   const readerArrowP = cur.reader ? progress(frame, readerF + READER_IN, READER_ARROW) : 0;
-  const readerGlyph = { x: width - 70 * s, y: readerY + G.readerH * 0.55 };
+  const RL = readerLayout(cur.reader?.label ?? "", s, width, readerFontBase * s);
+  // The group (glyph, gap, label) centres under the files it reads, clamped to the box.
+  const readXs = (cur.reader?.files ?? []).map((id) => Sc.get(id)?.x).filter((x): x is number => x !== undefined);
+  const readCx = readXs.length ? readXs.reduce((a, b) => a + b, 0) / readXs.length : width / 2;
+  const groupLeft = Math.max(0, Math.min(width - RL.groupW, readCx - RL.groupW / 2));
+  const readerGlyph = { x: groupLeft + RL.glyph / 2, y: readerY + G.readerH * 0.5 };
+
+  // ---- log box: a step `log: null` fades it out ----
+  const LOG_FADE = 10;
+  const logOpacity = cur.logOn ? 1 : prev.logOn && si >= 0 ? 1 - progress(frame, stepF, LOG_FADE) : 0;
 
   const fs = (text: string, max: number, room: number, glyph = 0.62) => Math.min(max, room / Math.max(1, text.length * glyph));
 
   return (
     <div style={{ position: "absolute", inset: 0 }}>
-      <StepCaption steps={steps} starts={starts} frame={frame} s={s} top={top} height={G.capH - 30 * s} width={width} />
+      <StepCaption steps={steps} starts={starts} frame={frame} s={capS} top={top} height={G.capH - 30 * s} width={width} />
       <div
         style={{
           position: "absolute",
@@ -453,7 +486,7 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
             style={{
               position: "absolute",
               left: spanL,
-              top: filesY + G.tileH + G.labelH - 6 * s,
+              top: filesY + G.tileH + G.labelH + (C ? 8 : -6) * s,
               opacity: progress(frame, tagsAt, 8),
               ...tagStyle(s, colors.textMuted),
             }}
@@ -478,19 +511,32 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
               <div style={{ display: "flex", justifyContent: "center", height: G.tileH }}>
                 <FileGlyph w={tileW} h={G.tileH} stripes={f.stripes ?? 3} s={s} glow={read} />
               </div>
-              <div
-                style={{
-                  textAlign: "center",
-                  marginTop: 8 * s,
-                  fontFamily: fonts.code,
-                  fontWeight: 700,
-                  fontSize: fs(f.label, 26 * s, slotW - 8 * s),
-                  color: colors.text,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {f.label}
-              </div>
+              {C ? (
+                (() => {
+                  const tl = tileLabel(f.label, slotW, s);
+                  return (
+                    <div style={{ textAlign: "center", marginTop: 8 * s, fontFamily: fonts.code, fontWeight: 700, fontSize: tl.fs, lineHeight: 1.12, color: colors.text, whiteSpace: "nowrap" }}>
+                      {tl.lines.map((ln, k) => (
+                        <div key={k}>{ln}</div>
+                      ))}
+                    </div>
+                  );
+                })()
+              ) : (
+                <div
+                  style={{
+                    textAlign: "center",
+                    marginTop: 8 * s,
+                    fontFamily: fonts.code,
+                    fontWeight: 700,
+                    fontSize: fs(f.label, 26 * s, slotW - 8 * s),
+                    color: colors.text,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {f.label}
+                </div>
+              )}
               {f.sublabel ? (
                 <div style={{ textAlign: "center", fontFamily: fonts.code, fontSize: fs(f.sublabel, 21 * s, slotW - 8 * s), color: colors.textMuted, whiteSpace: "nowrap" }}>
                   {f.sublabel}
@@ -528,7 +574,7 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
             />
           </svg>
           <div style={{ position: "absolute", left: 32 * s, top: 26 * s, right: log ? layerW * 0.38 : 32 * s }}>
-            <div style={{ fontFamily: fonts.heading, fontWeight: 900, fontSize: fs(layer.label + (teaser ? " ?" : ""), 50 * s, layerW * (log ? 0.55 : 0.85), 0.7), color: colors.text, whiteSpace: "nowrap" }}>
+            <div style={{ fontFamily: fonts.heading, fontWeight: 900, fontSize: fs(layer.label + (teaser ? " ?" : ""), 50 * (C ? Math.min(s, 1.3 * s0) : s), layerW * (log ? 0.55 : 0.85), 0.7), color: colors.text, whiteSpace: "nowrap" }}>
               {layer.label}
               {teaser ? (
                 <span
@@ -547,10 +593,12 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
               <div style={{ fontFamily: fonts.body, fontWeight: 600, fontSize: 28 * s, lineHeight: 1.25, color: colors.textMuted, marginTop: 6 * s }}>{layer.sublabel}</div>
             ) : null}
           </div>
-          {log ? (
+          {log && logOpacity > 0 ? (
             <div
               style={{
                 position: "absolute",
+                opacity: logOpacity,
+                transform: `scale(${0.9 + 0.1 * logOpacity})`,
                 right: 22 * s,
                 top: 20 * s,
                 width: layerW * 0.34,
@@ -628,22 +676,26 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
         {/* Reader */}
         {cur.reader && readerP > 0 ? (
           <div style={{ position: "absolute", left: 0, top: readerY, width, height: G.readerH, transform: `translateX(${(1 - readerP) * (140 * s)}px)`, opacity: readerP }}>
-            <svg width={60 * s} height={60 * s} style={{ position: "absolute", left: readerGlyph.x - 30 * s, top: readerGlyph.y - readerY - 30 * s }}>
-              <circle cx={26 * s} cy={26 * s} r={17 * s} fill={alpha(colors.accent, 0.15)} stroke={colors.accent} strokeWidth={5 * s} />
-              <line x1={39 * s} y1={39 * s} x2={54 * s} y2={54 * s} stroke={colors.accent} strokeWidth={7 * s} strokeLinecap="round" />
+            {/* Glyph left of the label; its drawing stays inside RL.glyph, so the gap is always clear. */}
+            <svg width={RL.glyph} height={RL.glyph} style={{ position: "absolute", left: groupLeft, top: readerGlyph.y - readerY - RL.glyph / 2, overflow: "visible" }}>
+              <circle cx={RL.glyph * 0.42} cy={RL.glyph * 0.42} r={RL.glyph * 0.28} fill={alpha(colors.accent, 0.15)} stroke={colors.accent} strokeWidth={RL.glyph * 0.08} />
+              <line x1={RL.glyph * 0.64} y1={RL.glyph * 0.64} x2={RL.glyph * 0.92} y2={RL.glyph * 0.92} stroke={colors.accent} strokeWidth={RL.glyph * 0.11} strokeLinecap="round" />
             </svg>
             <div
               style={{
                 position: "absolute",
-                right: width - readerGlyph.x + 44 * s,
-                top: readerGlyph.y - readerY - 22 * s,
-                maxWidth: width * 0.7,
+                left: groupLeft + RL.glyph + RL.gap,
+                top: 0,
+                width: RL.labelW,
+                height: G.readerH,
+                display: "flex",
+                alignItems: "center",
                 fontFamily: fonts.heading,
                 fontWeight: 800,
-                fontSize: 28 * s,
+                fontSize: RL.fs,
+                lineHeight: 1.15,
                 color: colors.accent,
-                textAlign: "right",
-                whiteSpace: "nowrap",
+                textAlign: "left",
               }}
             >
               {cur.reader.label}
@@ -704,6 +756,95 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
   );
 };
 
+/** Montserrat 800 average glyph width in em (estimate used to size the reader label box). */
+const HEADING_EM = 0.6;
+/** Smallest reader-label size in px (M4: readable at reel size). */
+const READER_MIN_FS = 30;
+/**
+ * Reader row: magnifier glyph, a clear gap (>= 16 px), then the label, wrapping to at most 2 lines.
+ * The font never drops below READER_MIN_FS; the label box is sized so the text wraps evenly.
+ */
+export const readerLayout = (label: string, s: number, width: number, base: number) => {
+  const glyph = 60 * s;
+  const gap = Math.max(16, 20 * s);
+  const maxW = Math.min(width - glyph - gap, width * 0.74);
+  const em = Math.max(1, label.length) * HEADING_EM;
+  let fs = Math.max(READER_MIN_FS, base);
+  // At most 2 lines: shrink (not below the minimum) if 2 lines of maxW cannot hold it.
+  if (em * fs > maxW * 1.85) fs = Math.max(READER_MIN_FS, (maxW * 1.85) / em);
+  const one = em * fs;
+  const lines = one > maxW ? 2 : 1;
+  const labelW = lines === 1 ? Math.min(maxW, one + 4) : Math.min(maxW, one / 2 + fs * 2);
+  return { glyph, gap, fs, lines, labelW, groupW: glyph + gap + labelW };
+};
+
+/** JetBrains Mono advance width in em. */
+const CODE_EM = 0.6;
+/** Minimum clear space between neighbouring tile filenames in fit "content" (px). */
+const LABEL_GAP = 28;
+/**
+ * Tile filename in fit "content": one line if it fits the slot minus LABEL_GAP at >= 26 px,
+ * otherwise split at the last "." (or "-", "_") into two lines under the tile.
+ */
+export const tileLabel = (label: string, slotW: number, s: number) => {
+  const room = slotW - LABEL_GAP;
+  const max = Math.min(32 * s, 40);
+  const one = Math.min(max, room / (Math.max(1, label.length) * CODE_EM));
+  if (one >= Math.min(26, max)) return { lines: [label], fs: one };
+  let cut = label.lastIndexOf(".");
+  if (cut <= 0) cut = Math.max(label.lastIndexOf("-"), label.lastIndexOf("_"));
+  if (cut <= 0) return { lines: [label], fs: one };
+  const lines = [label.slice(0, cut), label.slice(cut)];
+  const longest = Math.max(...lines.map((l) => l.length));
+  return { lines, fs: Math.min(max, room / (longest * CODE_EM)) };
+};
+
+/** Geometry for fit "content": scale so the diagram fills the box; optional `filesAt` drops the tile row. */
+export const fileLayerContentGeometry = (p: FileLayerProps, width: number, height: number, s0: number, perRow: number, nRows: number) => {
+  const teaser = !!p.teaser;
+  const steps = p.steps ?? [];
+  const hasCap = steps.some((st) => st.label || st.note);
+  const reserveCap = !teaser || hasCap;
+  const reserveRest = !teaser;
+  const build = (s: number) => {
+    const capS = Math.max(s, 32 / 26);
+    const capH = reserveCap ? 175 * capS : 30 * s;
+    const layerH = 200 * s;
+    const arrowH = 150 * s;
+    const slotW = width / perRow;
+    const tileW = Math.min(slotW * 0.8, 170 * s);
+    const tileH = Math.min(170 * s, tileW * 1.3);
+    const labelH = 2 * 1.12 * Math.min(32 * s, 40) + 14 * s;
+    const tagsH = reserveRest ? 96 * s : 0;
+    const rowH = tileH + labelH + tagsH;
+    const readerH = reserveRest ? 130 * s : 0;
+    const G = { s, capH, layerH, arrowH, tileH, labelH, tagsH, rowH, readerH, total: capH + layerH + arrowH + nRows * rowH + readerH };
+    return { G, capS, slotW, tileW };
+  };
+  // Fixed-point on s (the caption floor makes total non-linear); never grow past 1.6x.
+  let s = s0;
+  for (let k = 0; k < 4; k++) s = Math.min(1.6 * s0, s * (height / build(s).G.total));
+  const b = build(s);
+  const spare = Math.max(0, height - b.G.total);
+  // Default: a little air on top, the rest stretches the arrows (tile row sits low, nothing empty below).
+  let top = spare * 0.2;
+  let arrowH = b.G.arrowH + spare * 0.6;
+  if (p.filesAt !== undefined) {
+    const below = nRows * b.G.rowH + b.G.readerH;
+    const want = Math.max(0, Math.min(height - below, p.filesAt * height));
+    const above = want - (b.G.capH + b.G.layerH);
+    const minArrow = b.G.arrowH * 0.6;
+    if (above >= minArrow) {
+      top = Math.min(spare * 0.2, above - minArrow);
+      arrowH = above - top;
+    } else {
+      top = 0;
+      arrowH = Math.max(minArrow, above);
+    }
+  }
+  return { ...b, top, arrowH };
+};
+
 const tagStyle = (s: number, c: string): React.CSSProperties => ({
   padding: `${4 * s}px ${12 * s}px`,
   borderRadius: radius.chip,
@@ -751,6 +892,7 @@ export const fileLayerCues: CueFn<FileLayerProps> = (props, { fps, durationInFra
     if (st.addFiles?.length) cues.push({ frame: f, sound: "pop" });
     if (b.snapshot !== a.snapshot) cues.push({ frame: f, sound: "ding" });
     if (st.ghost) cues.push({ frame: f, sound: "swoosh", gain: 0.7 });
+    if (st.log === null && a.logOn) cues.push({ frame: f, sound: "click" });
     if (st.logEntry) cues.push({ frame: f, sound: "note", variant: Math.min(7, b.log.length) });
     (st.tagFiles ?? []).forEach((_, k) => cues.push({ frame: tagStart(i) + k * TAG_STAGGER, sound: "pop" }));
     if (st.dimFiles !== undefined) cues.push({ frame: f, sound: "click" });
