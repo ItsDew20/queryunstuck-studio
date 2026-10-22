@@ -4,7 +4,7 @@
   "title": "Designing a Clickstream Analytics Pipeline, End to End",
   "format": "longform",
   "pillar": "data-system-design",
-  "status": "scripted",
+  "status": "fact-checked",
   "audience_level": "intermediate",
   "hook": "Your dashboard says 4 clicks. There were 3.",
   "hook_options": [
@@ -146,6 +146,30 @@
       "agent": "scriptwriter",
       "action": "scripted",
       "note": "v2 script per creative.md: hook rank 1 'Your dashboard says 4 clicks. There were 3.'; 46 scenes (v01-v46), 540 s (9:00), 9 chapters with the creative's shapes and timings; badge 'ONE TABLE'. scenes[] replaced (component/props left for the visual-director); narration kept for every scene; 8 code_blocks unchanged (linked: v14->1, v19->2, v22/v23->3, v27->4, v29->5, v30->6, v36->7; block 0 backs the table rows on v01/v03/boards). Wording deviations from creative.md, all for length (60-char limit) or scoping: v13 split into two lines; v16 'ask how fresh first' instead of 'freshness picks the mode' (loop-1 heuristic fix); v20 line 2 scoped 'Spark: lateness in event time, not wall-clock delay'; v25 line 2 drops '(with watermark)' into a chip; v46 headline split over two lines. Lightning-round guesses use options 'true · false'. Earlier render/thumbnail/music/viewer fields are v1 and stale. v1 script kept under '## v1 (superseded)' in script.md."
+    },
+    {
+      "at": "2026-10-22T11:02:32+05:30",
+      "agent": "fact-checker",
+      "action": "fact-check-v2",
+      "note": "v2 script (46 scenes, 540 s) checked; factcheck.md rewritten for v2, v1 kept under '## v1 (superseded)'. VERDICT: FAIL. All 8 code blocks re-run (DuckDB 1.5.6), all match, verified true (block 7 needs_manual_check). Watermark arithmetic, v13 buckets, v22/v31 counts and v43-v44 'only' all confirmed against sources. Required: (1) v03 tag 6 'grows every day' -> 'not partitioned yet' (table holds one date); (2) v21 -> '✓ Spark: watermark = max event time − threshold' (rule 7); (3) v45 pipeline: remove the event_id-keyed sink in front of bronze (it would make bronze 8 rows, contradicting click 4); silver sublabel 'deduped on event_id, by event_date'. Added source: BigQuery querying-partitioned-tables. Status stays scripted."
+    },
+    {
+      "at": "2026-10-22T11:03:15+05:30",
+      "agent": "orchestrator",
+      "action": "fact-check fixes applied (v2 pass 1)",
+      "note": "Applied factcheck.md v2 rewordings verbatim: v03 tag 6 'not partitioned yet'; v21 'Spark: watermark = …' + narration; v45 flow Kafka → stream → bronze → silver → gold → tile with new sublabels and narration. Optional tag 3 'arrives 17 min 40 s late' taken. v20 beat now carries the no-drop constraint for the visual-director/QA. Status stays scripted until pass 2."
+    },
+    {
+      "at": "2026-10-22T11:04:27+05:30",
+      "agent": "fact-checker",
+      "action": "fact-check-v2-pass2",
+      "note": "Pass 2 VERDICT: FAIL. Pass 1 fixes verified in both files (v03 tags 3 and 6, v21, v45). on_screen_text and narration identical in spec.json and script.md for all 46 scenes; all 8 code blocks re-run and match. Remaining: (1) v34 narration was changed without a request and is missing a verb ('Silver not partitioned yet, ...') -> 'Debug this. Silver isn't partitioned yet, so this query reads every day. It filters on user_id. Which filter lets the engine skip days? Pause. The one on event_date.' in both files; (2) the v20 beat FACT-CHECK CONSTRAINT is in spec.json but missing from script.md. Status stays scripted."
+    },
+    {
+      "at": "2026-10-22T11:05:17+05:30",
+      "agent": "fact-checker",
+      "action": "fact-checked",
+      "note": "v2 pass 3 VERDICT: PASS. v34 narration and v20 script.md beat fixed; spec.json and script.md v2 identical on on_screen_text, narration and beat for all 46 scenes; no other changes since pass 2; all 8 code blocks re-run and match. Constraint for visual-director/QA: in the 2-min case event 6 is 'best effort', never shown dropped or struck."
     }
   ],
   "sources": [
@@ -202,6 +226,12 @@
       "url": "https://duckdb.org/docs/current/sql/statements/insert.html",
       "type": "primary",
       "accessed": "2026-10-17"
+    },
+    {
+      "claim": "BigQuery prunes only with a filter on the partitioning column (constant expression); dynamic values or OR with other columns prevent pruning; pruned partitions are not counted in bytes scanned",
+      "url": "https://docs.cloud.google.com/bigquery/docs/querying-partitioned-tables",
+      "type": "primary",
+      "accessed": "2026-10-22"
     }
   ],
   "scenes": [
@@ -231,7 +261,7 @@
       "id": "v03-problem-board",
       "chapter": "Cold open: 4 clicks, there were 3",
       "duration_sec": 9,
-      "beat": "Camera pulls back (0-0.6 s) to the compact table; tile 'clicks 4' stays; badge 'ONE TABLE' and counter 'fixed 0/6' top-left. Tags ① to ⑥ pop 1.2 s apart (pop, rising): ① on the user_id header '3 users, 1 stream: whose order?'; ② on the two time headers 'two clocks: which one counts?'; ③ on event 6 '17 min 40 s late'; ④ on the event 3 copy 'a retry: same event twice'; ⑤ on the tile 'dashboard says 4'; ⑥ on the table title 'grows every day'.",
+      "beat": "Camera pulls back (0-0.6 s) to the compact table; tile 'clicks 4' stays; badge 'ONE TABLE' and counter 'fixed 0/6' top-left. Tags ① to ⑥ pop 1.2 s apart (pop, rising): ① on the user_id header '3 users, 1 stream: whose order?'; ② on the two time headers 'two clocks: which one counts?'; ③ on event 6 'arrives 17 min 40 s late'; ④ on the event 3 copy 'a retry: same event twice'; ⑤ on the tile 'dashboard says 4'; ⑥ on the table title 'not partitioned yet'.",
       "on_screen_text": [
         "9 rows, 6 problems. Each chapter fixes one."
       ],
@@ -423,7 +453,7 @@
       "id": "v20-two-clocks",
       "chapter": "3. The 17-minute-late purchase",
       "duration_sec": 15,
-      "beat": "SIGNATURE. TimeAxis 09:00 → 09:22, lanes 'wall clock' and 'event time'. 0.5 s: bar 09:04:00 → 09:21:40 on the wall-clock lane, label '17 min 40 s' (computed). 2.5 s: strike (thud). 3.2 s: the bar slides to the event-time lane and shrinks to 09:04:00 → 09:06:40, label rolls to '2 min 40 s' (swoosh). 6 s: camera push-in. 7.5 s: line 'watermark 08:56:40' (10-min threshold); event 6 is inside → green 'guaranteed'. 10 s: line 'watermark 09:04:40' (2-min threshold); event 6 is past it → amber 'best effort'. 12 s: badge 'watermark moves only with newer events'.",
+      "beat": "SIGNATURE. TimeAxis 09:00 → 09:22, lanes 'wall clock' and 'event time'. 0.5 s: bar 09:04:00 → 09:21:40 on the wall-clock lane, label '17 min 40 s' (computed). 2.5 s: strike (thud). 3.2 s: the bar slides to the event-time lane and shrinks to 09:04:00 → 09:06:40, label rolls to '2 min 40 s' (swoosh). 6 s: camera push-in. 7.5 s: line 'watermark 08:56:40' (10-min threshold); event 6 is inside → green 'guaranteed'. 10 s: line 'watermark 09:04:40' (2-min threshold); event 6 is past it → amber 'best effort'. 12 s: badge 'watermark moves only with newer events'. FACT-CHECK CONSTRAINT: event 6 is never shown dropped or struck (in Spark the 09:00-09:10 window is still open at watermark 09:04:40, so it would still be counted); only its guarantee level changes.",
       "on_screen_text": [
         "17 min 40 s late on the clock. 2 min 40 s in event time.",
         "Spark: lateness in event time, not wall-clock delay",
@@ -437,9 +467,9 @@
       "duration_sec": 4,
       "beat": "Board scene: the compact 9-row table (problem-board layout) opens in the previous board's end state, badge 'ONE TABLE' then counter top-left. Tag ③ retags ✓ (ding); counter 2/6 → 3/6.",
       "on_screen_text": [
-        "✓ Watermark = max event time − threshold"
+        "✓ Spark: watermark = max event time − threshold"
       ],
-      "narration": "Fixed: watermark equals max event time minus threshold."
+      "narration": "Fixed: in Spark, watermark equals max event time minus threshold."
     },
     {
       "id": "v22-guess-retry",
@@ -588,7 +618,7 @@
         "WHERE user_id = 101",
         "Which filter lets the engine skip days?"
       ],
-      "narration": "Debug this. Silver grows every day, and this query reads every day. It filters on user_id. Which filter lets the engine skip days? Pause. The one on event_date."
+      "narration": "Debug this. Silver isn't partitioned yet, so this query reads every day. It filters on user_id. Which filter lets the engine skip days? Pause. The one on event_date."
     },
     {
       "id": "v35-partition-by-date",
@@ -709,11 +739,11 @@
       "id": "v45-click-tour",
       "chapter": "Recap",
       "duration_sec": 14,
-      "beat": "FlowGraph: Kafka → stream → idempotent sink → bronze → silver → gold → tile node. The click dot from v1's s00, built: the 'click' packet travels the whole pipeline, one hop per ~1.5 s; each node lights with its fix as its sublabel (Kafka 'key user_id' · stream 'event_time + watermark' · sink 'keyed on event_id' · bronze 'raw' · silver 'deduped, by event_date' · gold 'aggregated'). The tile rolls to 3 (ding). Loops back to the hook.",
+      "beat": "FlowGraph: Kafka → stream → bronze → silver → gold → tile node. The click dot from v1's s00, built: the 'click' packet travels the whole pipeline, one hop per ~1.5 s; each node lights with its fix as its sublabel (Kafka 'key user_id' · stream 'event_time + watermark' · bronze 'raw, as it arrived' · silver 'deduped on event_id, by event_date' · gold 'aggregated'). The tile rolls to 3 (ding). Loops back to the hook.",
       "on_screen_text": [
         "9 rows in. 3 clicks out."
       ],
-      "narration": "One click, the whole pipeline. Keyed by user_id, counted by event time, guarded by a watermark, written once, deduped in silver, aggregated in gold. Nine rows in, three clicks out."
+      "narration": "One click, the whole pipeline. Keyed by user_id, counted by event time, guarded by a watermark, kept raw in bronze, deduped on event_id in silver, aggregated in gold. Nine rows in, three clicks out."
     },
     {
       "id": "v46-cta",
