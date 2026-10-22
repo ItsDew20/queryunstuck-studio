@@ -179,7 +179,10 @@
               "GuessTimer",
               "StrikeSwap",
               "GroupCollapse",
-              "TimeAxis"
+              "TimeAxis",
+              "StorageLayout",
+              "FileLayer",
+              "TokenWindow"
             ]
           },
           "props": {

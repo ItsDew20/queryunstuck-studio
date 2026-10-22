@@ -16,7 +16,10 @@ export type ComponentName =
   | "GuessTimer"
   | "StrikeSwap"
   | "GroupCollapse"
-  | "TimeAxis";
+  | "TimeAxis"
+  | "StorageLayout"
+  | "FileLayer"
+  | "TokenWindow";
 
 export type CodeLang = "sql" | "python" | "dax" | "yaml" | "bash" | "text";
 
