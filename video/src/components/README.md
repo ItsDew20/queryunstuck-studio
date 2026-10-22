@@ -345,7 +345,8 @@ before the engine slows it down.
 ## Comparison
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `left`, `right` | `{title, points: string[], tone?}` | required | `tone`: `match` / `noMatch` / `active` |
+| `left`, `right` | `{title, points: string[], tone?, tag?, subtitle?}` | required | `tone`: `match` / `noMatch` / `active`; `tag` = small muted corner tag (e.g. "illustrative"); `subtitle` = muted line under the title |
+| `stamp` | `{text, at, tone?}` | – | Large glyph (e.g. "≠") drops 1.4× → 1× between the cards with a 2-frame shake; the gutter widens so it never covers text. `tone`: `noMatch` (default, `buzz`) or `active` (`pop`). Routed to the component via `OWN_PROPS` (not the scene `stamp` overlay) |
 | `verdict` | string | – | Accent line shown last |
 | `idle` | `"pulse" \| "none"` | `"none"` | After the last point/verdict, toned cards' glow and the verdict breathe |
 
