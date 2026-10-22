@@ -356,8 +356,19 @@ before the engine slows it down.
 | `headline` | string | – | Takeaway line |
 | `cta` | string | `"Follow for more"` | Chip |
 | `next` | string | – | "Next: …" teaser |
+| `series` | string | – | Accent-outline series chip above the headline (e.g. "N MUST-KNOW"), so each series ends its own way |
+| `variant` | `"standard" \| "recap"` | `"standard"` | `recap`: headline drawn on frame 0, a strip of step chips that light left → right, the `markStep` chip turning its tone, then the CTA (which then breathes); handle + tagline in a small footer |
+| `steps` | string[] (≤ 8) | – | Recap chips, e.g. `["FROM","WHERE","GROUP BY","HAVING","SELECT","ORDER BY","LIMIT"]` |
+| `markStep` | `{index, tone}` | – | Recap chip that turns `tone` after the strip lights |
 
-Always shows `brand.handle` and `brand.tagline`.
+Always shows `brand.handle` and `brand.tagline`. With `series` or `recap` the card also fits by height (landscape).
+
+| Sound | When |
+|---|---|
+| `outro` | frame 0 |
+| `note` (rising) | each recap chip lights (5 frames apart) |
+| `thud` / `ding` / `pop` | `markStep` turns noMatch / match / other |
+| `pop` | recap CTA |
 
 ---
 
