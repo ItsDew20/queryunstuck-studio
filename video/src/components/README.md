@@ -451,6 +451,7 @@ by column. Chips are coloured by column (`partitionPalette[col]`).
 | `tierLabels` | `[string, string]` | `["on disk", "in memory"]` | Lane labels, drawn once a step uses `tier` |
 | `steps` | `StorageStep[]` | `[]` | Cumulative, timed (`at`, negative = applied silently) |
 | `idle` | `"pulse" \| "none"` | `"pulse"` | Gentle chip wave + glow on read chips |
+| `fit` | `"box" \| "content"` | `"box"` | `"content"`: scales the diagram to fill the box (up to 1.6×), caption notes ≥ 32 px, and the strip wraps to 2 lines like text (line 2 starts under line 1) when that makes chips ≥ 1.3× wider. Still a function of `columns`, `rows` and the box only, so continuations line up (set it on both scenes) |
 
 `StorageStep`: `{ at?, label?, note?, layout?, header?: string | null, read?: (string|number)[] | null, tier?: "disk" | "memory" }`
 - `layout`: every chip arcs to its new slot (30 ms stagger, about 0.6 s). Rows get record dividers; columns get a bracket with the column name.
@@ -491,6 +492,8 @@ metadata layer above them, and pointer arrows from the current snapshot chip to 
 | `arrowDots` | number | `1` | Travelling dots per arrow (idle motion) |
 | `steps` | `FileLayerStep[]` | `[]` | Cumulative, timed |
 | `idle` | `"pulse" \| "none"` | `"pulse"` | Dots, marching dashes, tile bob |
+| `fit` | `"box" \| "content"` | `"box"` | `"content"`: the diagram scales to fill the box (tiles up to 1.6×), caption notes ≥ 32 px, filenames keep ≥ 28 px apart (a long name splits at its last `.` onto 2 lines under the tile). Caption, tag and reader rows are always reserved so continuation scenes line up (set `fit` on both); `teaser` scenes reserve only the layer and tiles |
+| `filesAt` | number (0–1) | – | With `fit: "content"`: top of the tile row as a fraction of the component's height (e.g. `0.6` = tiles in the lower part of a cover). Clamped so the rows below still fit |
 
 `FileLayerStep`: `{ at?, label?, note?, addFiles?, snapshot?, ghost?: {snapshot, label}, logEntry?, log?: null, tagFiles?: {id, text}[], dimFiles?: string[] | null, reader?: {label, files} | null, annotations?: {target: "layer" | fileId, text, side?}[], focus?: "layer" | "files" | null }`
 - **`snapshot` = atomic swap:** the whole arrow set is replaced in one frame (no draw-in, no stagger), the layer flashes solid accent and the snapshot chip bumps. Frame `at·fps − 1` shows the old set, frame `at·fps` the new one.

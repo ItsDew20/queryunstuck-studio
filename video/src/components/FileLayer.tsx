@@ -66,6 +66,18 @@ export interface FileLayerProps {
   /** Travelling dots per pointer arrow (default 1, 0 = none). */
   arrowDots?: number;
   idle?: "pulse" | "none";
+  /**
+   * "box" (default): v1 sizing. "content": the diagram scales to fill the box (tiles up to 1.6x),
+   * step captions use notes >= 32 px, tile filenames keep >= 28 px apart (wrapping at "." under the
+   * tile when needed). Captions, tags and the reader row are always reserved (so continuation scenes
+   * line up), except in `teaser` mode where only the layer and tiles are laid out.
+   */
+  fit?: "box" | "content";
+  /**
+   * With `fit: "content"`: top of the tile row as a fraction (0-1) of the component's height, e.g.
+   * 0.6 puts the tiles in the lower part of a cover frame. Clamped so everything below still fits.
+   */
+  filesAt?: number;
 }
 
 const DROP_FRAMES = 21;
@@ -200,6 +212,8 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
   // ---- geometry (design units x s, fitted to the box) ----
   const perRow = Math.min(5, Math.max(1, Math.ceil(files.length / Math.ceil(files.length / 5))));
   const nRows = Math.ceil(files.length / perRow);
+  const content = (props.fit ?? "box") === "content";
+  const C = content ? fileLayerContentGeometry(props, width, height, s0, perRow, nRows) : null;
   const sizes = (s: number) => {
     const capH = 170 * s;
     const layerH = 200 * s;
@@ -211,17 +225,19 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
     const readerH = 110 * s;
     return { s, capH, layerH, arrowH, tileH, labelH, tagsH, rowH, readerH, total: capH + layerH + arrowH + nRows * rowH + readerH };
   };
-  let G = sizes(s0);
-  if (G.total > height) G = sizes(s0 * (height / G.total));
+  let G = C ? C.G : sizes(s0);
+  if (!C && G.total > height) G = sizes(s0 * (height / G.total));
   const s = G.s;
-  const spare = Math.max(0, height - G.total);
-  const top = spare * 0.15;
-  const arrowH = G.arrowH + spare * 0.55;
+  const spare = C ? 0 : Math.max(0, height - G.total);
+  const top = C ? C.top : spare * 0.15;
+  const arrowH = C ? C.arrowH : G.arrowH + spare * 0.55;
   const layerY = top + G.capH;
   const filesY = layerY + G.layerH + arrowH;
   const readerY = filesY + nRows * G.rowH;
-  const slotW = Math.min(width / perRow, 280 * s);
-  const tileW = Math.min(slotW * 0.72, 170 * s);
+  const slotW = C ? C.slotW : Math.min(width / perRow, 280 * s);
+  const tileW = C ? C.tileW : Math.min(slotW * 0.72, 170 * s);
+  /** Caption scale: content mode keeps the note (26 * capS) at >= 32 px. */
+  const capS = C ? C.capS : s;
 
   /** Slot centre x and row top for every visible file in a given visible set. */
   const slotsFor = (visible: string[]) => {
@@ -253,7 +269,7 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
   const layerW = Math.min(width * 0.9, Math.max(spanR - spanL + 80 * s, 760 * s));
   const layerX = (width - layerW) / 2;
 
-  const readerFontBase = 30;
+  const readerFontBase = C ? 32 : 30;
 
   // ---- layer drop ----
   const drop = Math.min(arrowH * 1.1, layerY + 20 * s);
@@ -340,7 +356,7 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
 
   return (
     <div style={{ position: "absolute", inset: 0 }}>
-      <StepCaption steps={steps} starts={starts} frame={frame} s={s} top={top} height={G.capH - 30 * s} width={width} />
+      <StepCaption steps={steps} starts={starts} frame={frame} s={capS} top={top} height={G.capH - 30 * s} width={width} />
       <div
         style={{
           position: "absolute",
@@ -470,7 +486,7 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
             style={{
               position: "absolute",
               left: spanL,
-              top: filesY + G.tileH + G.labelH - 6 * s,
+              top: filesY + G.tileH + G.labelH + (C ? 8 : -6) * s,
               opacity: progress(frame, tagsAt, 8),
               ...tagStyle(s, colors.textMuted),
             }}
@@ -495,19 +511,32 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
               <div style={{ display: "flex", justifyContent: "center", height: G.tileH }}>
                 <FileGlyph w={tileW} h={G.tileH} stripes={f.stripes ?? 3} s={s} glow={read} />
               </div>
-              <div
-                style={{
-                  textAlign: "center",
-                  marginTop: 8 * s,
-                  fontFamily: fonts.code,
-                  fontWeight: 700,
-                  fontSize: fs(f.label, 26 * s, slotW - 8 * s),
-                  color: colors.text,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {f.label}
-              </div>
+              {C ? (
+                (() => {
+                  const tl = tileLabel(f.label, slotW, s);
+                  return (
+                    <div style={{ textAlign: "center", marginTop: 8 * s, fontFamily: fonts.code, fontWeight: 700, fontSize: tl.fs, lineHeight: 1.12, color: colors.text, whiteSpace: "nowrap" }}>
+                      {tl.lines.map((ln, k) => (
+                        <div key={k}>{ln}</div>
+                      ))}
+                    </div>
+                  );
+                })()
+              ) : (
+                <div
+                  style={{
+                    textAlign: "center",
+                    marginTop: 8 * s,
+                    fontFamily: fonts.code,
+                    fontWeight: 700,
+                    fontSize: fs(f.label, 26 * s, slotW - 8 * s),
+                    color: colors.text,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {f.label}
+                </div>
+              )}
               {f.sublabel ? (
                 <div style={{ textAlign: "center", fontFamily: fonts.code, fontSize: fs(f.sublabel, 21 * s, slotW - 8 * s), color: colors.textMuted, whiteSpace: "nowrap" }}>
                   {f.sublabel}
@@ -545,7 +574,7 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
             />
           </svg>
           <div style={{ position: "absolute", left: 32 * s, top: 26 * s, right: log ? layerW * 0.38 : 32 * s }}>
-            <div style={{ fontFamily: fonts.heading, fontWeight: 900, fontSize: fs(layer.label + (teaser ? " ?" : ""), 50 * s, layerW * (log ? 0.55 : 0.85), 0.7), color: colors.text, whiteSpace: "nowrap" }}>
+            <div style={{ fontFamily: fonts.heading, fontWeight: 900, fontSize: fs(layer.label + (teaser ? " ?" : ""), 50 * (C ? Math.min(s, 1.3 * s0) : s), layerW * (log ? 0.55 : 0.85), 0.7), color: colors.text, whiteSpace: "nowrap" }}>
               {layer.label}
               {teaser ? (
                 <span
@@ -747,6 +776,73 @@ export const readerLayout = (label: string, s: number, width: number, base: numb
   const lines = one > maxW ? 2 : 1;
   const labelW = lines === 1 ? Math.min(maxW, one + 4) : Math.min(maxW, one / 2 + fs * 2);
   return { glyph, gap, fs, lines, labelW, groupW: glyph + gap + labelW };
+};
+
+/** JetBrains Mono advance width in em. */
+const CODE_EM = 0.6;
+/** Minimum clear space between neighbouring tile filenames in fit "content" (px). */
+const LABEL_GAP = 28;
+/**
+ * Tile filename in fit "content": one line if it fits the slot minus LABEL_GAP at >= 26 px,
+ * otherwise split at the last "." (or "-", "_") into two lines under the tile.
+ */
+export const tileLabel = (label: string, slotW: number, s: number) => {
+  const room = slotW - LABEL_GAP;
+  const max = Math.min(32 * s, 40);
+  const one = Math.min(max, room / (Math.max(1, label.length) * CODE_EM));
+  if (one >= Math.min(26, max)) return { lines: [label], fs: one };
+  let cut = label.lastIndexOf(".");
+  if (cut <= 0) cut = Math.max(label.lastIndexOf("-"), label.lastIndexOf("_"));
+  if (cut <= 0) return { lines: [label], fs: one };
+  const lines = [label.slice(0, cut), label.slice(cut)];
+  const longest = Math.max(...lines.map((l) => l.length));
+  return { lines, fs: Math.min(max, room / (longest * CODE_EM)) };
+};
+
+/** Geometry for fit "content": scale so the diagram fills the box; optional `filesAt` drops the tile row. */
+export const fileLayerContentGeometry = (p: FileLayerProps, width: number, height: number, s0: number, perRow: number, nRows: number) => {
+  const teaser = !!p.teaser;
+  const steps = p.steps ?? [];
+  const hasCap = steps.some((st) => st.label || st.note);
+  const reserveCap = !teaser || hasCap;
+  const reserveRest = !teaser;
+  const build = (s: number) => {
+    const capS = Math.max(s, 32 / 26);
+    const capH = reserveCap ? 175 * capS : 30 * s;
+    const layerH = 200 * s;
+    const arrowH = 150 * s;
+    const slotW = width / perRow;
+    const tileW = Math.min(slotW * 0.8, 170 * s);
+    const tileH = Math.min(170 * s, tileW * 1.3);
+    const labelH = 2 * 1.12 * Math.min(32 * s, 40) + 14 * s;
+    const tagsH = reserveRest ? 96 * s : 0;
+    const rowH = tileH + labelH + tagsH;
+    const readerH = reserveRest ? 130 * s : 0;
+    const G = { s, capH, layerH, arrowH, tileH, labelH, tagsH, rowH, readerH, total: capH + layerH + arrowH + nRows * rowH + readerH };
+    return { G, capS, slotW, tileW };
+  };
+  // Fixed-point on s (the caption floor makes total non-linear); never grow past 1.6x.
+  let s = s0;
+  for (let k = 0; k < 4; k++) s = Math.min(1.6 * s0, s * (height / build(s).G.total));
+  const b = build(s);
+  const spare = Math.max(0, height - b.G.total);
+  // Default: a little air on top, the rest stretches the arrows (tile row sits low, nothing empty below).
+  let top = spare * 0.2;
+  let arrowH = b.G.arrowH + spare * 0.6;
+  if (p.filesAt !== undefined) {
+    const below = nRows * b.G.rowH + b.G.readerH;
+    const want = Math.max(0, Math.min(height - below, p.filesAt * height));
+    const above = want - (b.G.capH + b.G.layerH);
+    const minArrow = b.G.arrowH * 0.6;
+    if (above >= minArrow) {
+      top = Math.min(spare * 0.2, above - minArrow);
+      arrowH = above - top;
+    } else {
+      top = 0;
+      arrowH = Math.max(minArrow, above);
+    }
+  }
+  return { ...b, top, arrowH };
 };
 
 const tagStyle = (s: number, c: string): React.CSSProperties => ({
