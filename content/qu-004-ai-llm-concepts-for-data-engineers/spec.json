@@ -4,7 +4,7 @@
   "title": "15 Must-Know AI/LLM Concepts for Data Engineers",
   "format": "reel-list",
   "pillar": "ai-ml",
-  "status": "fact-checked",
+  "status": "storyboarded",
   "audience_level": "intermediate",
   "hook": "Temperature 0 can still give different answers.",
   "hook_options": [
@@ -139,6 +139,18 @@
       "agent": "fact-checker",
       "action": "fact-checked v2 pass 2: PASS",
       "note": "Verified orchestrator fixes: N3 verdict 'Same input. Output can differ.' (script.md component copy; not in on_screen_text/carousel); N1 chip 'Per Anthropic and Google Cloud docs' supported by Anthropic glossary + Google Cloud Vertex AI parameters page in sources[]; s3 narration 'closest match'. No other on-screen changes. Non-blocking: stale accuracy note in script.md, old wording in creative.md, carousel.urls 5 for 8 slides. Status -> fact-checked."
+    },
+    {
+      "at": "2026-10-22T12:43:29+05:30",
+      "agent": "visual-director",
+      "action": "storyboarded v2",
+      "note": "s1 Comparison (stamp, badge+counter); s2-s3 FlowGraph two-lane snake map (fullBleed, camera, packets, spotlight 1-5); s4-s5 TokenWindow (spotlight 6-9); s6 FlowGraph (strike, gate badges, evals, RAG bracket, off-path nodes; spotlight 10-15); s7 ListCard groups/sweep, cut ending. Titles added to s4/s5 on_screen_text[0] ('Retrieve and build the prompt', 'Generate and check', fact-checked group headings). Carousel slide 3 now kind scene (map without Tool calling/Fine-tuning: 6 rows do not fit the slide). Stats: 53 events, 106/min, max gap 1.5 s, max same-component run 2."
+    },
+    {
+      "at": "2026-10-22T18:42:15+05:30",
+      "agent": "creative-director",
+      "action": "storyboard audit v2",
+      "note": "13 must-fix before panel preview (creative.md § Storyboard audit): composer re-score (pulse, sync off; first motion currently ~0.6 s, grid moves scene/spotlight timing); cover fill; counter regress 15->14 and one counter style; 'ANN search' label only from s3; lane labels off graph; packet chips over node labels; s6 camera/badge clipping; strike the wrong value not 'Answer'; bracket/ANN overlap; numbered pins + bigger map; stamped payoff headline; TokenWindow mid-word wrap; carousel map adds Tool calling/Fine-tuning row. Engine needs E1-E13 for the animator. Status stays storyboarded."
     }
   ],
   "sources": [
@@ -297,7 +309,43 @@
         "Per Anthropic and Google Cloud docs",
         "One question. 15 AI terms."
       ],
-      "narration": "Temperature zero can still give you different answers. Here's one question, and fifteen AI terms."
+      "narration": "Temperature zero can still give you different answers. Here's one question, and fifteen AI terms.",
+      "component": "Comparison",
+      "props": {
+        "startAt": 0.9,
+        "idle": "pulse",
+        "left": {
+          "title": "Run 1",
+          "subtitle": "Same prompt · temperature 0",
+          "points": [
+            "Refunds take 5 business days."
+          ],
+          "tag": "illustrative"
+        },
+        "right": {
+          "title": "Run 2",
+          "subtitle": "Same prompt · temperature 0",
+          "points": [
+            "Refunds are processed within 5 business days."
+          ],
+          "tag": "illustrative"
+        },
+        "stamp": {
+          "text": "≠",
+          "at": 1.2,
+          "tone": "noMatch"
+        },
+        "verdict": "Same input. Output can differ.",
+        "lineAt": [
+          0.0,
+          1.6
+        ],
+        "badge": "15 MUST-KNOW",
+        "counter": {
+          "value": 0,
+          "total": 15
+        }
+      }
     },
     {
       "id": "s2-ingest",
@@ -309,7 +357,224 @@
         "2. Embedding: a vector of numbers for meaning",
         "3. Vector index: structure for fast similarity search"
       ],
-      "narration": "Before anyone asks, your docs are chunked, embedded and indexed."
+      "narration": "Before anyone asks, your docs are chunked, embedded and indexed.",
+      "component": "FlowGraph",
+      "props": {
+        "reveal": "steps",
+        "nodes": [
+          {
+            "id": "docs",
+            "label": "Docs",
+            "x": 0.1,
+            "y": 0,
+            "icon": "doc"
+          },
+          {
+            "id": "chunking",
+            "label": "Chunking",
+            "x": 0.9,
+            "y": 0,
+            "icon": "chunks"
+          },
+          {
+            "id": "embedding",
+            "label": "Embedding",
+            "x": 0.1,
+            "y": 0.18,
+            "icon": "vector"
+          },
+          {
+            "id": "question",
+            "label": "Question",
+            "x": 0.9,
+            "y": 0.18,
+            "icon": "question"
+          },
+          {
+            "id": "index",
+            "label": "Vector index",
+            "x": 0.9,
+            "y": 0.45,
+            "icon": "index"
+          },
+          {
+            "id": "chunk",
+            "label": "Top chunk",
+            "x": 0.1,
+            "y": 0.45,
+            "icon": "chunks"
+          },
+          {
+            "id": "prompt",
+            "label": "Prompt",
+            "x": 0.9,
+            "y": 0.63,
+            "icon": "doc"
+          },
+          {
+            "id": "model",
+            "label": "Model",
+            "x": 0.1,
+            "y": 0.63,
+            "icon": "model"
+          },
+          {
+            "id": "answer",
+            "label": "Answer",
+            "x": 0.9,
+            "y": 0.81,
+            "icon": "answer"
+          },
+          {
+            "id": "evals",
+            "label": "Evals",
+            "x": 0.1,
+            "y": 0.81,
+            "icon": "test",
+            "style": "dashed",
+            "hidden": true,
+            "sublabel": "expected 5 business days"
+          },
+          {
+            "id": "tool",
+            "label": "Tool calling",
+            "x": 0.1,
+            "y": 1,
+            "icon": "task",
+            "style": "dashed",
+            "hidden": true
+          },
+          {
+            "id": "ft",
+            "label": "Fine-tuning",
+            "x": 0.9,
+            "y": 1,
+            "icon": "disk",
+            "style": "dashed",
+            "hidden": true
+          }
+        ],
+        "edges": [
+          {
+            "from": "docs",
+            "to": "chunking",
+            "dots": 0
+          },
+          {
+            "from": "chunking",
+            "to": "embedding",
+            "dots": 0
+          },
+          {
+            "from": "question",
+            "to": "embedding",
+            "dots": 0
+          },
+          {
+            "from": "embedding",
+            "to": "index",
+            "dots": 0,
+            "label": "ANN search"
+          },
+          {
+            "from": "index",
+            "to": "chunk",
+            "dots": 0
+          },
+          {
+            "from": "chunk",
+            "to": "prompt",
+            "dots": 0
+          },
+          {
+            "from": "prompt",
+            "to": "model",
+            "dots": 0
+          },
+          {
+            "from": "model",
+            "to": "answer",
+            "dots": 0
+          },
+          {
+            "from": "answer",
+            "to": "evals",
+            "dots": 0,
+            "style": "dashed"
+          }
+        ],
+        "steps": [
+          {
+            "at": -1,
+            "camera": {
+              "x": 0.5,
+              "y": 0.3,
+              "zoom": 1.15
+            }
+          },
+          {
+            "at": 0.4,
+            "light": [
+              "docs"
+            ],
+            "packet": {
+              "label": "doc",
+              "path": [
+                "docs",
+                "chunking"
+              ],
+              "colorIndex": 0
+            }
+          },
+          {
+            "at": 1.5,
+            "packet": {
+              "label": "chunk",
+              "path": [
+                "chunking",
+                "embedding"
+              ],
+              "colorIndex": 0
+            }
+          },
+          {
+            "at": 2.7,
+            "packet": {
+              "label": "vector",
+              "path": [
+                "embedding",
+                "index"
+              ],
+              "colorIndex": 1
+            }
+          }
+        ],
+        "layout": "fullBleed",
+        "spotlight": {
+          "total": 15,
+          "badge": "15 MUST-KNOW",
+          "items": [
+            {
+              "at": 0.4,
+              "n": 1,
+              "term": "Chunking",
+              "def": "split docs into retrievable pieces"
+            },
+            {
+              "at": 1.6,
+              "n": 2,
+              "term": "Embedding",
+              "def": "a vector of numbers for meaning"
+            },
+            {
+              "at": 2.8,
+              "n": 3,
+              "term": "Vector index",
+              "def": "structure for fast similarity search"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "s3-retrieve",
@@ -320,27 +585,400 @@
         "4. ANN search: approximate; trades recall for speed",
         "5. Cosine similarity: how closely two vectors align"
       ],
-      "narration": "Then a question arrives. It's embedded too, and the index finds the closest match."
+      "narration": "Then a question arrives. It's embedded too, and the index finds the closest match.",
+      "component": "FlowGraph",
+      "props": {
+        "reveal": "steps",
+        "nodes": [
+          {
+            "id": "docs",
+            "label": "Docs",
+            "x": 0.1,
+            "y": 0,
+            "icon": "doc"
+          },
+          {
+            "id": "chunking",
+            "label": "Chunking",
+            "x": 0.9,
+            "y": 0,
+            "icon": "chunks"
+          },
+          {
+            "id": "embedding",
+            "label": "Embedding",
+            "x": 0.1,
+            "y": 0.18,
+            "icon": "vector"
+          },
+          {
+            "id": "question",
+            "label": "Question",
+            "x": 0.9,
+            "y": 0.18,
+            "icon": "question"
+          },
+          {
+            "id": "index",
+            "label": "Vector index",
+            "x": 0.9,
+            "y": 0.45,
+            "icon": "index"
+          },
+          {
+            "id": "chunk",
+            "label": "Top chunk",
+            "x": 0.1,
+            "y": 0.45,
+            "icon": "chunks"
+          },
+          {
+            "id": "prompt",
+            "label": "Prompt",
+            "x": 0.9,
+            "y": 0.63,
+            "icon": "doc"
+          },
+          {
+            "id": "model",
+            "label": "Model",
+            "x": 0.1,
+            "y": 0.63,
+            "icon": "model"
+          },
+          {
+            "id": "answer",
+            "label": "Answer",
+            "x": 0.9,
+            "y": 0.81,
+            "icon": "answer"
+          },
+          {
+            "id": "evals",
+            "label": "Evals",
+            "x": 0.1,
+            "y": 0.81,
+            "icon": "test",
+            "style": "dashed",
+            "hidden": true,
+            "sublabel": "expected 5 business days"
+          },
+          {
+            "id": "tool",
+            "label": "Tool calling",
+            "x": 0.1,
+            "y": 1,
+            "icon": "task",
+            "style": "dashed",
+            "hidden": true
+          },
+          {
+            "id": "ft",
+            "label": "Fine-tuning",
+            "x": 0.9,
+            "y": 1,
+            "icon": "disk",
+            "style": "dashed",
+            "hidden": true
+          }
+        ],
+        "edges": [
+          {
+            "from": "docs",
+            "to": "chunking",
+            "dots": 0
+          },
+          {
+            "from": "chunking",
+            "to": "embedding",
+            "dots": 0
+          },
+          {
+            "from": "question",
+            "to": "embedding",
+            "dots": 0
+          },
+          {
+            "from": "embedding",
+            "to": "index",
+            "dots": 0,
+            "label": "ANN search"
+          },
+          {
+            "from": "index",
+            "to": "chunk",
+            "dots": 0
+          },
+          {
+            "from": "chunk",
+            "to": "prompt",
+            "dots": 0
+          },
+          {
+            "from": "prompt",
+            "to": "model",
+            "dots": 0
+          },
+          {
+            "from": "model",
+            "to": "answer",
+            "dots": 0
+          },
+          {
+            "from": "answer",
+            "to": "evals",
+            "dots": 0,
+            "style": "dashed"
+          }
+        ],
+        "steps": [
+          {
+            "at": -1,
+            "light": [
+              "docs",
+              "docs>chunking",
+              "chunking",
+              "chunking>embedding",
+              "embedding",
+              "embedding>index",
+              "index"
+            ],
+            "camera": {
+              "x": 0.5,
+              "y": 0.3,
+              "zoom": 1.15
+            }
+          },
+          {
+            "at": 0.0,
+            "camera": {
+              "x": 0.5,
+              "y": 0.42,
+              "zoom": 1.15
+            }
+          },
+          {
+            "at": 0.2,
+            "light": [
+              "question"
+            ],
+            "packet": {
+              "label": "How long do refunds take?",
+              "path": [
+                "question",
+                "embedding",
+                "index"
+              ],
+              "colorIndex": "active"
+            }
+          },
+          {
+            "at": 2.2,
+            "packet": {
+              "label": "…within 5 business days.",
+              "path": [
+                "index",
+                "chunk"
+              ],
+              "colorIndex": 3
+            },
+            "tone": {
+              "chunk": "match"
+            }
+          }
+        ],
+        "layout": "fullBleed",
+        "spotlight": {
+          "total": 15,
+          "badge": "15 MUST-KNOW",
+          "items": [
+            {
+              "at": 1.0,
+              "n": 4,
+              "term": "ANN search",
+              "def": "approximate; trades recall for speed"
+            },
+            {
+              "at": 2.4,
+              "n": 5,
+              "term": "Cosine similarity",
+              "def": "how closely two vectors align"
+            }
+          ]
+        },
+        "badges": [
+          {
+            "target": "embedding",
+            "text": "Same embedding model as the docs",
+            "at": 0.9
+          }
+        ]
+      }
     },
     {
       "id": "s4-prompt",
       "duration_sec": 4.4,
       "beat": "Reveal 1, building the prompt: instructions + question + chunk stack into a Prompt (6), it shatters into uneven tokens (7), tokens fill the context window with the answer segment reserved (8)",
       "on_screen_text": [
+        "Retrieve and build the prompt",
         "6. Prompt: the instructions and data you send",
         "7. Token: a chunk of text the model reads",
         "8. Context window: max tokens per request, output included"
       ],
-      "narration": "That becomes the prompt, split into tokens, inside a context window that has to fit the answer too."
+      "narration": "That becomes the prompt, split into tokens, inside a context window that has to fit the answer too.",
+      "component": "TokenWindow",
+      "props": {
+        "parts": [
+          {
+            "label": "Instructions",
+            "text": "Answer from the retrieved chunk.",
+            "colorIndex": 2
+          },
+          {
+            "label": "Question",
+            "text": "How long do refunds take?",
+            "colorIndex": 4
+          },
+          {
+            "label": "Retrieved chunk",
+            "text": "Refunds are processed within 5 business days.",
+            "colorIndex": 0
+          }
+        ],
+        "window": {
+          "label": "Context window",
+          "capacity": 40,
+          "reservedLabel": "The answer counts too"
+        },
+        "output": {
+          "tiles": 8,
+          "texts": [
+            "Refunds take 5 business days.",
+            "Refunds are processed within 5 business days."
+          ]
+        },
+        "dial": {
+          "label": "Temperature",
+          "value": 0,
+          "min": 0,
+          "max": 1
+        },
+        "steps": [
+          {
+            "at": 0.4,
+            "phase": "assemble"
+          },
+          {
+            "at": 1.6,
+            "phase": "tokenize"
+          },
+          {
+            "at": 2.9,
+            "phase": "fill"
+          }
+        ],
+        "idle": "pulse",
+        "spotlight": {
+          "total": 15,
+          "badge": "15 MUST-KNOW",
+          "items": [
+            {
+              "at": 0.4,
+              "n": 6,
+              "term": "Prompt",
+              "def": "the instructions and data you send"
+            },
+            {
+              "at": 1.6,
+              "n": 7,
+              "term": "Token",
+              "def": "a chunk of text the model reads",
+              "note": "Splits vary by model"
+            },
+            {
+              "at": 2.9,
+              "n": 8,
+              "term": "Context window",
+              "def": "max tokens per request, output included"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "s5-generate",
       "duration_sec": 4.0,
       "beat": "Payoff of the hook: temperature dial to 0 (9), answer tiles fill the reserved segment, answer toggles between the hook's two wordings with ≠",
       "on_screen_text": [
+        "Generate and check",
         "9. Temperature: controls randomness; 0 can still vary"
       ],
-      "narration": "Temperature zero. Same prompt, and the wording can still change."
+      "narration": "Temperature zero. Same prompt, and the wording can still change.",
+      "component": "TokenWindow",
+      "props": {
+        "parts": [
+          {
+            "label": "Instructions",
+            "text": "Answer from the retrieved chunk.",
+            "colorIndex": 2
+          },
+          {
+            "label": "Question",
+            "text": "How long do refunds take?",
+            "colorIndex": 4
+          },
+          {
+            "label": "Retrieved chunk",
+            "text": "Refunds are processed within 5 business days.",
+            "colorIndex": 0
+          }
+        ],
+        "window": {
+          "label": "Context window",
+          "capacity": 40,
+          "reservedLabel": "The answer counts too"
+        },
+        "output": {
+          "tiles": 8,
+          "texts": [
+            "Refunds take 5 business days.",
+            "Refunds are processed within 5 business days."
+          ]
+        },
+        "dial": {
+          "label": "Temperature",
+          "value": 0,
+          "min": 0,
+          "max": 1
+        },
+        "steps": [
+          {
+            "at": -1,
+            "phase": "fill"
+          },
+          {
+            "at": 0.2,
+            "phase": "generate"
+          },
+          {
+            "at": 2.2,
+            "phase": "alternate"
+          }
+        ],
+        "idle": "pulse",
+        "spotlight": {
+          "total": 15,
+          "badge": "15 MUST-KNOW",
+          "items": [
+            {
+              "at": 0.2,
+              "n": 9,
+              "term": "Temperature",
+              "def": "controls randomness; 0 can still vary"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "s6-check",
@@ -354,7 +992,332 @@
         "14. Tool calling: model emits a call; app or API runs it",
         "15. Fine-tuning: further train a model on your own data"
       ],
-      "narration": "Worse: an answer the chunk doesn't support. Guardrails check what goes in and out; evals replay saved tests. Zoom out: that loop is RAG. Tool calling and fine-tuning sit outside this request."
+      "narration": "Worse: an answer the chunk doesn't support. Guardrails check what goes in and out; evals replay saved tests. Zoom out: that loop is RAG. Tool calling and fine-tuning sit outside this request.",
+      "component": "FlowGraph",
+      "props": {
+        "reveal": "steps",
+        "nodes": [
+          {
+            "id": "docs",
+            "label": "Docs",
+            "x": 0.1,
+            "y": 0,
+            "icon": "doc"
+          },
+          {
+            "id": "chunking",
+            "label": "Chunking",
+            "x": 0.9,
+            "y": 0,
+            "icon": "chunks"
+          },
+          {
+            "id": "embedding",
+            "label": "Embedding",
+            "x": 0.1,
+            "y": 0.18,
+            "icon": "vector"
+          },
+          {
+            "id": "question",
+            "label": "Question",
+            "x": 0.9,
+            "y": 0.18,
+            "icon": "question"
+          },
+          {
+            "id": "index",
+            "label": "Vector index",
+            "x": 0.9,
+            "y": 0.45,
+            "icon": "index"
+          },
+          {
+            "id": "chunk",
+            "label": "Top chunk",
+            "x": 0.1,
+            "y": 0.45,
+            "icon": "chunks"
+          },
+          {
+            "id": "prompt",
+            "label": "Prompt",
+            "x": 0.9,
+            "y": 0.63,
+            "icon": "doc"
+          },
+          {
+            "id": "model",
+            "label": "Model",
+            "x": 0.1,
+            "y": 0.63,
+            "icon": "model"
+          },
+          {
+            "id": "answer",
+            "label": "Answer",
+            "x": 0.9,
+            "y": 0.81,
+            "icon": "answer",
+            "sublabel": "not in the retrieved chunk"
+          },
+          {
+            "id": "evals",
+            "label": "Evals",
+            "x": 0.1,
+            "y": 0.81,
+            "icon": "test",
+            "style": "dashed",
+            "hidden": true,
+            "sublabel": "expected 5 business days"
+          },
+          {
+            "id": "tool",
+            "label": "Tool calling",
+            "x": 0.1,
+            "y": 1,
+            "icon": "task",
+            "style": "dashed",
+            "hidden": true
+          },
+          {
+            "id": "ft",
+            "label": "Fine-tuning",
+            "x": 0.9,
+            "y": 1,
+            "icon": "disk",
+            "style": "dashed",
+            "hidden": true
+          }
+        ],
+        "edges": [
+          {
+            "from": "docs",
+            "to": "chunking",
+            "dots": 0
+          },
+          {
+            "from": "chunking",
+            "to": "embedding",
+            "dots": 0
+          },
+          {
+            "from": "question",
+            "to": "embedding",
+            "dots": 0
+          },
+          {
+            "from": "embedding",
+            "to": "index",
+            "dots": 0,
+            "label": "ANN search"
+          },
+          {
+            "from": "index",
+            "to": "chunk",
+            "dots": 0
+          },
+          {
+            "from": "chunk",
+            "to": "prompt",
+            "dots": 0
+          },
+          {
+            "from": "prompt",
+            "to": "model",
+            "dots": 0
+          },
+          {
+            "from": "model",
+            "to": "answer",
+            "dots": 0
+          },
+          {
+            "from": "answer",
+            "to": "evals",
+            "dots": 0,
+            "style": "dashed"
+          }
+        ],
+        "steps": [
+          {
+            "at": -1,
+            "light": [
+              "docs",
+              "docs>chunking",
+              "chunking",
+              "chunking>embedding",
+              "embedding",
+              "question",
+              "question>embedding",
+              "embedding>index",
+              "index",
+              "index>chunk",
+              "chunk",
+              "chunk>prompt",
+              "prompt",
+              "prompt>model",
+              "model",
+              "model>answer"
+            ],
+            "tone": {
+              "chunk": "match",
+              "index": "active"
+            },
+            "camera": {
+              "x": 0.75,
+              "y": 0.8,
+              "zoom": 1.6
+            }
+          },
+          {
+            "at": 0.2,
+            "light": [
+              "answer"
+            ],
+            "value": {
+              "answer": "Within 30 days"
+            },
+            "tone": {
+              "answer": "noMatch"
+            }
+          },
+          {
+            "at": 1.0,
+            "strike": [
+              "answer"
+            ]
+          },
+          {
+            "at": 1.6,
+            "light": [
+              "prompt>model"
+            ],
+            "camera": {
+              "x": 0.5,
+              "y": 0.68,
+              "zoom": 1.12
+            }
+          },
+          {
+            "at": 3.0,
+            "show": [
+              "evals"
+            ],
+            "light": [
+              "answer>evals",
+              "evals"
+            ],
+            "camera": {
+              "x": 0.5,
+              "y": 0.8,
+              "zoom": 1.12
+            }
+          },
+          {
+            "at": 3.5,
+            "value": {
+              "evals": "got 30 days ✕"
+            },
+            "tone": {
+              "evals": "noMatch"
+            }
+          },
+          {
+            "at": 4.4,
+            "camera": {
+              "x": 0.5,
+              "y": 0.5,
+              "zoom": 1
+            },
+            "bracket": {
+              "nodes": [
+                "index",
+                "chunk",
+                "prompt",
+                "model"
+              ],
+              "label": "RAG: retrieve relevant data, then generate"
+            }
+          },
+          {
+            "at": 5.6,
+            "show": [
+              "tool"
+            ]
+          },
+          {
+            "at": 6.6,
+            "show": [
+              "ft"
+            ]
+          }
+        ],
+        "layout": "fullBleed",
+        "spotlight": {
+          "total": 15,
+          "badge": "15 MUST-KNOW",
+          "items": [
+            {
+              "at": 0.2,
+              "n": 10,
+              "term": "Hallucination",
+              "def": "output that is false or unsupported",
+              "note": "Even with RAG, it can happen."
+            },
+            {
+              "at": 1.6,
+              "n": 11,
+              "term": "Guardrails",
+              "def": "checks on inputs and outputs"
+            },
+            {
+              "at": 3.0,
+              "n": 12,
+              "term": "Evals",
+              "def": "repeatable tests of output quality",
+              "note": "Test: refund question"
+            },
+            {
+              "at": 4.4,
+              "n": 13,
+              "term": "RAG",
+              "def": "retrieve relevant data, then generate"
+            },
+            {
+              "at": 5.6,
+              "n": 14,
+              "term": "Tool calling",
+              "def": "model emits a call; app or API runs it"
+            },
+            {
+              "at": 6.6,
+              "n": 15,
+              "term": "Fine-tuning",
+              "def": "further train a model on your own data"
+            }
+          ]
+        },
+        "badges": [
+          {
+            "target": "edge:6",
+            "text": "check in",
+            "tone": "match",
+            "at": 1.6
+          },
+          {
+            "target": "edge:7",
+            "text": "check out",
+            "tone": "match",
+            "at": 1.9
+          },
+          {
+            "target": "tool",
+            "text": "Not in this request",
+            "at": 5.8
+          }
+        ]
+      }
     },
     {
       "id": "s7-sheet",
@@ -368,7 +1331,65 @@
         "The pattern + off this path",
         "Screenshot this sheet"
       ],
-      "narration": "RAG answers depend on what you retrieve. Screenshot this sheet."
+      "narration": "RAG answers depend on what you retrieve. Screenshot this sheet.",
+      "component": "ListCard",
+      "props": {
+        "headline": "RAG answers depend on what you retrieve.",
+        "groups": [
+          {
+            "title": "Before anyone asks",
+            "items": [
+              "Chunking: split docs into retrievable pieces",
+              "Embedding: a vector of numbers for meaning",
+              "Vector index: structure for fast similarity search"
+            ]
+          },
+          {
+            "title": "Retrieve and build the prompt",
+            "items": [
+              "ANN search: approximate; trades recall for speed",
+              "Cosine similarity: how closely two vectors align",
+              "Prompt: the instructions and data you send",
+              "Token: a chunk of text the model reads",
+              "Context window: max tokens per request, output included"
+            ]
+          },
+          {
+            "title": "Generate and check",
+            "items": [
+              "Temperature: controls randomness; 0 can still vary",
+              "Hallucination: output that is false or unsupported",
+              "Guardrails: checks on inputs and outputs",
+              "Evals: repeatable tests of output quality"
+            ]
+          },
+          {
+            "title": "The pattern + off this path",
+            "items": [
+              "RAG: retrieve relevant data, then generate",
+              "Tool calling: model emits a call; app or API runs it",
+              "Fine-tuning: further train a model on your own data"
+            ]
+          }
+        ],
+        "start": 1,
+        "stagger": false,
+        "sweep": true,
+        "sweepEnd": "last",
+        "cta": "Screenshot this sheet",
+        "badge": "15 MUST-KNOW",
+        "transition": "cut",
+        "counter": {
+          "value": 14,
+          "total": 15,
+          "steps": [
+            {
+              "at": 2.6,
+              "value": 15
+            }
+          ]
+        }
+      }
     }
   ],
   "code_blocks": [],
@@ -389,16 +1410,173 @@
         ]
       },
       {
-        "kind": "list",
+        "kind": "scene",
         "title": "Where each term shows up",
-        "lines": [
-          "Before anyone asks: Docs → Chunking → Embedding → Vector index",
-          "One question: Question → Embedding → Vector index (ANN search)",
-          "Top chunk → Prompt → Model → Answer",
-          "Guardrails: checks on the model's input and output",
-          "Evals: a side lane that replays saved test questions",
-          "Not in this request: Tool calling, Fine-tuning"
-        ]
+        "component": "FlowGraph",
+        "props": {
+          "reveal": "steps",
+          "nodes": [
+            {
+              "id": "docs",
+              "label": "Docs",
+              "x": 0.1,
+              "y": 0,
+              "icon": "doc"
+            },
+            {
+              "id": "chunking",
+              "label": "Chunking",
+              "x": 0.9,
+              "y": 0,
+              "icon": "chunks"
+            },
+            {
+              "id": "embedding",
+              "label": "Embedding",
+              "x": 0.1,
+              "y": 0.23,
+              "icon": "vector"
+            },
+            {
+              "id": "question",
+              "label": "Question",
+              "x": 0.9,
+              "y": 0.23,
+              "icon": "question"
+            },
+            {
+              "id": "index",
+              "label": "Vector index",
+              "x": 0.9,
+              "y": 0.55,
+              "icon": "index"
+            },
+            {
+              "id": "chunk",
+              "label": "Top chunk",
+              "x": 0.1,
+              "y": 0.55,
+              "icon": "chunks"
+            },
+            {
+              "id": "prompt",
+              "label": "Prompt",
+              "x": 0.9,
+              "y": 0.78,
+              "icon": "doc"
+            },
+            {
+              "id": "model",
+              "label": "Model",
+              "x": 0.1,
+              "y": 0.78,
+              "icon": "model"
+            },
+            {
+              "id": "answer",
+              "label": "Answer",
+              "x": 0.9,
+              "y": 1.0,
+              "icon": "answer"
+            },
+            {
+              "id": "evals",
+              "label": "Evals",
+              "x": 0.1,
+              "y": 1.0,
+              "icon": "test",
+              "style": "dashed"
+            }
+          ],
+          "edges": [
+            {
+              "from": "docs",
+              "to": "chunking",
+              "dots": 0
+            },
+            {
+              "from": "chunking",
+              "to": "embedding",
+              "dots": 0
+            },
+            {
+              "from": "question",
+              "to": "embedding",
+              "dots": 0
+            },
+            {
+              "from": "embedding",
+              "to": "index",
+              "dots": 0,
+              "label": "ANN search"
+            },
+            {
+              "from": "index",
+              "to": "chunk",
+              "dots": 0
+            },
+            {
+              "from": "chunk",
+              "to": "prompt",
+              "dots": 0
+            },
+            {
+              "from": "prompt",
+              "to": "model",
+              "dots": 0
+            },
+            {
+              "from": "model",
+              "to": "answer",
+              "dots": 0
+            },
+            {
+              "from": "answer",
+              "to": "evals",
+              "dots": 0,
+              "style": "dashed"
+            }
+          ],
+          "steps": [
+            {
+              "at": -1,
+              "light": [
+                "docs",
+                "docs>chunking",
+                "chunking",
+                "chunking>embedding",
+                "embedding",
+                "question",
+                "question>embedding",
+                "embedding>index",
+                "index",
+                "index>chunk",
+                "chunk",
+                "chunk>prompt",
+                "prompt",
+                "prompt>model",
+                "model",
+                "model>answer",
+                "answer",
+                "answer>evals",
+                "evals"
+              ],
+              "tone": {
+                "chunk": "match"
+              },
+              "bracket": {
+                "nodes": [
+                  "index",
+                  "chunk",
+                  "prompt",
+                  "model"
+                ],
+                "label": "RAG: retrieve relevant data, then generate"
+              }
+            }
+          ]
+        },
+        "at": "end"
       },
       {
         "kind": "list",

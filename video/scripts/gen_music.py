@@ -339,6 +339,31 @@ def rainy() -> np.ndarray:
     return highpass(lowpass(mix, 7000, 1.5), 70)
 
 
+def pulse() -> np.ndarray:
+    """Quiz pulse: muted plucked eighths and a soft mallet answer over a low pad; no drums. 120 BPM, 8 bars.
+
+    Built for fast guess-the-output reels: the 0.5 s beat matches whole-second countdown ticks and
+    0.5 s scene boundaries, and the eighth-note grid is 0.25 s.
+    """
+    tr = Track(120, 8, seed=909)
+    chords = [(45, [57, 60, 64]), (41, [57, 60, 65]), (48, [55, 60, 64]), (43, [55, 59, 62])]  # Am F C G
+    pattern = [0, 1, 2, 1, 0, 1, 2, 1]
+    for bar in range(8):
+        root, notes = chords[bar % 4]
+        b0 = bar * 4
+        for e in range(8):  # muted pluck eighths, accent on each beat
+            m = notes[pattern[e]] + 12
+            tr.add(pluck(hz(m), 0.22, tr.rng, 0.3), b0 + e * 0.5, 0.09 if e % 2 == 0 else 0.06, pan=-0.25 if e % 2 else 0.25)
+        for beat in (1.5, 3.5):  # mallet answer on the off-beats of 2 and 4
+            tr.add(mallet(hz(notes[2] + 24), 0.5, 0.6), b0 + beat, 0.05, pan=0.4)
+        for m in notes:
+            tr.add(pad(hz(m), 4 * tr.beat + 0.4, cutoff=1800), b0, 0.03, pan=tr.rng.uniform(-0.4, 0.4))
+        tr.add(sine_bass(hz(root + 12), 0.9), b0, 0.06)
+        tr.add(sine_bass(hz(root + 12), 0.9), b0 + 2, 0.045)
+    mix = circular_reverb(tr.buf, 1.2, 0.2, tr.rng)
+    return highpass(lowpass(mix, 7000, 1.5), 90)
+
+
 # name -> (generator, bpm, one-line character). bpm/beats are used by the engine's beat grid.
 MOODS = {
     "focus": (focus, 78, "lo-fi electric piano, soft swung drums, light vinyl"),
@@ -349,6 +374,7 @@ MOODS = {
     "drift": (drift, 60, "ambient drone, slow chord colours, rare bells; no drums"),
     "night": (night, 64, "slow lo-fi electric piano, brushes, round bass"),
     "rain": (rainy, 60, "soft rain over warm pads and sparse piano; no drums"),
+    "pulse": (pulse, 120, "muted plucked eighths, soft mallet off-beats, low pad; no drums"),
 }
 TARGET_RMS_DB = -20.0  # loops are stored at a consistent loudness; the mix sets the bed level
 

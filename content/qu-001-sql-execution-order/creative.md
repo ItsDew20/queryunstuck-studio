@@ -208,4 +208,69 @@ watermark), drawn on frame 0 with no fade when the scene is first. It gives the 
 Reused unchanged: `JoinMatcher` (s5), `Comparison` (s10), `CodePanel` steps (fallback for s4).
 
 ## Storyboard audit
-(to be filled at status `storyboarded` for v2)
+2026-10-22, v2 storyboard (visual-director 12:31). Evidence: `engagement_stats.py` (37.0 s after auto-stretch, 60
+events = 97.3/min, longest gap 2.5 s at 0:31.5 in s10, max same-component run 2, 8 kinds, 151 words), stills in
+`viewer/sb/`, and extra frames 8, 24, 262, 355, 445, 696, 708 and 1010 in `viewer/sb/audit/`. Some `viewer/sb/` stills
+predate the last spec edit (s3_2 still shows a StrikeSwap note and s4_0/s4_2 a doubled header), so re-render them after
+the fixes. To test the music grid I rendered frames 355 and 445 from a scratch copy of the spec with `music.sync: false`.
+Read against `docs/build/storyboard-lessons.md` (qu-002 loop 1).
+
+**Pacing vs playbook:** all checks pass. First event at 0.0 s, longest gap 2.5 s (limit 3 s), 97.3 events/min (min 30),
+same-component run 2 (s7-s8 GroupCollapse, the planned continuation), and an interrupt every 3-5 s. The s2 freeze from
+3.0 to 6.0 s is the exception already recorded above. Words/s: s3 and s6 are at 5.67, over this plan's 5/s ceiling, and
+the fixes below bring both down.
+
+**Hook frame vs plan:** the cover fails. Frame 0 reads **"BEN 0"** under the headline "Ben's orders total 65.", and
+Ben's rows aren't tinted until the tally starts. As the feed cover, it contradicts itself (lesson 4). The badge reads
+GUESS THE OUTPUT, not the INTERVIEW Q in "Series fit" above. That was the caller's decision at the script stage, and
+the series section of `docs/creative-playbook.md` needs a matching entry (outside this folder, so not done here).
+
+**Music grid (root cause of two timing bugs):** `music` is still the v1 bed (drift, `sync: true`, a 0.5 s grid, written
+for the 41 s cut). Its collision rule pushes every step to the next 0.5 s line. **s5:** at frame 445 (2.83 s in) the
+counter reads **"result rows: 4"** under the line "7 orders matched to 3 customers". The scene cuts before the join is
+done, so the screen contradicts its own line. With sync off the same frame shows 7. **s4:** the LIMIT badge (7) hasn't
+popped by frame 355, even with sync off (the badges start only after every line has landed, 6 frames apart).
+
+**Signature (s7 → s8 HAVING gate):** it made it in and it works: the gate sweeps, Ben is struck and the stack closes
+up. It is too small for a thumbnail, though. The table is about 380 px wide with about 270 px of empty band above it,
+and at 1.2 s (frame 696) the struck "Ben 50" can't be read on a phone. s8 also keeps s7's chip "GROUP BY NAME" and
+title "after WHERE", so the HAVING scene is labelled as the GROUP BY step.
+
+**First 6 s vs qu-002 v2 (INTERVIEW Q):** they're different enough, so no change. qu-002 opens on 9 chips in a
+full-bleed PartitionGrid with the question as a lower third and no code, and its 3-6 s guess is an overlay card on the
+dark grid with outlined options. qu-001 opens on a data table with a live tally, the title on top and the SQL panel,
+then hard-cuts at 3.0 s to a **primary-blue full-bleed** GuessTimer with big filled KEEP/DROP cards. They share the
+yellow badge pill (different text), the "PAUSE AND GUESS" chip, the ring and the 3.0-6.0 s slot. That shared part is
+the freeze template. Rule from here on: GUESS THE OUTPUT owns the full-bleed colour-flip freeze and INTERVIEW Q owns
+the overlay card. Don't swap them.
+
+**Decisions on the visual-director's gaps:**
+1. s3 stamp: use the new StrikeSwap `stampPosition: "center"` (M3).
+2. s9 header rename: **accepted as highlight-only.** The rows come out of HAVING already ordered Asha, Chen, and seeding
+   them in another order just to show a swap would imply an order the query doesn't produce (lesson 8). The rename
+   gets readable through the step label (S3).
+3. s10 repeated text: **drop `on_screen_text[1..5]`** and keep only "Same alias. Two clauses." All five lines also
+   appear as card titles and points, and lines 4-5 never even fit in the title zone. The card props already carry the
+   exact fact-checked strings. Nothing new is added, so no fact-check is needed (M5).
+4. Small tables: **s8 (and s7, the same component) must be fixed** because it's the signature and thumbnail (M4). s1/s6
+   are readable (≈ 36 px type, the tally fills the right side), so they stay. s5 is the smallest table in the reel but
+   isn't a payoff, so it's a should-fix (S2).
+5. s10 card timing: use Comparison per-point `at` (M5).
+
+| # | issue | scene | owner | fix | before panel? |
+|---|---|---|---|---|---|
+| M1 | Cover reads "BEN 0" under "Ben's orders total 65."; Ben's rows untinted on frame 0 | s1 | visual-director | First step `at: -1` with the tally and the `active` rows, so frame 0 shows the tint and "BEN 65 / 20 + 30 + 15". Motion from 0.3 s: the HAVING code step moves from 0 to 0.3 (note "HAVING"), and the idle pulse runs. Re-run stats: first event ≤ 0.5 s. The counting tally is traded for a readable cover | **MUST** |
+| M2 | v1 music grid (0.5 s, sync) delays steps: s5 cuts at "result rows: 4" under "7 orders matched"; s4 badge 7 (LIMIT) never shows | s4, s5, all | composer, then visual-director | Composer re-scores v2 (37 s) with a grid ≤ 0.25 s or `sync: false`. VD then re-times s4 (reorder `at` 0.4 → 0.2, or s4 3.0 → 3.5 s) so badge 7 is on screen ≥ 0.5 s before the cut, and checks that s5 reaches 7 by 2.4 s. Then re-check frames 355 and 445 | **MUST** |
+| M3 | Payoff "DROPPED" is a small chip off-centre (lesson 1) | s3 | animator (building it), visual-director | `stampPosition: "center"` on the stamp, over the "50", stamp at 1.4 s. Lengthen s3 3.0 → 3.5 s so the stamp holds ≥ 1.5 s after any grid snap; that also brings s3 to 4.9 words/s | **MUST** |
+| M4 | Signature table too small (≈ 380 px wide, 270 px empty band above); struck "Ben 50" unreadable; s8 labelled "GROUP BY NAME" / "after WHERE" | s7, s8 | animator, visual-director | Animator: GroupCollapse `fit: "content"` (scale to fill the anim zone, as PartitionGrid does). Aim for row type ≥ 56 px and the table ≥ 70% of the zone width. VD, s8: `label` "HAVING", `title` "after GROUP BY". The thumbnail moves to about 23.2 s (frame 696), once Ben is struck, after the fix | **MUST** |
+| M5 | Card text repeated in the title zone, and the right-card lines never shown there; points revealed all at once | s10 | visual-director | `on_screen_text` = ["Same alias. Two clauses."] only; the card props keep the exact fact-checked wording. Comparison per-point `at`: left card 0.3, points 1.0 and 1.8, right card 2.6, its point 3.2. Regenerate `captions.srt` afterwards (copywriter/renderer); `make_captions.py` asserts against `on_screen_text` | **MUST** |
+| M6 | No teaser through the freeze for the expert (lesson 7); the Working DE scored the v1 hook 4 | s2 | animator, scriptwriter, fact-checker | Animator: GuessTimer `teaser?: string`, a muted line in the empty bottom third, drawn at 0. Scriptwriter: s2 `on_screen_text[3]` = "Then: why WHERE total > 50 fails, even in DuckDB". It's a new line: the fact-checker checks the wording against s10 / code_blocks[1] and sources[5] (DuckDB allows SELECT aliases in WHERE). If it can't pass, use the claim-free "Then: WHERE total vs ORDER BY total" | **MUST** |
+| S1 | "Ben 65 → 50" says what the tally already shows (5.67 words/s) | s6 | visual-director | Drop `on_screen_text[2]`; the computed tally carries it | should |
+| S2 | JoinMatcher type ≈ 22 px; the join chip wraps to 2 uppercase lines | s5 | visual-director | Shorter chip (or none; code lines 2-3 are lit), and larger tables if the component allows | should |
+| S3 | Rename to `total` isn't visible | s9 | visual-director | Step 1 label "SUM(amount) AS total" (verbatim from code line 1) instead of "SELECT name, total" | should |
+| S4 | Full-frame code panel sits in the middle third (about 26 px type, top and bottom thirds empty) | s4 | animator (backlog) | CodePanel `reorder`: grow the line gap to fill `codeMain`. Not blocking: the motion carries the scene | should |
+
+Fix order: M2 (composer) and the engine pieces (M3 stamp, M4 fit, M5 per-point `at`, M6 teaser) run in parallel. The
+visual-director then applies M1, M3-M5 and S1-S3, re-runs `engagement_stats.py` and re-renders frame 0 plus 3 stills
+per scene into `viewer/sb/`. Only then does the panel preview run. No exceptions to pacing limits are added beyond the
+s2 freeze.

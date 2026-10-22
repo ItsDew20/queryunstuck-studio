@@ -188,9 +188,20 @@ scene length (`duration_sec`) controls the pace.
 | `numbered` | boolean | `true` | Accent number badges |
 | `start` | number | `1` | First badge number, to continue a list across cards (e.g. `5`) |
 | `stagger` | boolean | `true` | `false` = whole list at once (reel-list cheat-sheet) |
-| `activeIndex` | number | – | Item kept highlighted |
+| `activeIndex` | number | – | Item kept highlighted (and where `sweep` settles) |
+| `groups` | `{title, items}[]` | – | Used instead of `items`; numbering continues across groups from `start`. Group titles are accent caps ≥ 30 px |
+| `headline` | string | – | Takeaway line above the list in large white type (shrinks first when dense) |
+| `sweep` | boolean | `false` | Once every item is visible, an accent bar (18% alpha) walks items 1 → N evenly over the remaining time minus 0.4 s, `tick` each |
+| `sweepEnd` | `"none" \| "last"` | `"none"` | Where the sweep rests when `activeIndex` isn't set |
+| `cta` | string | – | Chip under the list, e.g. "Screenshot this sheet" |
 
 More than 8 items switches to a denser layout.
+
+**v2 layout** (any of `groups`, `headline`, `sweep`, `cta`): a dense fit that keeps item text ≥ 28 px and
+wraps at most 2 lines: 15 items + 4 group titles + a headline fit 1080×1920 in one column; landscape uses
+two columns when there are more than 8 items. With `stagger: false` everything (headline included) is drawn
+on frame 0, so the first and last frames are the full cheat-sheet. Without those props the v1 layout is
+untouched.
 
 ## CodePanel
 | Prop | Type | Default | Notes |
@@ -203,6 +214,19 @@ More than 8 items switches to a denser layout.
 | `typeIn` | boolean | `false` | Reveal lines one by one |
 | `showLineNumbers` | boolean | `true` | |
 | `maxFontSize` | number | `46` | Text shrinks to fit the box; the panel hugs its content and is centred vertically |
+| `reorder` | `{groups, order, at?, badges?, note?}` | – | Line groups glide into new slots; **the code text is never edited** and line numbers stay attached. See below |
+
+`reorder` (when CodePanel is the scene component): `groups` = 1-based line groups that move together
+(e.g. `[[1],[2,3],[4]]`), `order` = new order of the groups by index, `at` (0.5 s) = start, `badges` = chip
+per new slot, `note` = header text from `at` (e.g. "logical order (not runnable)"). The panel draws in
+written order at frame 0; groups glide (0.5 s ease-in-out, 0.12 s apart, shortest trips first). The group
+that travels furthest is lifted (opaque, accent, on top) from `at` and moves last, so lines sliding under it
+never garble. Badges pop in the new order once everything has landed. Uncovered lines keep their place.
+Sounds: `glide` per moving group (repeats inside 150 ms merge), rising `note` per badge (0.2 s apart).
+
+```json
+"reorder": { "groups": [[1],[2],[3],[4],[5],[6],[7]], "order": [1,2,3,4,0,5,6], "at": 0.8, "badges": [1,2,3,4,5,6,7], "note": "logical order (not runnable)" }
+```
 
 ## DataTable
 | Prop | Type | Default | Notes |
@@ -378,7 +402,8 @@ before the engine slows it down.
 ## Comparison
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `left`, `right` | `{title, points: string[], tone?}` | required | `tone`: `match` / `noMatch` / `active` |
+| `left`, `right` | `{title, points: string[], tone?, tag?, subtitle?}` | required | `tone`: `match` / `noMatch` / `active`; `tag` = small muted corner tag (e.g. "illustrative"); `subtitle` = muted line under the title |
+| `stamp` | `{text, at, tone?}` | – | Large glyph (e.g. "≠") drops 1.4× → 1× between the cards with a 2-frame shake; the gutter widens so it never covers text. `tone`: `noMatch` (default, `buzz`) or `active` (`pop`). Routed to the component via `OWN_PROPS` (not the scene `stamp` overlay) |
 | `verdict` | string | – | Accent line shown last |
 | `idle` | `"pulse" \| "none"` | `"none"` | After the last point/verdict, toned cards' glow and the verdict breathe |
 
@@ -395,6 +420,7 @@ before the engine slows it down.
 | `tone` | `tip \| warning \| info \| success` | `"tip"` | accent / noMatch / textMuted / match |
 | `label` | string | per tone | e.g. "Interview tip", "Gotcha" |
 | `detail` | string | – | Muted second line |
+| `strike` | `{at?, correction?, detail?}` | – | Crossed-out wrong answer: `text` is drawn large (1.4×); at `at` (0.5 s) a `semantic.noMatch` line draws through every word (`lib/strike`) and the text dims to 50%; 0.5 s later `correction` pops in below in `semantic.match` (then breathes), `detail` muted under it. Default `label` becomes "Myth". Sounds: `thud` at the strike, `ding` on the correction |
 
 ## EndCard (full frame)
 | Prop | Type | Default | Notes |
@@ -402,8 +428,19 @@ before the engine slows it down.
 | `headline` | string | – | Takeaway line |
 | `cta` | string | `"Follow for more"` | Chip |
 | `next` | string | – | "Next: …" teaser |
+| `series` | string | – | Accent-outline series chip above the headline (e.g. "N MUST-KNOW"), so each series ends its own way |
+| `variant` | `"standard" \| "recap"` | `"standard"` | `recap`: headline drawn on frame 0, a strip of step chips that light left → right, the `markStep` chip turning its tone, then the CTA (which then breathes); handle + tagline in a small footer |
+| `steps` | string[] (≤ 8) | – | Recap chips, e.g. `["FROM","WHERE","GROUP BY","HAVING","SELECT","ORDER BY","LIMIT"]` |
+| `markStep` | `{index, tone}` | – | Recap chip that turns `tone` after the strip lights |
 
-Always shows `brand.handle` and `brand.tagline`.
+Always shows `brand.handle` and `brand.tagline`. With `series` or `recap` the card also fits by height (landscape).
+
+| Sound | When |
+|---|---|
+| `outro` | frame 0 |
+| `note` (rising) | each recap chip lights (5 frames apart) |
+| `thud` / `ding` / `pop` | `markStep` turns noMatch / match / other |
+| `pop` | recap CTA |
 
 ## StorageLayout
 Row vs column byte layout: the same table's cells as chips in one strip, record by record or column

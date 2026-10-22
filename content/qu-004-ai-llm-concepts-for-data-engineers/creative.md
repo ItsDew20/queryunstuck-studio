@@ -296,3 +296,132 @@ Everything uses brand tokens only, exports cues, and snaps to the beat grid like
    in `npm run -s timeline` and therefore in `engagement_stats.py` events. FlowGraph `steps` accept a
    negative `at` (existing convention), so `s6-check` can open on the s3 end state (nodes lit, camera
    on Answer) after the TokenWindow scenes, even though it isn't a direct continuation.
+
+## Storyboard audit
+Creative-director, 2026-10-22, v2 storyboard (7 scenes, 30.0 s). Sources: `engagement_stats.py` (53 events,
+106/min, longest gap 1.5 s, max same-component run 2, 4 kinds, 182 words), `npm run -s timeline`, stills in
+`viewer/sb/` and `viewer/sb/carousel/`, plus fresh renders at frames 6, 9, 12 and 21.
+
+**What works:** pacing numbers clear every reel limit; the term spotlight is big and legible; s4-s5
+TokenWindow is new to the channel; the bar fill with the reserved violet segment carries gotcha 2 without
+narration; the s7 sheet is full, dense and screenshot-ready.
+
+**Measured problems the stats don't show:**
+- **First motion is about 0.6 s, not 0.4 s.** Frames 0, 6, 9, 12 and 15 are identical. The "≠" and the verdict
+  first appear between frames 15 and 21. The v1 `drift` music block (`sync: true`, 0.5 s grid) moves the
+  picture as well as the sound. The same grid also moves scene boundaries (s4 renders 11.0-15.0, not 11.0-15.4)
+  and puts spotlight 3 "Vector index" on screen before the index node lights (f190).
+- **The s7 counter goes backwards:** 15/15 green at the end of s6, then "14/15" muted at 27.3 s (f820), then 15/15 not green.
+- **"ANN search" is labelled on the ingest edge in s2**, while the doc vectors travel along it. That suggests
+  indexing is an ANN search (lesson 8). The label should appear only when the question travels that edge in s3.
+- **Strike lands on the word "Answer"**, not on the wrong value "Within 30 days" (f680/f730). It reads as "no
+  answer", not "wrong answer".
+- **Lane labels "Before anyone asks" / "One question"** sit at y≈1180 over the dim Prompt/Model/Answer nodes,
+  while the title zone (y 130-320) is empty.
+- **Packet chips hide node labels:** "Er[How long do refunds take?]uestion", "To[…within 5 business days.]ctor index".
+- **TokenWindow wraps mid-word before tokenize:** "busine / ss days." (f380). It looks like a bug and blurs the
+  "tokens don't follow words" point that comes 0.3 s later.
+- **Spotlight cross-fade ghosting:** "10 Hallucination" is still visible behind "11 Guardrails" (f620).
+- Stale v1 metadata in spec: `render.duration_sec` 28.011, `thumbnail.frame` 45, `music` rationale for 28 s.
+
+### Decisions on the visual-director items
+1. **Carousel map omits Tool calling / Fine-tuning.** Not accepted. The slide title promises "each term". Slide 3
+   has about 200 px free above the title and 240 px below the map. Move the title up, compact the rows, and add a
+   6th dashed row with Tool calling and Fine-tuning plus the existing fact-checked badge "Not in this request".
+   This is the same picture as the reel's last s6 frame. If the node height can't shrink, that's engine need E6.
+2. **s1 cover empty band.** Must fix, and it's bigger than 300 px: about 400 px between subtitle and cards
+   (y 330-730) and about 580 px below the verdict (y 1320-1900). Pull the cards up under the header. Put the
+   verdict "Same input. Output can differ." under them at stamp size. Move the kicker "One question. 15 AI terms."
+   out of the muted subtitle line into the bottom third as a large chip (it promises the list, and the cover needs it).
+3. **Counter styles differ.** Use one style, the s1/s7 one (solid series badge + separate counter chip), because
+   that's what qu-003 uses across the series. The counter turns `match` at total everywhere. s7 opens at 15/15
+   (no step back to 14).
+4. **"≠" sound at 0.7 s vs picture.** The composer resolves this by re-scoring with the `pulse` bed and sync off,
+   as for qu-001/002. It's a must fix because it also makes first motion fail (≤ 0.5 s). After the re-score, check
+   the real timeline: "≠" picture and buzz at 0.3 s, s4 starts at 11.0 and s5 at 15.4, every spotlight item within
+   0.1 s of its picture event.
+5. **Camera clips nodes; badges clip at the frame edge.** Must fix. s6 opens at zoom 1.6 with "Questio", "Vector
+   inde", "Within 30 day" cut off, and "check in"/"check ou" cut at the right edge (f585, f680). Visual-director:
+   zoom ≤ 1.3 and frame whole nodes. Engine: E3, E4.
+6. **Bracket label overlaps "ANN search".** Must fix (it lands at the signature moment). Visual-director: widen
+   the row gap between the Embedding/Question row and the Index/Top chunk row (y 0.18 → 0.45 becomes 0.16 → 0.50)
+   so the edge label clears the bracket top. With E2 the label is only on during s3 and s6. Bracket membership stays as settled.
+7. **No numbered pins on the map.** Must fix. The pins were the core of the signature visual ("pins 1-13 where each
+   term acts"). Without them the zoom-out is a diagram, not the answer to "where does each term fit?". Engine: E1.
+
+### Judgement calls
+- **Is the payoff the biggest moment?** No. The zoom-out map fills only y 160-1060 with an empty band down to the
+  spotlight. The bracket label is a small mono chip. "13 RAG" gets the same spotlight as every other term. The
+  headline "RAG answers depend on what you retrieve." is a ~44 px line above the sheet (f820). Fix: pins (E1), the
+  map spread to fill the anim zone at zoom 1 (visual-director), and the headline stamped centre for 1.0 s before it
+  docks above the sheet (E5). This follows lesson 1.
+- **Do ~1.3 s spotlight terms read?** The term does (84 px, 1-2 words). The definition mostly doesn't, and that's
+  the recorded trade-off; keep it. The condition is that the picture and the term arrive together. Today the grid
+  breaks that (spotlight 3 before the index lights). Re-check after the re-score; no further change.
+- **Does the s1 "≠" land on the cover?** Not on frame 0, and it shouldn't. The slam is the first motion, and the
+  cards already disagree on frame 0, so the cover agrees with the hook (lesson 11). The static thumbnail is a
+  different matter: packaging-designer sets `thumbnail.frame` to a frame after the "≠" and verdict (≈ frame 30 after
+  the re-score), not v1's 45.
+- **Stale next to qu-003?** The shape of the ending (grouped ListCard, headline, sweep) is the same, but that's the
+  series promise and stays. Two things are stale: the counter style drifting between episodes (item 3), and the
+  payoff headline being small in both. Series rule from here on: N Must-Know ends on the sheet, with no EndCard
+  after it (qu-003 still has one; the playbook gets updated at the weekly review). Everything else differs (frame-0
+  content, camera, tokens, strike).
+
+### Audit table
+| # | issue | scene | owner | fix | must fix before panel |
+|---|---|---|---|---|---|
+| 1 | First motion ≈ 0.6 s, scene boundaries and spotlight timings moved by the v1 0.5 s music grid | s1, all | composer | Re-score with `pulse` (120 BPM), sync off; then visual-director checks the real timeline as above | **yes** |
+| 2 | Cover empty bands (400 px + 580 px); kicker buried as muted subtitle | s1 | visual-director (+ animator E7 if needed) | Cards up, verdict at stamp size below them, kicker as a large chip in the bottom third | **yes** |
+| 3 | Counter regresses 15 → 14 → 15; two counter styles | s1-s7 | visual-director + animator E8 | s7 `counter.value` 15 (no steps); one badge+counter style; `match` at total | **yes** |
+| 4 | "ANN search" label on the ingest edge implies indexing = ANN search | s2 | visual-director + animator E2 | Edge label appears at s3 +0.2 with the question packet | **yes** |
+| 5 | Lane labels drawn over the graph | s2, s3 | animator E9 / visual-director | Title in the title zone (y 130-320), graph below it | **yes** |
+| 6 | Packet chips cover node labels | s3 | visual-director + animator E10 | Labels "refunds?" and "5 business days" (substrings of fact-checked sample text); node labels draw above packets | **yes** |
+| 7 | Camera clips nodes; badges clip at the right edge | s6 | visual-director + animator E3, E4 | Zoom ≤ 1.3 on whole nodes; camera `fit` and clamp; badges flip inside the safe area | **yes** |
+| 8 | Strike crosses "Answer", not "Within 30 days" | s6 | visual-director (try `strikeValue`) / animator E11 | Strike the value line and keep it visible, struck | **yes** |
+| 9 | Bracket label overlaps "ANN search" | s6, carousel 3 | visual-director | Row gap 0.16 → 0.50; bracket membership unchanged | **yes** |
+| 10 | No numbered pins; map small; payoff not the biggest moment | s6, carousel 3 | animator E1 + visual-director | Pins 1-13 at s6 +4.4 (staggered 0.05 s), map fills the anim zone at zoom 1 | **yes** |
+| 11 | Payoff headline small | s7 | animator E5 + visual-director | Headline stamped centre 1.0 s, then docks; the sweep starts after the dock | **yes** |
+| 12 | TokenWindow wraps mid-word ("busine/ss") | s4 | animator E12 | Part chips wrap at spaces | **yes** |
+| 13 | Carousel map omits Tool calling / Fine-tuning while titled "Where each term shows up" | carousel 3 | visual-director (+ E6) | 6th dashed row + "Not in this request" badge; pins 1-15 | **yes** |
+| 14 | Spotlight ghosting (outgoing item still visible behind the incoming one) | s6 (all) | animator E13 | Outgoing item fully gone before the incoming one passes it | no (should) |
+| 15 | Cosine similarity (5) has no picture of its own | s3 | visual-director | Pin 5 on the `index>chunk` edge pulses at s3 +2.4 (no new text) | no (should; mostly covered by E1) |
+| 16 | Carousel cover is a plain type card; the reel's hook visual is stronger | carousel 1 | packaging-designer | Consider the s1 two-card final state as the cover art (no new text) | no |
+| 17 | Stale v1 `render`, `thumbnail.frame` 45, `music` rationale | spec | renderer, packaging-designer, composer | Overwritten by the re-score, re-render and new thumbnail frame | before the panel render |
+
+Deliberate pacing exceptions: none. The ~1.3 s spotlight term time is a recorded trade-off (above), not a pacing exception.
+
+### Engine needs (animator), precise
+- **E1 FlowGraph `pins`.** Add `pins?: [{ n: number, target: string, at: number }]` (props, or as a step field
+  `pins: [...]`). `target` is a node id, an edge id `"from>to"`, or `"bracket"`. Each pin is an accent circle
+  (≈ 44 px, number in heading font, `bg` text) at the target's top-left corner (node), at the midpoint offset 28 px
+  (edge), or on the bracket corner. Pop in with scale 0 → 1 over 6 frames. A pin whose n equals the spotlight's
+  current n pulses. Respect `minGapMs` for pop cues (one cue per batch is fine). Carousel `kind: "scene"` renders
+  pins in their final state. qu-004 map: 1 chunking, 2 embedding, 3 index, 4 `embedding>index`,
+  5 `index>chunk`, 6-8 prompt, 9-10 model / answer, 11 `prompt>model` and `model>answer`, 12 evals, 13 bracket,
+  14 tool, 15 ft. Several pins on one node sit in a row.
+- **E2 Edge label reveal.** Add `edges[].labelAt?: number` (scene seconds; negative allowed) or step field
+  `labels: { "<from>to>": string }`. The label stays hidden until then. It carries across continuations.
+- **E3 Camera fit and clamp.** Add `camera.fit?: string[]` (node ids): compute centre and zoom so those nodes fit
+  with a 40 px margin (zoom capped at 2.5). Always clamp the viewport inside the graph bounds plus padding, so no
+  node is cut at a frame edge unless it's outside the fit set and wholly off-screen.
+- **E4 Badge safe-area clamp.** Badges (`badges[]`, incl. edge targets) never extend past the safe area: flip the
+  anchor from top-right to top-left or below when they would overflow, and keep them clear of node labels.
+- **E5 ListCard `headlineIntro`.** Add `headlineIntro?: { hold: number }`. The headline starts centred at stamp
+  size (≥ 84 px, accent underline) for `hold` seconds, then animates over 10 frames to its top slot while the groups
+  fade in. The `sweep` starts after the dock. Chime cue on the stamp. Last frame unchanged (the screenshot frame).
+- **E6 (only if needed) FlowGraph `nodeScale`** (0.7-1) for `kind: "scene"` slides, so 6 rows fit 1080×1350 under the title.
+- **E7 (only if the visual-director can't fill the cover with existing props) Comparison `fill: true`.** Cards
+  stretch to the anim zone height and point text scales up to 56 px. The verdict renders at stamp size.
+- **E8 Unified counter.** Spotlight's counter renders with the same badge + counter chip as the `badge`/`counter`
+  overlay. n carries into non-spotlight scenes and never decreases. The chip uses tone `match` at n = total in every scene.
+- **E9 fullBleed title placement.** With `layout: "fullBleed"`, the scene title draws in the title zone, and the
+  graph box starts below it; text never draws over the graph.
+- **E10 Packet z-order and size.** Node labels draw above packet chips. A packet chip's max width is 70 % of the
+  current edge length (ellipsis beyond).
+- **E11 Strike a value and keep it.** `steps[].strike` accepts `"<id>.value"`: strike the current value line
+  (12 frames, thud) and keep it visible, struck. Needed only if the existing `strikeValue` rolls the value away.
+- **E12 TokenWindow wrapping.** Part chips wrap at spaces before `tokenize`. Tile widths after tokenize stay pseudo-random.
+- **E13 Spotlight hand-off.** The outgoing item is fully transparent before the incoming item reaches its slot (no overlap frames).
+
+Order for the animator: E1, E2, E3/E4, E5, E8, E9, E12, E10, E11, then E13. E6 and E7 only if the visual-director asks.
