@@ -4,7 +4,7 @@
   "title": "How a Spark Shuffle Works, Visualized",
   "format": "reel-animated",
   "pillar": "data-engineering",
-  "status": "scripted",
+  "status": "fact-checked",
   "audience_level": "intermediate",
   "hook": "Interview Q: who moves the rows in a Spark shuffle?",
   "hook_options": [
@@ -181,6 +181,12 @@
       "agent": "orchestrator",
       "action": "fact-check fixes applied (v2 pass 1)",
       "note": "Applied factcheck.md v2 required fixes verbatim: hook/s1 scoped to 'Spark shuffle'; s2 'sorts' -> 'groups' (bypass-merge path, no sort for this example) in on-screen text, narration and beat; BroadcastHashJoinExec v4.2.0 source added for 'Big side stays put'. Status stays scripted until fact-check pass 2."
+    },
+    {
+      "at": "2026-10-22T10:56:11+05:30",
+      "agent": "fact-checker",
+      "action": "v2 fact-check pass 2: VERDICT PASS (fact-checked)",
+      "note": "Pass 1 (FAIL) fixes verified on disk at 200945b: hook/s1 scoped to 'Spark shuffle'; s2 'groups rows by target' (true on both sort and bypass-merge write paths); BroadcastHashJoinExec v4.2.0 source supports 'Big side stays put' (streamed side UnspecifiedDistribution, URL re-opened). All 8 scenes, beats/props and narration re-checked. code_blocks[0] re-run via run_snippet.py --write: matches, verified true. Non-blocking: stale internal notes in script.md (s7 source cell, old hook quote, 'sort' claim note)."
     }
   ],
   "sources": [
