@@ -131,8 +131,10 @@ export const TopRow: React.FC<{ o: Orientation; x: number; frame: number; parts:
     counterChip = (
       <div style={{ opacity: counter.opacity }}>
         <RowChip o={o} color={colors.border} scale={bump}>
-          <span style={{ color: colors.accent, fontWeight: 900 }}>{n}</span>
-          <span style={{ color: colors.textMuted }}>/{counter.spec.total}</span>
+          <span>
+            <span style={{ color: colors.accent, fontWeight: 900 }}>{n}</span>
+            <span style={{ color: colors.textMuted }}>/{counter.spec.total}</span>
+          </span>
         </RowChip>
       </div>
     );
@@ -369,6 +371,8 @@ const camAt = (moves: CameraMove[], frame: number): CameraState => {
 export const cameraTransform = (moves: CameraMove[] | undefined, frame: number, w: number, h: number): string | undefined => {
   if (!moves?.length) return undefined;
   const s = camAt(moves, frame);
+  // At rest there is nothing to transform or clip.
+  if (s.scale < 1.001) return undefined;
   const tx = Math.min(0, Math.max(w - s.scale * w, w / 2 - s.scale * s.x * w));
   const ty = Math.min(0, Math.max(h - s.scale * h, h / 2 - s.scale * s.y * h));
   return `translate(${tx}px, ${ty}px) scale(${s.scale})`;
@@ -467,6 +471,11 @@ const rowLayout = (options: string[], w: number, fs0: number) => {
   return { fs, xs, total };
 };
 
+/** Guess-bar font size (fixed, so the bar reads the same in every scene it persists into). */
+export const barFontSize = (o: Orientation) => (o === "portrait" ? 30 : 26);
+/** Height the bar takes at the top of the anim box; the component box is inset by this much. */
+export const barSpace = (o: Orientation) => Math.round(barFontSize(o) * 2.2 + 20);
+
 export const GuessLayer: React.FC<{
   rect: Rect;
   o: Orientation;
@@ -479,79 +488,141 @@ export const GuessLayer: React.FC<{
   carried?: { options: string[]; marks: BarMark[] };
   marks: BarMark[];
   opacity: number;
-}> = ({ rect, o, frame, fps, guess, timing, carried, marks, opacity }) => {
-  const k = Math.max(0.6, Math.min(1.25, Math.min(rect.w / 936, rect.h / 760)));
+  /** Opacity of the bar once formed (it may carry into the next scene, which draws it instead). */
+  barOpacity: number;
+}> = ({ rect, o, frame, fps, guess, timing, carried, marks, opacity, barOpacity }) => {
+  const k = Math.max(0.6, Math.min(1.2, rect.w / 936, rect.h / 640));
   const own = guess && timing;
   const options = own ? guess.options : carried?.options ?? [];
   if (!options.length) return null;
-  // t: 0 = centred countdown layout, 1 = compact bar at the top of the box.
-  const t = own ? progress(frame, timing.barAt, BAR_FRAMES) : 1;
   if (own && frame < timing.start) return null;
+  // t: 0 = centred countdown panel, 1 = compact bar at the top of the box.
+  const t = own ? progress(frame, timing.barAt, BAR_FRAMES) : 1;
   const enterP = own ? progress(frame, timing.start, 8) : 1;
   const speaker = own ? guess.speaker : undefined;
-  const big = rowLayout(options, speaker ? rect.w * 0.98 : rect.w, 44 * k);
-  const bar = rowLayout(options, rect.w * 0.9, 28 * k);
-  const optY = mix(rect.h * (speaker ? 0.78 : 0.8), 34 * k + 6, t);
+  const prompt = own ? guess.prompt ?? "Pause and guess" : "";
+
+  // Countdown panel geometry (centred in the box).
+  const pad = 34 * k;
+  const panelW = Math.min(rect.w * 0.96, 880 * k);
+  const panelX = (rect.w - panelW) / 2;
+  const big = rowLayout(options, panelW - 2 * pad, 40 * k);
+  const optH = big.fs * 2.2;
+  const ringSize = (speaker ? 150 : 190) * k;
+  let H: number;
+  let promptFs: number;
+  let promptTop: number;
+  let ringCx: number;
+  let ringCy: number;
+  let bubble: { x: number; y: number; w: number; h: number } | null = null;
+  if (speaker) {
+    const bw = panelW - 2 * pad - ringSize - 24 * k;
+    promptFs = Math.min(46 * k, bw / 7);
+    const rows = Math.max(1, Math.ceil((prompt.length * promptFs * 0.6) / (bw - 56 * k)));
+    const bh = rows * promptFs * 1.18 + 56 * k;
+    const rowH = Math.max(bh, ringSize);
+    H = pad + 22 * k + rowH + 64 * k + optH + pad;
+    const top = (rect.h - H) / 2;
+    bubble = { x: panelX + pad, y: top + pad + 22 * k + (rowH - bh) / 2, w: bw, h: bh };
+    promptTop = bubble.y;
+    ringCx = panelX + panelW - pad - ringSize / 2;
+    ringCy = top + pad + 22 * k + rowH / 2;
+  } else {
+    promptFs = Math.min(50 * k, (panelW - 2 * pad) / Math.max(8, prompt.length * 0.45));
+    const rows = Math.max(1, Math.ceil(capsWidth(prompt, promptFs) / (panelW - 2 * pad)));
+    const promptH = rows * promptFs * 1.15;
+    H = pad + promptH + 22 * k + ringSize + 26 * k + optH + pad;
+    const top = (rect.h - H) / 2;
+    promptTop = top + pad;
+    ringCx = rect.w / 2;
+    ringCy = promptTop + promptH + 22 * k + ringSize / 2;
+  }
+  const panelTop = (rect.h - H) / 2;
+  const bigY = panelTop + H - pad - optH / 2;
+  const bigX = (i: number) => panelX + pad + big.xs[i];
+
+  // Bar geometry.
+  const barFs = barFontSize(o);
+  const bar = rowLayout(options, rect.w * 0.92, barFs);
+  const barX = (i: number) => rect.w * 0.04 + bar.xs[i];
+  const barY = barSpace(o) / 2;
+
+  const optY = mix(bigY, barY, t);
   const fs = mix(big.fs, bar.fs, t);
   const allMarks = [...(carried && !own ? carried.marks : []), ...marks];
   const since = own ? frame - timing.start : 0;
   const within = ((since % fps) + fps) % fps;
   const wob = within < 0.2 * fps ? 2 * Math.sin((within / (0.2 * fps)) * Math.PI * 4) * (1 - within / (0.2 * fps)) : 0;
   const counting = own && frame < timing.end;
-  // Prompt (plain or as a speech bubble) and ring, visible until the bar forms.
+
   let head: React.ReactNode = null;
   if (own && t < 1) {
-    const prompt = guess.prompt ?? "Pause and guess";
-    const ringSize = (speaker ? 170 : 210) * k;
-    const promptFs = Math.min(56 * k, (rect.w * (speaker ? 0.6 : 0.9)) / Math.max(1, prompt.length * 0.6));
-    const target =
-      typeof guess.pointAt === "number" && big.xs[guess.pointAt] !== undefined ? big.xs[guess.pointAt] : rect.w / 2;
-    const bubble = speaker ? { x0: rect.w * 0.03, x1: rect.w * 0.7, y: rect.h * 0.3 } : null;
+    const target = typeof guess.pointAt === "number" && big.xs[guess.pointAt] !== undefined ? bigX(guess.pointAt) : rect.w / 2;
     head = (
-      <div style={{ position: "absolute", inset: 0, opacity: 1 - t, transform: `scale(${mix(0.92, 1, enterP)})` }}>
+      <div style={{ position: "absolute", inset: 0, opacity: 1 - t }}>
+        <div
+          style={{
+            position: "absolute",
+            left: panelX,
+            top: panelTop,
+            width: panelW,
+            height: H,
+            borderRadius: radius.card,
+            background: alpha(colors.surface, 0.94),
+            border: `2px solid ${colors.border}`,
+            boxShadow: `0 24px 70px ${alpha(colors.background, 0.7)}`,
+            transform: `scale(${mix(0.92, 1, enterP)})`,
+          }}
+        />
         {bubble ? (
           <>
             <svg width={rect.w} height={rect.h} style={{ position: "absolute", inset: 0 }}>
-              <polygon
-                points={`${Math.min(bubble.x1 - 60, Math.max(bubble.x0 + 60, target)) - 22},${bubble.y + 40} ${
-                  Math.min(bubble.x1 - 60, Math.max(bubble.x0 + 60, target)) + 22
-                },${bubble.y + 40} ${target},${optY - big.fs * 1.1}`}
-                fill={colors.surface}
-                stroke={colors.accent}
-                strokeWidth={3}
-              />
+              {(() => {
+                const bx = Math.min(bubble.x + bubble.w - 50 * k, Math.max(bubble.x + 50 * k, target));
+                const by = bubble.y + bubble.h - 2;
+                return (
+                  <polygon
+                    points={`${bx - 20 * k},${by} ${bx + 20 * k},${by} ${target},${bigY - optH / 2 - 6}`}
+                    fill={colors.surfaceAlt}
+                    stroke={colors.accent}
+                    strokeWidth={3}
+                    strokeLinejoin="round"
+                  />
+                );
+              })()}
             </svg>
             <div
               style={{
                 position: "absolute",
-                left: bubble.x0,
-                width: bubble.x1 - bubble.x0,
+                left: bubble.x,
                 top: bubble.y,
-                transform: `translate(${wob}px, -50%)`,
-                padding: `${30 * k}px ${32 * k}px`,
-                background: colors.surface,
+                width: bubble.w,
+                height: bubble.h,
+                transform: `translateX(${wob}px)`,
+                padding: `${28 * k}px ${28 * k}px`,
+                background: colors.surfaceAlt,
                 border: `3px solid ${colors.accent}`,
                 borderRadius: radius.card,
                 boxSizing: "border-box",
                 fontFamily: fonts.heading,
                 fontWeight: 900,
                 fontSize: promptFs,
-                lineHeight: 1.15,
+                lineHeight: 1.18,
                 color: colors.text,
               }}
             >
               <div
                 style={{
                   position: "absolute",
-                  left: 24 * k,
-                  top: -22 * k,
+                  left: 22 * k,
+                  top: -20 * k,
                   padding: `${4 * k}px ${14 * k}px`,
                   borderRadius: radius.chip,
                   background: colors.accent,
                   color: colors.background,
                   fontFamily: fonts.heading,
                   fontWeight: 800,
-                  fontSize: 24 * k,
+                  fontSize: 22 * k,
                   textTransform: "uppercase",
                   letterSpacing: 1,
                 }}
@@ -560,71 +631,62 @@ export const GuessLayer: React.FC<{
               </div>
               {prompt}
             </div>
-            <div style={{ position: "absolute", left: rect.w * 0.85 - ringSize / 2, top: bubble.y - ringSize / 2 }}>
-              <GuessRing frame={frame} fps={fps} seconds={timing.seconds} start={timing.start} size={ringSize} />
-            </div>
           </>
         ) : (
-          <>
-            <div
-              style={{
-                position: "absolute",
-                left: 0,
-                right: 0,
-                top: rect.h * 0.13,
-                textAlign: "center",
-                fontFamily: fonts.heading,
-                fontWeight: 900,
-                fontSize: promptFs,
-                color: colors.text,
-                textTransform: "uppercase",
-                letterSpacing: 1,
-                textShadow: `0 4px 24px ${alpha(colors.background, 0.9)}`,
-              }}
-            >
-              {prompt}
-            </div>
-            <div style={{ position: "absolute", left: rect.w / 2 - ringSize / 2, top: rect.h * 0.46 - ringSize / 2 }}>
-              <GuessRing frame={frame} fps={fps} seconds={timing.seconds} start={timing.start} size={ringSize} />
-            </div>
-          </>
+          <div
+            style={{
+              position: "absolute",
+              left: panelX + pad,
+              width: panelW - 2 * pad,
+              top: promptTop,
+              textAlign: "center",
+              fontFamily: fonts.heading,
+              fontWeight: 900,
+              fontSize: promptFs,
+              lineHeight: 1.15,
+              color: colors.text,
+              textTransform: "uppercase",
+              letterSpacing: 1,
+            }}
+          >
+            {prompt}
+          </div>
         )}
+        <div style={{ position: "absolute", left: ringCx - ringSize / 2, top: ringCy - ringSize / 2 }}>
+          <GuessRing frame={frame} fps={fps} seconds={timing.seconds} start={timing.start} size={ringSize} />
+        </div>
       </div>
     );
   }
   return (
     <div style={abs(rect, { opacity: opacity * enterP, pointerEvents: "none", zIndex: 5 })}>
       {head}
-      {t > 0 ? (
-        <div
-          style={{
-            position: "absolute",
-            left: rect.w / 2 - (bar.total + 40 * k) / 2,
-            width: bar.total + 40 * k,
-            top: optY - bar.fs * 1.1,
-            height: bar.fs * 2.2,
-            borderRadius: radius.chip,
-            background: alpha(colors.background, 0.82),
-            border: `2px solid ${colors.border}`,
-            opacity: t,
-          }}
-        />
-      ) : null}
-      {options.map((text, i) => {
-        const x = mix(big.xs[i], bar.xs[i] + (rect.w - rect.w * 0.9) / 2, t);
-        const breathe = counting ? 1 + 0.04 * Math.sin((since / fps) * Math.PI * 4 + i * Math.PI) : 1;
-        return (
-          <div key={i} style={{ position: "absolute", left: x, top: optY, transform: "translate(-50%, -50%)" }}>
-            <OptionChip
-              text={text}
-              fs={fs}
-              marks={allMarks.filter((m) => m.option === i)}
-              frame={frame}
-              breathe={breathe}
-            />
-          </div>
-        );
-      })}
+      <div style={{ position: "absolute", inset: 0, opacity: t > 0 ? mix(1, barOpacity, t) : 1 }}>
+        {t > 0 ? (
+          <div
+            style={{
+              position: "absolute",
+              left: rect.w / 2 - (bar.total + 28) / 2,
+              width: bar.total + 28,
+              top: barY - bar.fs * 1.1,
+              height: bar.fs * 2.2,
+              borderRadius: radius.chip,
+              background: alpha(colors.background, 0.82),
+              border: `2px solid ${colors.border}`,
+              opacity: t,
+            }}
+          />
+        ) : null}
+        {options.map((text, i) => {
+          const x = mix(bigX(i), barX(i), t);
+          const breathe = counting ? 1 + 0.04 * Math.sin((since / fps) * Math.PI * 4 + i * Math.PI) : 1;
+          return (
+            <div key={i} style={{ position: "absolute", left: x, top: optY, transform: "translate(-50%, -50%)" }}>
+              <OptionChip text={text} fs={fs} marks={allMarks.filter((m) => m.option === i)} frame={frame} breathe={breathe} />
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 };

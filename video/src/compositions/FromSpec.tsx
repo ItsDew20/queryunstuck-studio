@@ -11,6 +11,7 @@ import type { Grid } from "../lib/anim";
 import { beatFrames, musicFor, MusicTrack } from "../lib/music";
 import {
   BarMark,
+  barSpace,
   cameraTransform,
   CenterStamp,
   GuessLayer,
@@ -22,6 +23,7 @@ import {
   TopRow,
 } from "../lib/overlays";
 import {
+  BAR_FRAMES,
   cameraCues,
   cameraMoves,
   counterCues,
@@ -598,7 +600,7 @@ const geometry = (scene: Scene, r: Reserved, o: Orientation, hasCode: boolean, f
     } else {
       const top = R.animNoCode.y;
       const H = R.animNoCode.h;
-      const ch = Math.round(H * 0.4);
+      const ch = Math.round(H * 0.34);
       code = { ...R.animNoCode, h: ch };
       anim = { ...R.animNoCode, y: top + ch + 24, h: H - ch - 24 };
     }
@@ -635,8 +637,16 @@ const geometry = (scene: Scene, r: Reserved, o: Orientation, hasCode: boolean, f
       tileCentre = true;
       content = union(anim, tile);
     } else {
-      tile = { x: anim.x + anim.w - tw, y: anim.y, w: tw, h: Math.round(anim.h * 0.5) };
-      content = anim;
+      // Top-aligned under the watermark; the component still narrows so the tile never covers it.
+      anim = { ...anim, w: anim.w - tw - TILE_GAP };
+      tile = { x: anim.x + anim.w + TILE_GAP, y: anim.y, w: tw, h: anim.h };
+      content = union(anim, tile);
+    }
+    // Landscape codeTop: the tile takes the full right column, beside the code panel too.
+    if (!portrait && lay === "codeTop" && code && code.y < anim.y) {
+      code = { ...code, w: anim.w };
+      tile = { ...tile, y: code.y, h: anim.y + anim.h - code.y };
+      tileCentre = pos === "right";
     }
   }
   return { boxed: true, full: base.full, title, lowerThird: lay === "fullBleed", anim, code, tile, tileCentre, spot, content, text, textLineFrames };
@@ -825,8 +835,12 @@ const SceneView: React.FC<{
   const anim = morph(links.prevSameData && layoutMorph, prevGeo?.anim, G.anim);
   const codeRect = G.code ? morph(links.prevSameCode && layoutMorph, prevGeo?.code, G.code) : null;
   const tileRect = G.tile ? morph(carry.tileIn, prevGeo?.tile, G.tile) : null;
-  const content = G.tile && G.tileCentre ? G.content : anim;
+  const content = G.tile ? G.content : anim;
 
+  // A guess bar sits at the top of the anim box: the component yields that space (gliding down
+  // while the bar forms, already inset when the bar is carried in).
+  const room = barSpace(o) * (r.guess ? progress(frame, guessTiming(r.guess, fps, d, grid).barAt, BAR_FRAMES) : carry.bar ? 1 : 0);
+  const compRect: Rect = room ? { ...anim, y: anim.y + room, h: anim.h - room } : anim;
   const animOpacity = fade(links.prevSameData, links.nextSameData);
   const codeOpacity = fade(links.prevSameCode, links.nextSameCode);
   const s = startFrames(r, fps);
@@ -880,7 +894,7 @@ const SceneView: React.FC<{
       ) : null}
       {camera(
         <div style={{ opacity: dim }}>
-          <Box r={rel(anim)} o={o} durationInFrames={d} startAt={s}>
+          <Box r={rel(compRect)} o={o} durationInFrames={d} startAt={s}>
             {component}
           </Box>
         </div>,
@@ -938,6 +952,7 @@ const SceneView: React.FC<{
           carried={carry.bar}
           marks={barMarks}
           opacity={r.guess ? opacity : fade(carry.barIn, carry.barOut)}
+          barOpacity={r.guess && carry.barOut && frame >= d ? 0 : 1}
         />
       ) : null}
       {topRow}
