@@ -176,7 +176,8 @@
               "Timeline",
               "Callout",
               "EndCard",
-              "StorageLayout"
+              "StorageLayout",
+              "FileLayer"
             ]
           },
           "props": {

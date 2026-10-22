@@ -238,7 +238,7 @@ export const StorageLayout: React.FC<StorageLayoutProps> = (props) => {
   const si = activeStep(starts, frame);
   const cur = states[si + 1];
   const prev = states[Math.max(0, si)];
-  const stepF = si >= 0 ? starts[si] : -Infinity;
+  const stepF = si >= 0 ? starts[si] : -100000;
   const P = place(cur, g);
   const Pp = place(prev, g);
   // Initial placement (fly-in target) = state before any step at >= 0.
@@ -662,9 +662,12 @@ export const storageLayoutCues: CueFn<StorageLayoutProps> = (props, { fps, durat
   const n = props.rows.length * props.columns.length;
   const cues: Cue[] = [];
   // Cells landing in the strip (the mix keeps one tick per 150 ms).
+  let lastTick = -Infinity;
   for (let k = 0; k < n; k++) {
     const f = flyStart(k);
-    if (f !== null) cues.push({ frame: f + FLY_FRAMES, sound: "tick" });
+    if (f === null || f + FLY_FRAMES - lastTick < 5) continue;
+    lastTick = f + FLY_FRAMES;
+    cues.push({ frame: lastTick, sound: "tick" });
   }
   cues.push(...captionCues(steps, starts));
   steps.forEach((_, i) => {

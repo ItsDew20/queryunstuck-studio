@@ -13,7 +13,8 @@ export type ComponentName =
   | "Timeline"
   | "Callout"
   | "EndCard"
-  | "StorageLayout";
+  | "StorageLayout"
+  | "FileLayer";
 
 export type CodeLang = "sql" | "python" | "dax" | "yaml" | "bash" | "text";
 

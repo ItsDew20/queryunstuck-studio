@@ -15,6 +15,7 @@ import { Timeline, timelineCues } from "./Timeline";
 import { TitleCard, titleCardCues } from "./TitleCard";
 import { WindowFrame, windowFrameCues } from "./WindowFrame";
 import { StorageLayout, storageLayoutCues } from "./StorageLayout";
+import { FileLayer, fileLayerCues } from "./FileLayer";
 
 export {
   Callout,
@@ -31,6 +32,7 @@ export {
   TitleCard,
   WindowFrame,
   StorageLayout,
+  FileLayer,
 };
 
 // Keep in sync with the `component` enum in schemas/content-spec.schema.json.
@@ -50,6 +52,7 @@ export const registry: Record<ComponentName, React.FC<any>> = {
   Callout,
   EndCard,
   StorageLayout,
+  FileLayer,
 };
 
 /** Sound-effect cues per component, computed from the same timing helpers as the visuals. */
@@ -68,7 +71,16 @@ export const cueRegistry: Record<ComponentName, CueFn> = {
   Callout: calloutCues,
   EndCard: endCardCues,
   StorageLayout: storageLayoutCues,
+  FileLayer: fileLayerCues,
 };
 
 /** Components that own the whole frame instead of the title/animation/code zones. */
 export const FULL_FRAME: ReadonlySet<ComponentName> = new Set(["TitleCard", "EndCard", "ListCard"]);
+
+/**
+ * Props that make two consecutive scenes of the same component one continuous view (no fade, no
+ * whoosh) when they are equal. Components not listed use the table rule (equal `columns` + `rows`).
+ */
+export const CONTINUATION_KEYS: Partial<Record<ComponentName, string[]>> = {
+  FileLayer: ["files", "layer"],
+};

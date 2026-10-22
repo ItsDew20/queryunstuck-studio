@@ -51,7 +51,7 @@ const ChipBody: React.FC<{ c: Captioned; s: number; maxWidth: number }> = ({ c, 
     }}
   >
     {c.label ? (
-      <div style={{ fontFamily: fonts.heading, fontWeight: 800, fontSize: 34 * s, lineHeight: 1.15, color: colors.text }}>
+      <div style={{ fontFamily: fonts.heading, fontWeight: 800, fontSize: Math.min(34 * s, maxWidth / Math.max(1, c.label.length * 0.6)), lineHeight: 1.15, color: colors.text }}>
         {c.label}
       </div>
     ) : null}
