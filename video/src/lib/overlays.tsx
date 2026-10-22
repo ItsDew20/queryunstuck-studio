@@ -1,0 +1,753 @@
+// Visuals for the reserved scene props (badge/counter row, tile, spotlight, guess, stamp, camera,
+// fullBleed lower third). Timing comes from lib/reserved.ts, the same helpers the cues use.
+import React from "react";
+import { Easing, interpolate } from "remotion";
+import { alpha, colors, radius, semantic, stateColor } from "../brand";
+import { fonts } from "../fonts";
+import { activeStep, enter, mix, progress } from "./anim";
+import { GuessRing } from "./guess";
+import { Strike, STRIKE_FRAMES } from "./strike";
+import {
+  BadgeSpec,
+  BAR_FRAMES,
+  CameraMove,
+  CameraState,
+  CAMERA_HOME,
+  COUNT_FRAMES,
+  CounterEvent,
+  CounterSpec,
+  GuessSpec,
+  GuessTiming,
+  ROLL_FRAMES,
+  SPOT_FRAMES,
+  SpotlightSpec,
+  STAMP_FRAMES,
+  StampTone,
+  TileEvent,
+  TileSpec,
+  TileState,
+} from "./reserved";
+
+type Orientation = "portrait" | "landscape";
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+const abs = (r: Rect, extra?: React.CSSProperties): React.CSSProperties => ({
+  position: "absolute",
+  left: r.x,
+  top: r.y,
+  width: r.w,
+  height: r.h,
+  ...extra,
+});
+const toneColor = (t?: StampTone | "warning") =>
+  t === "match" ? semantic.match : t === "active" ? semantic.active : semantic.noMatch;
+/** Rough rendered width of uppercase heading text (Montserrat 800 ≈ 0.66 em per glyph). */
+const capsWidth = (t: string, fs: number) => t.length * fs * 0.66;
+
+// ---------- top-left row: badge, counter, spotlight chip ----------
+export const ROW_TOP = { portrait: 52, landscape: 34 } as const;
+export const ROW_H = { portrait: 54, landscape: 46 } as const;
+
+const RowChip: React.FC<{ o: Orientation; color: string; filled?: boolean; scale?: number; children: React.ReactNode }> = ({
+  o,
+  color,
+  filled,
+  scale = 1,
+  children,
+}) => (
+  <div
+    style={{
+      height: ROW_H[o],
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      padding: `0 ${o === "portrait" ? 20 : 16}px`,
+      borderRadius: radius.chip,
+      background: filled ? color : alpha(color, 0.16),
+      border: `2px solid ${color}`,
+      color: filled ? colors.background : color,
+      fontFamily: fonts.heading,
+      fontWeight: 800,
+      fontSize: o === "portrait" ? 28 : 24,
+      letterSpacing: 1,
+      textTransform: "uppercase",
+      whiteSpace: "nowrap",
+      transform: `scale(${scale})`,
+      transformOrigin: "left center",
+    }}
+  >
+    {children}
+  </div>
+);
+
+/** Integer count from `from` to `to` over COUNT_FRAMES, with a 1.1x bump. */
+const countAt = (events: CounterEvent[], initial: number, frame: number) => {
+  const i = activeStep(
+    events.map((e) => e.frame),
+    frame,
+  );
+  if (i < 0) return { n: initial, bump: 1 };
+  const e = events[i];
+  const p = progress(frame, e.frame, COUNT_FRAMES);
+  const bump = e.frame < 0 ? 1 : interpolate(frame - e.frame, [0, 4, COUNT_FRAMES], [1, 1.1, 1], clamp);
+  return { n: Math.round(mix(e.from, e.to, p)), bump };
+};
+
+export interface RowParts {
+  badge?: { spec: BadgeSpec; opacity: number };
+  counter?: { spec: CounterSpec; events: CounterEvent[]; opacity: number };
+  spot?: { spec: SpotlightSpec; frames: number[]; carriedN: number; opacity: number };
+}
+export const TopRow: React.FC<{ o: Orientation; x: number; frame: number; parts: RowParts }> = ({ o, x, frame, parts }) => {
+  const { badge, counter, spot } = parts;
+  if (!badge && !counter && !spot) return null;
+  let spotChip: React.ReactNode = null;
+  if (spot) {
+    const items = spot.spec.items ?? [];
+    const i = activeStep(spot.frames, frame);
+    const n = i < 0 ? spot.carriedN : items[i].n;
+    const bump = i < 0 || spot.frames[i] < 0 ? 1 : interpolate(frame - spot.frames[i], [0, 4, 10], [1, 1.1, 1], clamp);
+    const done = n >= spot.spec.total;
+    spotChip = (
+      <div style={{ opacity: spot.opacity }}>
+        <RowChip o={o} color={done ? semantic.match : colors.accent} scale={bump}>
+          {spot.spec.badge ? <span>{spot.spec.badge} ·</span> : null}
+          <span>
+            {n}/{spot.spec.total}
+          </span>
+        </RowChip>
+      </div>
+    );
+  }
+  let counterChip: React.ReactNode = null;
+  if (counter) {
+    const { n, bump } = countAt(counter.events, counter.spec.value, frame);
+    counterChip = (
+      <div style={{ opacity: counter.opacity }}>
+        <RowChip o={o} color={colors.border} scale={bump}>
+          <span style={{ color: colors.accent, fontWeight: 900 }}>{n}</span>
+          <span style={{ color: colors.textMuted }}>/{counter.spec.total}</span>
+        </RowChip>
+      </div>
+    );
+  }
+  return (
+    <div style={{ position: "absolute", left: x, top: ROW_TOP[o], display: "flex", gap: 12, zIndex: 9 }}>
+      {badge ? (
+        <div style={{ opacity: badge.opacity }}>
+          <RowChip o={o} color={badge.spec.tone ? stateColor(badge.spec.tone) : colors.accent} filled>
+            {badge.spec.text}
+          </RowChip>
+        </div>
+      ) : null}
+      {counterChip}
+      {spotChip}
+    </div>
+  );
+};
+
+// ---------- tile ----------
+const valueColor = (s: TileState) => (s.tone ? stateColor(s.tone) : colors.text);
+
+export const TileCard: React.FC<{
+  spec: TileSpec;
+  o: Orientation;
+  rect: Rect;
+  frame: number;
+  fps: number;
+  initial: TileState;
+  events: TileEvent[];
+  /** Vertically centre the card in `rect` (position "right"). */
+  centre: boolean;
+  idle: boolean;
+}> = ({ spec, o, rect, frame, fps, initial, events, centre, idle }) => {
+  const k = o === "portrait" ? 1 : 0.86;
+  const i = activeStep(
+    events.map((e) => e.frame),
+    frame,
+  );
+  const e = i >= 0 ? events[i] : undefined;
+  const before = e ? e.before : initial;
+  const after = e ? e.after : initial;
+  // Value: strike the old one, then roll the new one up from below.
+  const rollP = e?.rollAt !== undefined ? progress(frame, e.rollAt, ROLL_FRAMES) : 1;
+  const strikeP = e?.strikeAt !== undefined ? progress(frame, e.strikeAt, STRIKE_FRAMES) : 0;
+  const longest = Math.max(String(before.value).length, String(after.value).length, 1);
+  const fs = Math.min(140 * k, (rect.w - 48) / (longest * 0.7));
+  const lastAt = events.length ? Math.max(...events.map((x) => (x.noteAt ?? x.rollAt ?? x.frame) + ROLL_FRAMES)) : 0;
+  const breathe = idle && frame > lastAt ? 1 + 0.03 * Math.sin(((frame - lastAt) / (1.2 * fps)) * Math.PI * 2) : 1;
+  const note = after.note;
+  const noteP = e?.noteAt !== undefined ? progress(frame, e.noteAt, 8) : 1;
+  // The old value (and its strike line) stays until the new one has rolled in.
+  const rolling = e?.rollAt !== undefined && frame < e.rollAt + ROLL_FRAMES;
+  const line = (s: TileState, style: React.CSSProperties, strike = 0) => (
+    <div style={{ position: "absolute", inset: 0, display: "flex", justifyContent: "center", ...style }}>
+      <span style={{ position: "relative", color: valueColor(s), opacity: strike > 0 ? 1 - 0.5 * strike : 1 }}>
+        {String(s.value)}
+        <Strike progress={strike} thickness={Math.max(6, fs * 0.07)} />
+      </span>
+    </div>
+  );
+  return (
+    <div style={abs(rect, { display: "flex", alignItems: centre ? "center" : "flex-start", justifyContent: "center" })}>
+      <div
+        style={{
+          width: rect.w,
+          padding: `${22 * k}px ${18 * k}px ${26 * k}px`,
+          background: colors.surface,
+          border: `2px solid ${after.tone ? alpha(stateColor(after.tone), 0.8) : colors.border}`,
+          borderRadius: radius.card,
+          boxShadow: `0 18px 50px ${alpha(colors.background, 0.6)}`,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 8 * k,
+          boxSizing: "border-box",
+        }}
+      >
+        <div
+          style={{
+            fontFamily: fonts.body,
+            fontWeight: 700,
+            fontSize: 30 * k,
+            color: colors.textMuted,
+            textTransform: "uppercase",
+            letterSpacing: 1.5,
+            textAlign: "center",
+          }}
+        >
+          {spec.label}
+        </div>
+        <div
+          style={{
+            position: "relative",
+            width: "100%",
+            height: fs * 1.12,
+            overflow: "hidden",
+            fontFamily: fonts.heading,
+            fontWeight: 900,
+            fontSize: fs,
+            lineHeight: 1.1,
+            transform: `scale(${breathe})`,
+          }}
+        >
+          {rolling ? line(before, { transform: `translateY(${-rollP * 100}%)` }, strikeP) : null}
+          {line(after, rolling ? { transform: `translateY(${(1 - rollP) * 100}%)` } : {})}
+        </div>
+        {note ? (
+          <div
+            style={{
+              marginTop: 4,
+              padding: `${6 * k}px ${14 * k}px`,
+              borderRadius: radius.chip,
+              background: alpha(after.tone ? stateColor(after.tone) : colors.accent, 0.16),
+              border: `2px solid ${after.tone ? stateColor(after.tone) : colors.accent}`,
+              color: colors.text,
+              fontFamily: fonts.body,
+              fontWeight: 700,
+              fontSize: 24 * k,
+              textAlign: "center",
+              opacity: noteP,
+              transform: `scale(${mix(0.7, 1, noteP)})`,
+            }}
+          >
+            {note}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+};
+
+// ---------- spotlight ----------
+export const Spotlight: React.FC<{ spec: SpotlightSpec; frames: number[]; rect: Rect; o: Orientation; frame: number; fps: number }> = ({
+  spec,
+  frames,
+  rect,
+  o,
+  frame,
+  fps,
+}) => {
+  const items = spec.items ?? [];
+  const i = activeStep(frames, frame);
+  if (i < 0) return null;
+  const card = (idx: number, style: React.CSSProperties) => {
+    const it = items[idx];
+    const termFs = Math.min(o === "portrait" ? 84 : 72, (rect.w - 160) / Math.max(1, it.term.length * 0.62));
+    const since = frame - frames[idx];
+    const pulse = 1 + 0.04 * Math.max(0, Math.sin((since / fps) * Math.PI * 2 * 0.8));
+    return (
+      <div
+        key={idx}
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          padding: o === "portrait" ? "28px 32px" : "20px 28px",
+          background: alpha(colors.surface, 0.94),
+          border: `2px solid ${colors.border}`,
+          borderLeft: `10px solid ${colors.accent}`,
+          borderRadius: radius.card,
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+          ...style,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
+          <div
+            style={{
+              minWidth: termFs * 0.95,
+              height: termFs * 0.95,
+              borderRadius: radius.chip,
+              background: it.n >= spec.total ? semantic.match : colors.accent,
+              color: colors.background,
+              fontFamily: fonts.heading,
+              fontWeight: 900,
+              fontSize: termFs * 0.55,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              transform: `scale(${pulse})`,
+            }}
+          >
+            {it.n}
+          </div>
+          <div style={{ fontFamily: fonts.heading, fontWeight: 900, fontSize: termFs, lineHeight: 1.05, color: colors.text }}>
+            {it.term}
+          </div>
+        </div>
+        <div
+          style={{
+            fontFamily: fonts.body,
+            fontWeight: 600,
+            fontSize: 44,
+            lineHeight: 1.2,
+            color: colors.text,
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+          }}
+        >
+          {it.def}
+        </div>
+        {it.note ? (
+          <div style={{ fontFamily: fonts.body, fontWeight: 500, fontSize: 32, color: colors.textMuted }}>{it.note}</div>
+        ) : null}
+      </div>
+    );
+  };
+  const p = frames[i] < 0 ? 1 : progress(frame, frames[i], SPOT_FRAMES);
+  const prev = i > 0 && p < 1 ? card(i - 1, { opacity: 1 - p, transform: `translateY(${-p * 40}px)` }) : null;
+  return (
+    <div style={abs(rect)}>
+      {prev}
+      {card(i, { opacity: p, transform: `translateY(${(1 - p) * 60}px)` })}
+    </div>
+  );
+};
+
+// ---------- camera ----------
+const camAt = (moves: CameraMove[], frame: number): CameraState => {
+  let s = CAMERA_HOME;
+  for (const m of moves) {
+    if (frame < m.frame) break;
+    const t = interpolate(frame, [m.frame, m.frame + m.dur], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+    s = { x: mix(m.from.x, m.to.x, t), y: mix(m.from.y, m.to.y, t), scale: mix(m.from.scale, m.to.scale, t) };
+  }
+  return s;
+};
+/** CSS transform (origin 0 0) that puts focus (x, y) of a w×h box at its centre, zoomed, never showing past its edges. */
+export const cameraTransform = (moves: CameraMove[] | undefined, frame: number, w: number, h: number): string | undefined => {
+  if (!moves?.length) return undefined;
+  const s = camAt(moves, frame);
+  const tx = Math.min(0, Math.max(w - s.scale * w, w / 2 - s.scale * s.x * w));
+  const ty = Math.min(0, Math.max(h - s.scale * h, h / 2 - s.scale * s.y * h));
+  return `translate(${tx}px, ${ty}px) scale(${s.scale})`;
+};
+
+// ---------- guess overlay + bar ----------
+export interface BarMark {
+  option: number;
+  text?: string;
+  tone?: StampTone;
+  strike?: boolean;
+  /** Scene-relative frame (negative = applied before the scene). */
+  frame: number;
+}
+
+/** Component opacity under the guess overlay: dims to 40% while counting, back after the bar forms. */
+export const guessDim = (t: GuessTiming | undefined, frame: number) => {
+  if (!t) return 1;
+  const down = progress(frame, t.start, 6);
+  const up = progress(frame, t.barAt, BAR_FRAMES);
+  return 1 - 0.6 * down * (1 - up);
+};
+
+const OptionChip: React.FC<{ text: string; fs: number; marks: BarMark[]; frame: number; breathe: number }> = ({
+  text,
+  fs,
+  marks,
+  frame,
+  breathe,
+}) => {
+  const live = marks.filter((m) => frame >= m.frame);
+  const strike = live.find((m) => m.strike);
+  const stamp = [...live].reverse().find((m) => !m.strike);
+  const strikeP = strike ? (strike.frame < 0 ? 1 : progress(frame, strike.frame, STRIKE_FRAMES)) : 0;
+  const stampP = stamp ? (stamp.frame < 0 ? 1 : progress(frame, stamp.frame, STAMP_FRAMES)) : 0;
+  const border = stamp ? toneColor(stamp.tone) : strike ? alpha(semantic.noMatch, 0.7) : colors.accent;
+  return (
+    <div
+      style={{
+        position: "relative",
+        padding: `${fs * 0.32}px ${fs * 0.7}px`,
+        borderRadius: radius.chip,
+        background: stamp ? alpha(toneColor(stamp.tone), 0.2) : colors.surface,
+        border: `${Math.max(2, fs * 0.07)}px solid ${border}`,
+        color: colors.text,
+        fontFamily: fonts.heading,
+        fontWeight: 800,
+        fontSize: fs,
+        whiteSpace: "nowrap",
+        opacity: 1 - 0.45 * strikeP,
+        transform: `scale(${breathe})`,
+      }}
+    >
+      {text}
+      <Strike progress={strikeP} thickness={Math.max(4, fs * 0.12)} />
+      {stamp ? (
+        <div
+          style={{
+            position: "absolute",
+            right: -fs * 0.45,
+            top: -fs * 0.7,
+            padding: `${fs * 0.12}px ${fs * 0.35}px`,
+            borderRadius: radius.chip,
+            background: toneColor(stamp.tone),
+            color: colors.background,
+            fontSize: fs * 0.62,
+            fontWeight: 900,
+            opacity: stampP,
+            transform: `rotate(-8deg) scale(${mix(1.3, 1, stampP)})`,
+          }}
+        >
+          {stamp.text ?? (stamp.tone === "noMatch" ? "✕" : "✓")}
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+/** x centres of option chips laid out in one row, shrinking the font until the row fits. */
+const rowLayout = (options: string[], w: number, fs0: number) => {
+  let fs = fs0;
+  const widths = () => options.map((t) => capsWidth(t, fs) + fs * 1.4 + 4);
+  let ws = widths();
+  const gap = () => fs * 0.9;
+  while (fs > 14 && ws.reduce((a, b) => a + b, 0) + gap() * (options.length - 1) > w * 0.92) {
+    fs -= 1;
+    ws = widths();
+  }
+  const total = ws.reduce((a, b) => a + b, 0) + gap() * (options.length - 1);
+  let x = w / 2 - total / 2;
+  const xs = ws.map((cw) => {
+    const c = x + cw / 2;
+    x += cw + gap();
+    return c;
+  });
+  return { fs, xs, total };
+};
+
+export const GuessLayer: React.FC<{
+  rect: Rect;
+  o: Orientation;
+  frame: number;
+  fps: number;
+  /** This scene's guess (centred countdown, then the bar). */
+  guess?: GuessSpec;
+  timing?: GuessTiming;
+  /** A bar carried from an earlier scene (drawn from frame 0). */
+  carried?: { options: string[]; marks: BarMark[] };
+  marks: BarMark[];
+  opacity: number;
+}> = ({ rect, o, frame, fps, guess, timing, carried, marks, opacity }) => {
+  const k = Math.max(0.6, Math.min(1.25, Math.min(rect.w / 936, rect.h / 760)));
+  const own = guess && timing;
+  const options = own ? guess.options : carried?.options ?? [];
+  if (!options.length) return null;
+  // t: 0 = centred countdown layout, 1 = compact bar at the top of the box.
+  const t = own ? progress(frame, timing.barAt, BAR_FRAMES) : 1;
+  if (own && frame < timing.start) return null;
+  const enterP = own ? progress(frame, timing.start, 8) : 1;
+  const speaker = own ? guess.speaker : undefined;
+  const big = rowLayout(options, speaker ? rect.w * 0.98 : rect.w, 44 * k);
+  const bar = rowLayout(options, rect.w * 0.9, 28 * k);
+  const optY = mix(rect.h * (speaker ? 0.78 : 0.8), 34 * k + 6, t);
+  const fs = mix(big.fs, bar.fs, t);
+  const allMarks = [...(carried && !own ? carried.marks : []), ...marks];
+  const since = own ? frame - timing.start : 0;
+  const within = ((since % fps) + fps) % fps;
+  const wob = within < 0.2 * fps ? 2 * Math.sin((within / (0.2 * fps)) * Math.PI * 4) * (1 - within / (0.2 * fps)) : 0;
+  const counting = own && frame < timing.end;
+  // Prompt (plain or as a speech bubble) and ring, visible until the bar forms.
+  let head: React.ReactNode = null;
+  if (own && t < 1) {
+    const prompt = guess.prompt ?? "Pause and guess";
+    const ringSize = (speaker ? 170 : 210) * k;
+    const promptFs = Math.min(56 * k, (rect.w * (speaker ? 0.6 : 0.9)) / Math.max(1, prompt.length * 0.6));
+    const target =
+      typeof guess.pointAt === "number" && big.xs[guess.pointAt] !== undefined ? big.xs[guess.pointAt] : rect.w / 2;
+    const bubble = speaker ? { x0: rect.w * 0.03, x1: rect.w * 0.7, y: rect.h * 0.3 } : null;
+    head = (
+      <div style={{ position: "absolute", inset: 0, opacity: 1 - t, transform: `scale(${mix(0.92, 1, enterP)})` }}>
+        {bubble ? (
+          <>
+            <svg width={rect.w} height={rect.h} style={{ position: "absolute", inset: 0 }}>
+              <polygon
+                points={`${Math.min(bubble.x1 - 60, Math.max(bubble.x0 + 60, target)) - 22},${bubble.y + 40} ${
+                  Math.min(bubble.x1 - 60, Math.max(bubble.x0 + 60, target)) + 22
+                },${bubble.y + 40} ${target},${optY - big.fs * 1.1}`}
+                fill={colors.surface}
+                stroke={colors.accent}
+                strokeWidth={3}
+              />
+            </svg>
+            <div
+              style={{
+                position: "absolute",
+                left: bubble.x0,
+                width: bubble.x1 - bubble.x0,
+                top: bubble.y,
+                transform: `translate(${wob}px, -50%)`,
+                padding: `${30 * k}px ${32 * k}px`,
+                background: colors.surface,
+                border: `3px solid ${colors.accent}`,
+                borderRadius: radius.card,
+                boxSizing: "border-box",
+                fontFamily: fonts.heading,
+                fontWeight: 900,
+                fontSize: promptFs,
+                lineHeight: 1.15,
+                color: colors.text,
+              }}
+            >
+              <div
+                style={{
+                  position: "absolute",
+                  left: 24 * k,
+                  top: -22 * k,
+                  padding: `${4 * k}px ${14 * k}px`,
+                  borderRadius: radius.chip,
+                  background: colors.accent,
+                  color: colors.background,
+                  fontFamily: fonts.heading,
+                  fontWeight: 800,
+                  fontSize: 24 * k,
+                  textTransform: "uppercase",
+                  letterSpacing: 1,
+                }}
+              >
+                {speaker}
+              </div>
+              {prompt}
+            </div>
+            <div style={{ position: "absolute", left: rect.w * 0.85 - ringSize / 2, top: bubble.y - ringSize / 2 }}>
+              <GuessRing frame={frame} fps={fps} seconds={timing.seconds} start={timing.start} size={ringSize} />
+            </div>
+          </>
+        ) : (
+          <>
+            <div
+              style={{
+                position: "absolute",
+                left: 0,
+                right: 0,
+                top: rect.h * 0.13,
+                textAlign: "center",
+                fontFamily: fonts.heading,
+                fontWeight: 900,
+                fontSize: promptFs,
+                color: colors.text,
+                textTransform: "uppercase",
+                letterSpacing: 1,
+                textShadow: `0 4px 24px ${alpha(colors.background, 0.9)}`,
+              }}
+            >
+              {prompt}
+            </div>
+            <div style={{ position: "absolute", left: rect.w / 2 - ringSize / 2, top: rect.h * 0.46 - ringSize / 2 }}>
+              <GuessRing frame={frame} fps={fps} seconds={timing.seconds} start={timing.start} size={ringSize} />
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
+  return (
+    <div style={abs(rect, { opacity: opacity * enterP, pointerEvents: "none", zIndex: 5 })}>
+      {head}
+      {t > 0 ? (
+        <div
+          style={{
+            position: "absolute",
+            left: rect.w / 2 - (bar.total + 40 * k) / 2,
+            width: bar.total + 40 * k,
+            top: optY - bar.fs * 1.1,
+            height: bar.fs * 2.2,
+            borderRadius: radius.chip,
+            background: alpha(colors.background, 0.82),
+            border: `2px solid ${colors.border}`,
+            opacity: t,
+          }}
+        />
+      ) : null}
+      {options.map((text, i) => {
+        const x = mix(big.xs[i], bar.xs[i] + (rect.w - rect.w * 0.9) / 2, t);
+        const breathe = counting ? 1 + 0.04 * Math.sin((since / fps) * Math.PI * 4 + i * Math.PI) : 1;
+        return (
+          <div key={i} style={{ position: "absolute", left: x, top: optY, transform: "translate(-50%, -50%)" }}>
+            <OptionChip
+              text={text}
+              fs={fs}
+              marks={allMarks.filter((m) => m.option === i)}
+              frame={frame}
+              breathe={breathe}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+/** A stamp with no guess option: slams into the centre of the box (scale 1.3 -> 1, slight shake). */
+export const CenterStamp: React.FC<{ rect: Rect; o: Orientation; frame: number; at: number; text: string; tone?: StampTone; index: number }> = ({
+  rect,
+  o,
+  frame,
+  at,
+  text,
+  tone,
+  index,
+}) => {
+  if (frame < at) return null;
+  const p = at < 0 ? 1 : progress(frame, at, STAMP_FRAMES);
+  const shake = at >= 0 && frame - at >= STAMP_FRAMES && frame - at < STAMP_FRAMES + 2 ? (frame % 2 ? 3 : -3) : 0;
+  const c = toneColor(tone);
+  const fs = Math.min(o === "portrait" ? 92 : 80, (rect.w * 0.8) / Math.max(1, text.length * 0.66));
+  return (
+    <div
+      style={abs(rect, {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        pointerEvents: "none",
+        zIndex: 6,
+      })}
+    >
+      <div
+        style={{
+          marginTop: index * fs * 1.6,
+          padding: `${fs * 0.18}px ${fs * 0.45}px`,
+          border: `${Math.max(5, fs * 0.08)}px solid ${c}`,
+          borderRadius: radius.card,
+          background: alpha(colors.background, 0.85),
+          color: c,
+          fontFamily: fonts.heading,
+          fontWeight: 900,
+          fontSize: fs,
+          textTransform: "uppercase",
+          whiteSpace: "nowrap",
+          opacity: p,
+          transform: `translateX(${shake}px) rotate(-6deg) scale(${mix(1.3, 1, p)})`,
+        }}
+      >
+        {text}
+      </div>
+    </div>
+  );
+};
+
+// ---------- fullBleed lower third ----------
+export const LowerThird: React.FC<{
+  rect: Rect;
+  o: Orientation;
+  frame: number;
+  text: string[];
+  lineFrames: (number | undefined)[];
+  instant?: boolean;
+}> = ({ rect, o, frame: f0, text, lineFrames, instant }) => {
+  const frame = f0 + (instant ? 30 : 0);
+  const [title = "", ...lines] = text;
+  if (!title && !lines.length) return null;
+  const portrait = o === "portrait";
+  const fs = Math.max(portrait ? 52 : 44, Math.min(portrait ? 76 : 64, (rect.w * 1.7) / Math.max(1, title.length * 0.62)));
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: rect.x - 24,
+        width: rect.w + 48,
+        top: rect.y + rect.h * 0.45,
+        height: rect.h * 0.55,
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "flex-end",
+        gap: 16,
+        padding: `0 24px ${portrait ? 24 : 16}px`,
+        boxSizing: "border-box",
+        background: `linear-gradient(to bottom, transparent 0%, ${alpha(colors.background, 0.88)} 45%, ${alpha(colors.background, 0.95)} 100%)`,
+        zIndex: 4,
+      }}
+    >
+      <div
+        style={{
+          fontFamily: fonts.heading,
+          fontWeight: 900,
+          fontSize: fs,
+          lineHeight: 1.08,
+          color: colors.text,
+          letterSpacing: -0.5,
+          ...enter(progress(frame, 0, 12), 24),
+        }}
+      >
+        {title}
+      </div>
+      {lines.length ? (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+          {lines.slice(0, 3).map((l, i) => {
+            const at = lineFrames[i];
+            const p = at === undefined ? progress(frame, 5 + i * 4, 12) : at <= 0 ? 1 : progress(f0, at, 10);
+            return (
+              <div
+                key={i}
+                style={{
+                  padding: portrait ? "10px 20px" : "8px 16px",
+                  borderRadius: radius.chip,
+                  background: alpha(colors.surface, 0.95),
+                  border: `2px solid ${colors.border}`,
+                  fontFamily: fonts.body,
+                  fontWeight: 600,
+                  fontSize: portrait ? 32 : 28,
+                  color: colors.textMuted,
+                  ...enter(p, 16),
+                }}
+              >
+                {l}
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+};
