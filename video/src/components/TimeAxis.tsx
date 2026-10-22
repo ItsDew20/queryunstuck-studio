@@ -336,9 +336,11 @@ export const TimeAxis: React.FC<TimeAxisProps> = (props) => {
   // The block (chip rows + lanes + tick labels) is centred; lanes are at most 300 px apart.
   const chipBand = Math.max(50 * s, 20 * s + chipRows * ROW);
   const tickBand = 64 * s;
-  const lanesH = Math.min(height - chipBand - tickBand, lanes.length * 300 * s);
-  const top = Math.max(0, (height - chipBand - lanesH - tickBand) / 2) + chipBand;
-  const bottom = top + lanesH;
+  // Spans and bucket chips hang below their lane: keep room so they clear the tick labels.
+  const below = spans.length || buckets.length ? 56 * s : 0;
+  const lanesH = Math.min(height - chipBand - tickBand - below, lanes.length * 300 * s);
+  const top = Math.max(0, (height - chipBand - lanesH - below - tickBand) / 2) + chipBand;
+  const bottom = top + lanesH + below;
   const laneH = lanesH / lanes.length;
   const laneY = (i: number) => top + (i + 0.62) * laneH;
   const rowY = (k: number) => top - 34 * s - k * ROW; // k = 0 is the row nearest the lanes

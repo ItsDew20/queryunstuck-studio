@@ -164,7 +164,7 @@ export const StrikeSwap: React.FC<StrikeSwapProps> = ({
               style={{
                 position: "absolute",
                 right: -30 * s,
-                top: -50 * s,
+                top: -78 * s,
                 opacity: stampP,
                 transform: `rotate(-8deg) scale(${mix(1.4, 1, stampP)})`,
               }}

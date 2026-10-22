@@ -265,3 +265,134 @@ Always shows `brand.handle` and `brand.tagline`.
 3. Export a `<name>Cues` function that reuses the component's timing helpers, and add it to `cueRegistry`.
 4. Document its props here and add a scene to `src/demos/demo-components.json`.
 5. `npm run typecheck`, then render a still.
+
+---
+
+## GuessTimer (full frame)
+Pause-and-guess freeze. Uses the shared countdown in `lib/guess.tsx` (same ring as the `guess` overlay):
+the ring drains on every frame, the numeral pops N → 1 once a second, then turns into "?".
+Everything is drawn on frame 0.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `question` | string | `on_screen_text[0]` | Big heading |
+| `options` | string[] (≤ 3) | `[]` | Cards; they breathe (1 ↔ 1.05, 0.5 s period, neighbours out of phase) |
+| `seconds` | number | `3` | Countdown length; set `duration_sec` ≥ `seconds` (one extra second shows the "?") |
+| `label` | string | `"PAUSE AND GUESS"` | Chip above the question |
+| `fill` | `"background" \| "primary" \| "surfaceAlt"` | `"primary"` | Brand colour for the full-bleed fill (the colour flip) |
+| `speaker` | string | – | Question drawn in a speech bubble with this chip, e.g. `"Interviewer"`; 2 px wobble with each numeral pop |
+| `pointAt` | `"options" \| number` | `"options"` | Bubble tail target: the option row or option `n` (0-based) |
+| `idle` | `"pulse" \| "none"` | `"pulse"` | `none` stops the cards breathing after the countdown |
+
+```json
+{ "component": "GuessTimer", "duration_sec": 4, "on_screen_text": ["Keep Ben or drop him?"],
+  "props": { "options": ["KEEP", "DROP"], "seconds": 3, "fill": "primary" } }
+```
+| Sound | When |
+|---|---|
+| `tick` | each whole second (N → 1) |
+| `pop` | numeral turns into "?" |
+
+## StrikeSwap
+Crossed-out wrong answer → right answer. The strike is the shared `lib/strike.tsx` helper.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `from` | string | required | Wrong value or claim, large on frame 0 |
+| `to` | string | required | The right one |
+| `label` | string | – | Muted chip above, e.g. "Ben's total at HAVING" |
+| `toTone` | SemanticState | `"match"` | Colour of `to` |
+| `stamp` | string | – | Rotated chip by `to`, e.g. "DROPPED" |
+| `stampTone` | SemanticState | `"noMatch"` | |
+| `note` | string | – | Muted line under `to` |
+| `strikeAt` / `swapAt` | number (s) | `0.4` / `1.0` | Stamp at `swapAt + 0.4`, note at `swapAt + 0.8` (all beat-snapped) |
+| `idle` | `"pulse" \| "none"` | `"pulse"` | `to` breathes (1 ↔ 1.03) after the last step |
+
+After the strike, `from` dims to 40%, shrinks to 55% and moves up; `to` slides up 40 px with a 1.15 → 1 overshoot.
+Long claims wrap and shrink to fit. Timing: `strikeSwapTiming()`.
+| Sound | When |
+|---|---|
+| `thud` | strike lands |
+| `buzz` / `ding` / `pop` | swap: `toTone` noMatch / match / other |
+| `pop` | stamp |
+| `tick` | note |
+
+## GroupCollapse
+GROUP BY as motion, with an optional HAVING-style `gate`. **Every value is computed from `rows`**
+(`groupModel()`): groups in first-appearance order, partial results, formulas, and the gate verdict.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `columns`, `rows`, `title` | as DataTable | required | Input rows |
+| `groupBy` | string \| number | required | Key column |
+| `value` | string \| number | required | Aggregated column |
+| `aggregate` | `sum \| count \| min \| max \| avg` | `"sum"` | |
+| `outputColumn` | string | `<AGG>(<col>)` | Header the value column turns into |
+| `label` | string | – | Chip above, e.g. `"GROUP BY name"` |
+| `collapseAt` | number (s) | `0.4` | Rows start gathering |
+| `showFormula` | boolean | `true` | Terms beside each merged group ("50 + 70") |
+| `startCollapsed` | boolean | `false` | Open already grouped (continuation scene) |
+| `gate` | `{op: ">" \| ">=" \| "<" \| "<=" \| "=", value, label?, at?}` | – | Sweep evaluates each group exactly (50 > 50 is false). `at` default 0.4 s, never before the collapse settles |
+| `idle` | `"pulse" \| "none"` | `"pulse"` | Row tints oscillate after the last step |
+
+Motion: rows whose slot changes glide into contiguous blocks (one swoosh per moving block, spaced by the
+swoosh gap), tinted from `partitionPalette`. 0.6 s later each block converges onto its first row,
+non-key/value columns fold away, and the value counts up through the partial results (0.5 s per group,
+staggered 0.3 s). Gate: an accent bar sweeps the group rows; passing rows flash `match`, failing rows
+bounce 12 px, turn `noMatch` and are struck, then fade while the stack closes up. Two consecutive scenes
+with equal `columns` + `rows` are a continuation (use `startCollapsed` on the second). Timing:
+`groupCollapseTiming()`.
+```json
+{ "component": "GroupCollapse", "props": { "columns": ["order_id", "name", "amount"], "rows": [[101, "Asha", 50], [102, "Asha", 70], [103, "Ben", 20], [104, "Ben", 30], [105, "Chen", 90]],
+  "groupBy": "name", "value": "amount", "outputColumn": "SUM(amount)", "startCollapsed": true,
+  "gate": { "op": ">", "value": 50, "label": "SUM > 50" } } }
+```
+| Sound | When |
+|---|---|
+| `swoosh` | each block that has to move (`click` if no row moves) |
+| `tick` | each partial result as a term lands |
+| `snap` | groups settled |
+| `slide` | gate bar enters |
+| `ding` / `thud` | group passes / fails the gate |
+| `swoosh` | failing groups leave |
+
+## TimeAxis
+A horizontal time axis with 1-3 lanes. **Every position, duration, cursor value, watermark and bucket
+count is computed from the `HH:MM:SS` strings** (`timeAxisTiming()`, `parseHMS`, `fmtHMS`, `fmtDuration`).
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `range` | `{from, to}` | required | Axis span |
+| `tickEvery` | number (s) | auto | 10 s / 30 s / 1 / 2 / 5 / 10 / 15 / 30 / 60 min, ≤ 10 labels |
+| `lanes` | `{id, label?}[]` | one lane | Stacked; label muted above each lane |
+| `markers` | `{id, t, lane?, label?, tone?, arrive?, at?}[]` | `[]` | Dot at `t`. Appears at `at` (beat-snapped; negative = already there), or when `clock` reaches `arrive`; without either it is drawn from frame 0. Drop-in pop 0 → 1.15 → 1 |
+| `ordered` | boolean | `true` | Marker cues climb the note scale; `false` = `pop` |
+| `clock` | `{from, to, start, end, mode?: "line" \| "chip", label?}` | – | Wall clock runs `from` → `to` between scene seconds `start` and `end`. `line` = playhead on the axis; `chip` = chip only |
+| `cursor` | `{lane, label?}` | – | Max `t` of the visible markers in `lane`; glides 0.3 s to each new max; chip shows the computed time |
+| `thresholds` | `{seconds, label?, tone?, at?}[]` | `[]` | Watermark line at cursor − `seconds`, following the cursor, with a shaded band to the cursor and a computed "watermark HH:MM:SS" chip. Off-axis lines clamp to the edge, dashed, with "◀". From `at`, cursor-lane markers tint `match` (guaranteed) or `pending` (best effort) |
+| `windows` | `{from, to, lane?, label?, at?, closeAt?}[]` | `[]` | Box; dashed pulsing right edge while open, solid from `closeAt` |
+| `buckets` | `{lane, size, at?}[]` | `[]` | Count chip under each bucket that holds visible markers; dividers every `size` s |
+| `spans` | `{id, lane, from, to, label?, tone?, at, strikeAt?, morph?}[]` | `[]` | Bar with end caps, drawn over 0.4 s. Label defaults to the computed duration ("17 min 40 s"), counting up while drawing; `""` hides it. `strikeAt`: strike + 50% dim. `morph: {lane?, from, to, label?, tone?, at}` animates the ends/lane over 0.6 s and rolls the label; the strike clears |
+| `runs` | `{lane, at, label}[]` | `[]` | Batch brush sweeps the lane in 0.6 s; markers pulse as it passes; chip at the end |
+| `badges` | `{target, text, tone?, at}[]` | `[]` | Chip with a leader above a marker id or below/at a span id |
+| `idle` | `"pulse" \| "none"` | `"pulse"` | Newest marker and open windows pulse after the last event |
+
+**Tint rule (matches `MAX(event_time) OVER (ORDER BY ingest_time)`):** each cursor-lane marker is judged
+against the max event time seen *when it arrived* (itself included), in arrival order (`at`/`arrive`, then
+array order): `t > maxSeen − seconds` → guaranteed, otherwise best effort. The newest threshold that has
+appeared decides. So in qu-005's data only event 6 (09:04:00, max seen 09:06:40) is best effort at 2 min.
+
+Continuation: consecutive TimeAxis scenes with equal `range` and `lanes` don't fade or whoosh; give
+markers a negative `at` to start in place.
+| Sound | When |
+|---|---|
+| `note` (rising) / `pop` | marker drops (`ordered`) |
+| `glide` | cursor moves to a new max (4 frames after the marker lands, so both are heard) |
+| `slide` | watermark line appears; span starts drawing |
+| `pop` / `snap` | window appears / closes |
+| `tick` | bucket count changes; clock starts |
+| `thud` / `swoosh` | span struck / morphs |
+| `swoosh` + `chime` | run starts / ends |
+| `sparkle` / `buzz` | badge (noMatch = buzz) |
+
+Demo: `src/demos/demo-v2-track-b.json` (qu-001 and qu-005 data, every prop above).
