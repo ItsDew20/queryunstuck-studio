@@ -12,7 +12,11 @@ export type ComponentName =
   | "Comparison"
   | "Timeline"
   | "Callout"
-  | "EndCard";
+  | "EndCard"
+  | "GuessTimer"
+  | "StrikeSwap"
+  | "GroupCollapse"
+  | "TimeAxis";
 
 export type CodeLang = "sql" | "python" | "dax" | "yaml" | "bash" | "text";
 

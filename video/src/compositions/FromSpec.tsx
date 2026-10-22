@@ -58,6 +58,9 @@ const sameData = (a?: Scene, b?: Scene) => {
   if (!zoned(a) || !zoned(b)) return false;
   const pa = a!.props ?? {};
   const pb = b!.props ?? {};
+  // TimeAxis continues when the axis (range + lanes) is the same.
+  if (a!.component === "TimeAxis" && b!.component === "TimeAxis")
+    return JSON.stringify([pa.range, pa.lanes]) === JSON.stringify([pb.range, pb.lanes]);
   return (
     pa.columns !== undefined &&
     JSON.stringify(pa.columns) === JSON.stringify(pb.columns) &&
@@ -477,9 +480,11 @@ const SceneView: React.FC<{
     );
   } else if (FULL_FRAME.has(name)) {
     const C = registry[name];
+    // GuessTimer's question may come from on_screen_text[0].
+    const full = name === "GuessTimer" && props.question === undefined ? { ...props, question: scene.on_screen_text[0] } : props;
     body = (
       <Box r={R.full} o={o} durationInFrames={durationInFrames}>
-        <C {...props} />
+        <C {...full} />
       </Box>
     );
   } else if (name === "CodePanel") {

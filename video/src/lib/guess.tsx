@@ -11,10 +11,10 @@ import type { Cue } from "./sfx";
 export const guessTicks = (seconds: number, startFrame: number, fps: number): number[] =>
   Array.from({ length: Math.max(1, Math.round(seconds)) }, (_, i) => startFrame + i * fps);
 
-/** One tick per second while counting, then a "ding" when the countdown ends. */
-export const guessCues = (seconds: number, startFrame: number, fps: number): Cue[] => [
+/** One tick per second while counting, then a "ding" (or `end`) when the countdown ends. */
+export const guessCues = (seconds: number, startFrame: number, fps: number, end: Cue["sound"] = "ding"): Cue[] => [
   ...guessTicks(seconds, startFrame, fps).map((frame, i) => ({ frame, sound: "tick" as const, gain: i === 0 ? 1 : 0.85 })),
-  { frame: startFrame + Math.round(seconds * fps), sound: "ding" as const },
+  { frame: startFrame + Math.round(seconds * fps), sound: end },
 ];
 
 export const GuessRing: React.FC<{
