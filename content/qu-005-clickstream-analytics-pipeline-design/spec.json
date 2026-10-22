@@ -176,6 +176,12 @@
       "agent": "visual-director",
       "action": "storyboarded-v2",
       "note": "All 46 scenes have component + props (FromSpecLandscape). Badge ONE TABLE + counter n/6, persistent clicks tile (4 -> 3 at v30 flip), GuessTimer/guess on every interview beat, TimeAxis v02/v12/v13/v17/v18/v20 (v20 range 08:55-09:22, watermark 08:56:40 and 09:04:40, event 6 never struck), problem board on v03/v09/v16/v21/v26/v33/v38, EndCard series. engagement_stats: 45.7 events/min, max same-in-a-row 2, longest storyboard gap 8.0 s (v46 EndCard), otherwise <= 6.5 s. Music block untouched (composer to re-score)."
+    },
+    {
+      "at": "2026-10-22T18:53:42+05:30",
+      "agent": "composer",
+      "action": "v2 re-score: new bed steady (120 BPM), sync off; status unchanged (storyboarded)",
+      "note": "v2 re-score: new bed steady (gen_music.py; original synthesis, A minor/C major, 120 BPM, 128 s seamless loop in 4 sections pulse/broken chords/breath/countermelody, no drums, phone_share 0.84), gain -10 (no voice, was -13), duck 4, sync off. 458 cues / 570 s = 48 cues/min. Total 570 s (was 564 with sync). Stretched: v15 13->19.5, v24 16->24, v25 17->25.5 (already stretched before) and v28 14->21 (NEW: the 0.5 s grid had spaced its reveal swooshes; unsynced they fall ~0.3 s apart). Longest gaps: 10.6 s v28 (stretch hold), 8.0 s v46, 6.5 s v24, 5.5 s v19/v13. Visual-director: re-time v28 (reveal 'steps' or space reveal/packet hops >= 0.45 s), set v15/v24/v25 duration_sec to cover their authored steps (15.0/17.5/21.0 s) and space intro swooshes; optional: v17 countdown ticks at x.3 s, shift by 0.2 s to land on beats."
     }
   ],
   "sources": [
@@ -6644,11 +6650,11 @@
     }
   ],
   "music": {
-    "bed": "drift",
-    "gain_db": -13,
+    "bed": "steady",
+    "gain_db": -10,
     "duck_db": 4,
-    "sync": true,
-    "rationale": "Drift (60 BPM, drumless drone, rare bells) sits under 15 min of narration without fatigue; at 60 BPM every whole-second scene lands on a beat, so sync changes no scene length. Sparse 12 cues/min, but -13 dB keeps room for voice-over.",
+    "sync": false,
+    "rationale": "9-min no-voice longform (48 cues/min): new steady bed, drumless mallet eighths and felt piano in four 32 s sections over a 128 s loop, so it keeps a pulse without fatigue. 120 BPM: all 46 scene starts and most guess ticks land on beats. sync off; -10 dB, no voice to clear.",
     "track": "pieces/qu-005.wav"
   },
   "render": {

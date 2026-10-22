@@ -151,6 +151,12 @@
       "agent": "creative-director",
       "action": "storyboard audit v2",
       "note": "13 must-fix before panel preview (creative.md § Storyboard audit): composer re-score (pulse, sync off; first motion currently ~0.6 s, grid moves scene/spotlight timing); cover fill; counter regress 15->14 and one counter style; 'ANN search' label only from s3; lane labels off graph; packet chips over node labels; s6 camera/badge clipping; strike the wrong value not 'Answer'; bracket/ANN overlap; numbered pins + bigger map; stamped payoff headline; TokenWindow mid-word wrap; carousel map adds Tool calling/Fine-tuning row. Engine needs E1-E13 for the animator. Status stays storyboarded."
+    },
+    {
+      "at": "2026-10-22T18:53:42+05:30",
+      "agent": "composer",
+      "action": "v2 re-score: bed pulse (120 BPM), sync off; status unchanged (storyboarded)",
+      "note": "v2 re-score (audit M2/lesson 10): bed pulse, gain -12, duck 4, sync off. 59 cues / 30.0 s = 118 cues/min, nothing stretched, total 30.0 s. Checks: s4 11.00-15.40, s5 15.40-19.40, ≠ stamp starts 0.3 s and is fully drawn by 0.4 s (frame 12), every spotlight item at its authored at. Note for visual-director: spotlight 3 'Vector index' (s2 at 2.8) and 2 'Embedding' (1.6) appear when the packet leaves, ~0.5 s before the node lights on arrival (index lit by f190); move them about +0.5 s if 'picture' means the lit node."
     }
   ],
   "sources": [
@@ -1636,11 +1642,11 @@
     ]
   },
   "music": {
-    "bed": "drift",
-    "gain_db": -11,
+    "bed": "pulse",
+    "gain_db": -12,
     "duck_db": 4,
-    "sync": true,
-    "rationale": "Concept list with ~45 cues/min after sync: dense, so a soft drumless ambient bed. Drift (60 BPM) keeps 28 s with no stretch and places node pops on an even 0.5 s grid; rain's noise and study's arpeggios compete more with pops. Just audible at -11 dB.",
+    "sync": false,
+    "rationale": "Fast RAG-path list (118 cues/min) following one question: pulse is a drumless 120 BPM pluck ostinato, steady like a pipeline and energetic without fighting the SFX. sync off so the ≠ stamp, scene cuts (s4 11.0, s5 15.4) and spotlights stay at their authored times. -12 dB for density.",
     "track": "pieces/qu-004.wav"
   },
   "render": {

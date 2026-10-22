@@ -191,6 +191,12 @@
       "agent": "creative-director",
       "action": "v2 storyboard audit (reel + carousel)",
       "note": "creative.md ## Storyboard audit. Pacing passes (28.2 s, 80.9 events/min, gap 2.7 s, max 2 in a row); all 36 fact-checked reel lines still drawn after the on_screen_text trim. Must fix before panel preview: M1 s4 to 3.5 s (detail line visible ~0.1 s); M2 FileLayer centre stamp for the s5 snapshot swap; M3 remove _delta_log during the Iceberg/Hudi steps (implies they use it); M4 s6 reader glyph/label overlap; M5 fill frame (cover, s2/s3, s5/s6, carousel slide 5, tile label gaps); M6 carousel slide 4 title 'So what is Iceberg?' (fact-checker text check). 7 should-fixes listed. Status stays storyboarded."
+    },
+    {
+      "at": "2026-10-22T18:53:42+05:30",
+      "agent": "composer",
+      "action": "v2 re-score: bed steady (120 BPM), sync off; status unchanged (storyboarded)",
+      "note": "v2 re-score (lesson 10): bed steady (new, original, 120 BPM; the reel uses its first section: soft mallet eighths + pads, no drums), gain -12, duck 4, sync off. 43 cues / 29.0 s = 89 cues/min, nothing stretched, total 29.0 s = sum of scene lengths. Chose 120 BPM because all 8 scene starts (0.5 s multiples) fall on beats; 66 BPM calm had 2/8. Picked steady over pulse so the four reels don't all share one bed."
     }
   ],
   "sources": [
@@ -829,11 +835,11 @@
   ],
   "code_blocks": [],
   "music": {
-    "bed": "calm",
+    "bed": "steady",
     "gain_db": -12,
     "duck_db": 4,
-    "sync": true,
-    "rationale": "Dense list (47 cues/min), so a drum-free pad bed sits under the rising notes. At 66 BPM item reveals land 0.9-1.4 s apart, the most even spacing tested, so each card reads without rush. -12 dB keeps it just audible.",
+    "sync": false,
+    "rationale": "Dense myth-bust cheat sheet (89 cues/min): steady's opening section is drumless soft mallet eighths, so it moves with the 'bytes move' story without crowding the notes. 120 BPM puts all 8 scene starts on beats. sync off: every step lands at its authored at. -12 dB for density.",
     "track": "pieces/qu-003.wav"
   },
   "carousel": {
