@@ -175,11 +175,71 @@
               "Comparison",
               "Timeline",
               "Callout",
-              "EndCard"
+              "EndCard",
+              "GuessTimer",
+              "StrikeSwap",
+              "GroupCollapse",
+              "TimeAxis",
+              "StorageLayout",
+              "FileLayer",
+              "TokenWindow"
             ]
           },
           "props": {
-            "type": "object"
+            "type": "object",
+            "description": "Component props plus reserved scene keys handled by FromSpec (see video/src/components/README.md).",
+            "properties": {
+              "codeHighlight": {
+                "type": "object"
+              },
+              "sfx": {
+                "type": "boolean"
+              },
+              "transition": {
+                "enum": [
+                  "whoosh",
+                  "none",
+                  "cut"
+                ]
+              },
+              "badge": {
+                "$ref": "#/$defs/sceneBadge"
+              },
+              "counter": {
+                "$ref": "#/$defs/sceneCounter"
+              },
+              "tile": {
+                "$ref": "#/$defs/sceneTile"
+              },
+              "spotlight": {
+                "$ref": "#/$defs/sceneSpotlight"
+              },
+              "guess": {
+                "$ref": "#/$defs/sceneGuess"
+              },
+              "stamp": {
+                "$ref": "#/$defs/sceneStamp"
+              },
+              "camera": {
+                "$ref": "#/$defs/sceneCamera"
+              },
+              "lineAt": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 5
+              },
+              "layout": {
+                "type": "string",
+                "description": "Scene layout: standard | codeTop | fullBleed. Other values are left to the component (e.g. StorageLayout)."
+              },
+              "startAt": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Component clock offset in seconds: frame 0 shows the built state."
+              }
+            }
           },
           "code_block": {
             "type": "integer",
@@ -226,6 +286,10 @@
           },
           "needs_manual_check": {
             "type": "boolean"
+          },
+          "expect_error": {
+            "type": "boolean",
+            "description": "The block is meant to fail; it verifies only if the error text matches expected_output."
           }
         }
       }
@@ -294,7 +358,8 @@
                 "enum": [
                   "cover",
                   "list",
-                  "takeaway"
+                  "takeaway",
+                  "scene"
                 ]
               },
               "title": {
@@ -317,6 +382,49 @@
                 "type": "integer",
                 "minimum": 1,
                 "description": "Number of the first list line (continues numbering across slides)"
+              },
+              "component": {
+                "$ref": "#/properties/scenes/items/properties/component"
+              },
+              "props": {
+                "type": "object"
+              },
+              "at": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "const": "end"
+                  }
+                ],
+                "description": "kind scene: seconds into the scene, or 'end' (default) for the final state"
+              },
+              "duration_sec": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "kind scene: scene length the component is timed against (default 6)"
+              }
+            },
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "scene"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "component"
+              ],
+              "properties": {
+                "lines": {
+                  "maxItems": 5
+                }
               }
             }
           }
@@ -337,6 +445,7 @@
     "thumbnail": {
       "type": "object",
       "additionalProperties": false,
+      "description": "Thumbnail / cover. frame+url: the chosen image. options: packaging-designer's candidates (rendered by video/scripts/thumbnail.mjs).",
       "properties": {
         "frame": {
           "type": "integer",
@@ -344,6 +453,45 @@
         },
         "url": {
           "type": "string"
+        },
+        "cover_url": {
+          "type": "string",
+          "description": "Reel cover (1080x1920), if one was made"
+        },
+        "chosen": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "options": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text"
+            ],
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "accent": {
+                "type": "string"
+              },
+              "badge": {
+                "type": "string",
+                "maxLength": 16
+              },
+              "frame_sec": {
+                "type": "number",
+                "minimum": 0
+              },
+              "why": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     },
@@ -407,6 +555,155 @@
           }
         }
       }
+    },
+    "viewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Audience-panel predictions (simulated viewers, not real data). The analyst compares them with real retention.",
+      "properties": {
+        "preview": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "verdict",
+            "overall",
+            "hook"
+          ],
+          "properties": {
+            "at": {
+              "type": "string"
+            },
+            "verdict": {
+              "enum": [
+                "PASS",
+                "FAIL"
+              ]
+            },
+            "overall": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "hook": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "pacing": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "novelty": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "clarity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "payoff": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shareability": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "would_finish": {
+              "type": "string",
+              "pattern": "^[0-9]+/[0-9]+$",
+              "description": "personas who would watch to the end, e.g. 2/3"
+            },
+            "longest_static_sec": {
+              "type": "number",
+              "minimum": 0
+            },
+            "drop_offs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "predicted drop-off moments, 'mm:ss reason'"
+            }
+          }
+        },
+        "final": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "verdict",
+            "overall",
+            "hook"
+          ],
+          "properties": {
+            "at": {
+              "type": "string"
+            },
+            "verdict": {
+              "enum": [
+                "PASS",
+                "FAIL"
+              ]
+            },
+            "overall": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "hook": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "pacing": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "novelty": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "clarity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "payoff": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shareability": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "would_finish": {
+              "type": "string",
+              "pattern": "^[0-9]+/[0-9]+$",
+              "description": "personas who would watch to the end, e.g. 2/3"
+            },
+            "longest_static_sec": {
+              "type": "number",
+              "minimum": 0
+            },
+            "drop_offs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "predicted drop-off moments, 'mm:ss reason'"
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -435,6 +732,347 @@
         },
         "error": {
           "type": "string"
+        }
+      }
+    },
+    "sceneBadge": {
+      "description": "Series chip, top-left on one row with `counter` (badge first); drawn on frame 0.",
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 30
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 30
+            },
+            "tone": {
+              "enum": [
+                "active",
+                "match",
+                "noMatch",
+                "pending"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "sceneCounter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "total"
+      ],
+      "description": "'value/total' pill top-left; counts up at each step (tick). Carries across consecutive scenes; not drawn on EndCard.",
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "at",
+              "value"
+            ],
+            "properties": {
+              "at": {
+                "type": "number"
+              },
+              "value": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "sceneTile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "steps"
+      ],
+      "description": "Dashboard metric tile. Value rolls (tick); strike: true strikes the old value first (thud, then ding if tone is match). Carries its value to later scenes with the same label.",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "position": {
+          "enum": [
+            "right",
+            "topRight"
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "at": {
+                "type": "number"
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              },
+              "tone": {
+                "enum": [
+                  "active",
+                  "match",
+                  "noMatch",
+                  "pending"
+                ]
+              },
+              "strike": {
+                "type": "boolean"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "sceneSpotlight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "items"
+      ],
+      "description": "Lower-third term card plus a 'badge · n/total' chip. An item's '<n>. <term>: <def>' line in on_screen_text is drawn only through the spotlight.",
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "badge": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "n",
+              "term",
+              "def"
+            ],
+            "properties": {
+              "at": {
+                "type": "number"
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "term": {
+                "type": "string"
+              },
+              "def": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "sceneGuess": {
+      "description": "Pause-and-guess overlay (lib/guess.tsx). null clears a carried guess bar.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "at",
+            "options"
+          ],
+          "properties": {
+            "at": {
+              "type": "number"
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "prompt": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "options": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "string",
+                "maxLength": 30
+              }
+            },
+            "persist": {
+              "type": "boolean"
+            },
+            "speaker": {
+              "type": "string",
+              "maxLength": 24
+            },
+            "pointAt": {
+              "anyOf": [
+                {
+                  "const": "options"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "sceneStamp": {
+      "description": "Stamp overlay (lib/strike.tsx for strikes): one or a list. With `option` it lands on that guess-bar chip. Comparison and StrikeSwap use `stamp` as their own prop, so a string is also allowed.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "at"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "tone": {
+              "enum": [
+                "match",
+                "noMatch",
+                "active"
+              ]
+            },
+            "at": {
+              "type": "number"
+            },
+            "option": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "strike": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "at"
+            ],
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "tone": {
+                "enum": [
+                  "match",
+                  "noMatch",
+                  "active"
+                ]
+              },
+              "at": {
+                "type": "number"
+              },
+              "option": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "strike": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "sceneCamera": {
+      "type": "array",
+      "description": "Pan/zoom keyframes for the anim box (x, y = focus 0..1, scale 1-2.5).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "at",
+          "to"
+        ],
+        "properties": {
+          "at": {
+            "type": "number"
+          },
+          "dur": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "to": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 2.5
+              }
+            }
+          }
         }
       }
     }

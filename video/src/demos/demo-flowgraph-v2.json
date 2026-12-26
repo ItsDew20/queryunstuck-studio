@@ -1,0 +1,139 @@
+{
+  "id": "qu-000",
+  "slug": "demo-flowgraph-v2",
+  "title": "FlowGraph v2 extensions (engine demo)",
+  "format": "reel-animated",
+  "pillar": "data-engineering",
+  "status": "storyboarded",
+  "scheduled_for": "2026-10-03T12:00:00+05:30",
+  "code_blocks": [],
+  "scenes": [
+    {
+      "id": "f1-payload",
+      "duration_sec": 7,
+      "on_screen_text": ["Payload chips, badges, focus, drops", "Icons, edges[].at, tone warning"],
+      "component": "FlowGraph",
+      "props": {
+        "tone": "warning",
+        "nodes": [
+          { "id": "m0", "label": "map 0", "icon": "task", "x": 0.0, "y": 0.1 },
+          { "id": "m1", "label": "map 1", "icon": "task", "x": 0.0, "y": 0.55 },
+          { "id": "r0", "label": "reduce", "icon": "file", "x": 1.0, "y": 0.3 },
+          { "id": "disk", "label": "disk", "icon": "disk", "x": 0.5, "y": 1.0, "hidden": true, "style": "dashed" }
+        ],
+        "edges": [
+          { "from": "m0", "to": "r0", "payload": ["A·10", "A·7"], "colorIndex": 0, "at": 0.6 },
+          { "from": "m1", "to": "r0", "payload": ["A·4"], "colorIndex": 0, "at": 0.6, "label": "fetch" }
+        ],
+        "focus": [{ "at": 3.4, "nodes": ["r0"] }, { "at": 5.6, "nodes": null }],
+        "badges": [
+          { "target": "r0", "text": "3 rows", "tone": "match", "at": 3.0 },
+          { "target": "edge:1", "text": "network", "tone": "warning", "at": 4.0 }
+        ],
+        "drops": [{ "from": "r0", "to": "disk", "label": "spill", "at": 4.6 }]
+      }
+    },
+    {
+      "id": "f2-steps",
+      "duration_sec": 9,
+      "on_screen_text": ["reveal: steps", "light, tone, strike, show, move, packet, camera, bracket"],
+      "component": "FlowGraph",
+      "props": {
+        "reveal": "steps",
+        "nodes": [
+          { "id": "q", "label": "Question", "icon": "question", "x": 0.0, "y": 0.0 },
+          { "id": "docs", "label": "Docs", "icon": "doc", "x": 1.0, "y": 0.0 },
+          { "id": "chunks", "label": "Chunks", "icon": "chunks", "x": 1.0, "y": 0.33 },
+          { "id": "vec", "label": "Vectors", "icon": "vector", "x": 1.0, "y": 0.66 },
+          { "id": "idx", "label": "Index", "icon": "index", "x": 0.0, "y": 0.33 },
+          { "id": "llm", "label": "Model", "icon": "model", "x": 0.0, "y": 0.66 },
+          { "id": "ans", "label": "Answer", "icon": "answer", "x": 0.0, "y": 1.0 },
+          { "id": "guard", "label": "Guardrails", "icon": "shield", "x": 1.0, "y": 1.0, "hidden": true, "style": "dashed" },
+          { "id": "evals", "label": "Evals", "icon": "test", "x": 0.5, "y": 0.83, "hidden": true, "style": "dashed" }
+        ],
+        "edges": [
+          { "from": "docs", "to": "chunks", "dots": 1 },
+          { "from": "chunks", "to": "vec", "dots": 1 },
+          { "from": "vec", "to": "idx", "dots": 1 },
+          { "from": "q", "to": "idx", "dots": 1, "label": "ANN search" },
+          { "from": "idx", "to": "llm", "dots": 1 },
+          { "from": "llm", "to": "ans", "dots": 1 },
+          { "from": "ans", "to": "guard", "dots": 0, "style": "dashed" }
+        ],
+        "steps": [
+          { "at": 0.4, "light": ["docs", "docs>chunks", "chunks"] },
+          { "at": 1.2, "packet": { "label": "chunk 7", "path": ["chunks", "vec", "idx"], "colorIndex": 1 } },
+          { "at": 2.6, "tone": { "idx": "active" }, "light": ["q", "q>idx"] },
+          { "at": 3.4, "move": { "vec": { "x": 0.62, "y": 0.5 } } },
+          { "at": 4.2, "strike": ["evals"], "show": ["evals"] },
+          { "at": 5.0, "packet": { "path": ["idx", "llm", "ans"], "colorIndex": "active" } },
+          { "at": 6.4, "camera": { "x": 0.3, "y": 0.75, "zoom": 1.6 } },
+          { "at": 7.2, "show": ["guard"], "tone": { "ans": "match" } },
+          { "at": 7.8, "bracket": { "nodes": ["llm", "ans"], "label": "generate" } }
+        ]
+      }
+    },
+    {
+      "id": "f3-continue",
+      "duration_sec": 4,
+      "on_screen_text": ["Continuation", "Same nodes: no re-reveal, state via negative at"],
+      "component": "FlowGraph",
+      "props": {
+        "reveal": "steps",
+        "nodes": [
+          { "id": "q", "label": "Question", "icon": "question", "x": 0.0, "y": 0.0 },
+          { "id": "docs", "label": "Docs", "icon": "doc", "x": 1.0, "y": 0.0 },
+          { "id": "chunks", "label": "Chunks", "icon": "chunks", "x": 1.0, "y": 0.33 },
+          { "id": "vec", "label": "Vectors", "icon": "vector", "x": 1.0, "y": 0.66 },
+          { "id": "idx", "label": "Index", "icon": "index", "x": 0.0, "y": 0.33 },
+          { "id": "llm", "label": "Model", "icon": "model", "x": 0.0, "y": 0.66 },
+          { "id": "ans", "label": "Answer", "icon": "answer", "x": 0.0, "y": 1.0 },
+          { "id": "guard", "label": "Guardrails", "icon": "shield", "x": 1.0, "y": 1.0, "hidden": true, "style": "dashed" },
+          { "id": "evals", "label": "Evals", "icon": "test", "x": 0.5, "y": 0.83, "hidden": true, "style": "dashed" }
+        ],
+        "edges": [
+          { "from": "docs", "to": "chunks", "dots": 1 },
+          { "from": "chunks", "to": "vec", "dots": 1 },
+          { "from": "vec", "to": "idx", "dots": 1 },
+          { "from": "q", "to": "idx", "dots": 1, "label": "ANN search" },
+          { "from": "idx", "to": "llm", "dots": 1 },
+          { "from": "llm", "to": "ans", "dots": 1 },
+          { "from": "ans", "to": "guard", "dots": 0, "style": "dashed" }
+        ],
+        "steps": [
+          { "at": -1, "light": ["docs", "docs>chunks", "chunks", "chunks>vec", "vec", "vec>idx", "idx", "q", "q>idx", "idx>llm", "llm", "llm>ans", "ans"], "tone": { "idx": "active", "ans": "match" }, "move": { "vec": { "x": 0.62, "y": 0.5 } }, "strike": ["evals"], "show": ["evals", "guard"], "camera": { "x": 0.3, "y": 0.75, "zoom": 1.6 }, "bracket": { "nodes": ["llm", "ans"], "label": "generate" } },
+          { "at": 0.8, "camera": { "x": 0.5, "y": 0.5, "zoom": 1 } },
+          { "at": 1.8, "light": ["ans>guard", "guard"], "tone": { "guard": "match" } }
+        ]
+      }
+    },
+    {
+      "id": "f4-tiles",
+      "duration_sec": 8,
+      "on_screen_text": ["Tile nodes, rolling values", "Failing and looping packets"],
+      "component": "FlowGraph",
+      "props": {
+        "reveal": false,
+        "nodes": [
+          { "id": "prod", "label": "producer", "icon": "task", "x": 0.0, "y": 0.15, "value": "seq 7" },
+          { "id": "broker", "label": "broker", "icon": "disk", "x": 1.0, "y": 0.15, "value": "offset 0" },
+          { "id": "cons", "label": "consumer", "icon": "task", "x": 1.0, "y": 0.75 },
+          { "id": "tile", "label": "orders today", "kind": "tile", "value": 8, "x": 0.0, "y": 0.75 }
+        ],
+        "edges": [
+          { "from": "prod", "to": "broker", "dots": 0 },
+          { "from": "broker", "to": "cons", "dots": 0 },
+          { "from": "cons", "to": "tile", "dots": 0 }
+        ],
+        "steps": [
+          { "at": 0.6, "packet": { "label": "event", "path": ["prod", "broker"], "fail": { "edge": "prod>broker", "label": "timeout" } } },
+          { "at": 2.0, "packet": { "label": "event", "path": ["prod", "broker", "cons", "tile"] } },
+          { "at": 3.6, "value": { "broker": "offset 1", "tile": 9 } },
+          { "at": 4.4, "packet": { "label": "replay", "path": ["broker", "cons", "broker"], "loop": true, "colorIndex": 2 } },
+          { "at": 6.0, "value": { "tile": 10 }, "strikeValue": ["tile"], "tone": { "tile": "noMatch" } }
+        ]
+      }
+    }
+  ],
+  "history": []
+}

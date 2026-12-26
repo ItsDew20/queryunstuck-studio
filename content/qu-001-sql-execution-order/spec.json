@@ -4,7 +4,7 @@
   "title": "SQL Query Execution Order, Visualized",
   "format": "reel-animated",
   "pillar": "data-analysis",
-  "status": "approved",
+  "status": "in-review",
   "audience_level": "beginner",
   "hook_options": [
     "You write SELECT first. The database reads it almost last.",
@@ -147,6 +147,72 @@
       "agent": "github-actions",
       "action": "approved",
       "note": "PR #11 merged"
+    },
+    {
+      "at": "2026-10-22T01:30:33+05:30",
+      "agent": "audience-panel",
+      "action": "final watch: VIEWER FAIL (exempt, already approved)",
+      "note": "Render matches R2 byte-for-byte. Mean overall 5.7, hook 6.0 (Working DE 4), would_finish 2/3, longest static 3.8 s x3, 5 RowHighlights in a row, blank frame 0. Strongest reel so far; fine to stay posted. Top fixes in viewer.md. Status unchanged."
+    },
+    {
+      "at": "2026-10-22T01:38:25+05:30",
+      "agent": "creative-director",
+      "action": "creative.md written: v2 concept and rework plan (Interview Q in 30 s, guess-the-output); status unchanged",
+      "note": "Hook: 'Ben's orders total 65. Does HAVING SUM > 50 keep him?' 11 scenes, 35.5 s. Panel's DuckDB/Snowflake alias line rejected (DuckDB rejects aggregate alias in WHERE; Snowflake unverified). NEW LINES flagged for fact-check; 7 capabilities requested."
+    },
+    {
+      "at": "2026-10-22T01:51:39+05:30",
+      "agent": "scriptwriter",
+      "action": "v2 script: script.md (v1 kept under 'v1 (superseded)'), scenes[] replaced (11 scenes, 35.5 s), code_blocks[1] and [2] added; status scripted",
+      "note": "Follows creative.md hook 1, beat map and scene plan. Series badge 'GUESS THE OUTPUT' (caller override of creative.md's 'INTERVIEW Q'). All NEW LINES kept: each maps to sources[0]/[1]/[2]/[5]/[7]; s10 PG/SQL Server point is docs-only (fallback: drop it, keep the DuckDB line). code_blocks[1] = WHERE total > 50, DuckDB 1.5.6 BinderException; run_snippet.py marks it ERROR/False since it treats exceptions as failures, so code_blocks[2] (Python harness, not on screen) verifies the same error and passes. s3 note split into two lines (8-word limit). Deviations from scriptwriter format rules, taken from creative.md: 11 scenes (rule says 5-9), s10 has 6 on-screen lines across two cards, end CTA is 'Guessed DROP? Comment it.' instead of 'Save this for your next interview'. component/props removed for the visual-director; v1 render/music fields left as they are."
+    },
+    {
+      "at": "2026-10-22T10:54:01+05:30",
+      "agent": "fact-checker",
+      "action": "fact-checked (v2)",
+      "note": "v2 pass 1 PASS with no required fixes (factcheck.md ## v2). Agent stopped at a usage limit before updating the spec; orchestrator applied advisory A2 (DuckDB aggregates page added to sources) and set status. A1 (s4 header 'logical order (not runnable)' must be in props) and A4 (Chen 90 in s7) go to the visual-director. s4 narration in script.md matches spec (A3 resolved: both start 'SQL is written'; spec had a leading 'Because')."
+    },
+    {
+      "at": "2026-10-22T12:31:42+05:30",
+      "agent": "visual-director",
+      "action": "storyboarded (v2)",
+      "note": "11 scenes: RowHighlight, GuessTimer, StrikeSwap, CodePanel reorder, JoinMatcher, RowHighlight, GroupCollapse x2, RowHighlight, Comparison, EndCard recap. A1: s4 header 'logical order (not runnable)' via reorder.note (shown in the panel header, checked in still). A4: s7/s8 use the 5 post-WHERE rows, Chen 90. Badge GUESS THE OUTPUT on all scenes. Stills in viewer/sb. Gaps: StrikeSwap stamp is a modest rotated chip (no big centre stamp prop); RowHighlight cannot rename a header (s9 table shows 'total' from frame 0); s10 on_screen_text[1..3] repeat the left-card points in the title zone."
+    },
+    {
+      "at": "2026-10-22T12:37:06+05:30",
+      "agent": "creative-director",
+      "action": "storyboard audit (v2) added to creative.md; status unchanged (storyboarded)",
+      "note": "Pacing passes (97.3 events/min, longest gap 2.5 s, run 2). 6 must-fix before panel preview: M1 cover reads 'BEN 0' (tally at:-1); M2 v1 music grid (0.5 s sync) leaves s5 at 'result rows: 4' and drops s4 badge 7 -> composer re-score + s4 re-time; M3 StrikeSwap centre stamp, s3 3.5 s; M4 GroupCollapse fit + s8 label/title; M5 s10 on_screen_text -> title only, Comparison per-point at, regen captions; M6 GuessTimer teaser + new s2 line for fact-check. s9 rename accepted as highlight-only. First 6 s distinct from qu-002."
+    },
+    {
+      "at": "2026-10-22T12:45:16+05:30",
+      "agent": "composer",
+      "action": "v2 re-score: bed pulse (120 BPM), sync off; status unchanged (storyboarded)",
+      "note": "v2 re-score (audit M2): new bed 'pulse' (added to video/scripts/gen_music.py: original synthesis, A minor/C major, drumless muted-pluck eighths at 120 BPM, seamless 16 s loop, phone_share 0.67). gain -12, duck 4, sync off. 106.5 cues/min, 35.5 s, nothing stretched. Picked for energy: a fast guess-the-output reel, where drift felt flat. I tested a 0.25 s synced grid (120 BPM) and it still put steps up to 0.27 s late (s7 count-up, s4 badges +0.1), so sync stays off and every step lands at its authored at. Scene starts (0.5 s multiples) and countdown ticks (4.0, 5.0 s) still fall on pulse beats. s5 counter reaches 7 at 1.93 s. s4 badge 7 pops at 2.77 s (only 0.23 s before the cut), so the VD must re-time it. Mix peak -9.8 dBFS. Track pieces/qu-001.wav re-rendered at 35.5 s."
+    },
+    {
+      "at": "2026-10-22T19:09:16+05:30",
+      "agent": "visual-director",
+      "action": "storyboard audit fixes applied (v2.1); status storyboarded",
+      "note": "M1 s1 first step at -1 (frame 0 = BEN 65 / 20+30+15, rows tinted), code HAVING note at 0.3. M2 s4 3.5 s (badge 7 at 2.77 s, 0.73 s hold); s5 counter reaches 7 at 1.93 s. M3 s3 3.5 s, StrikeSwap stampPosition center (stamp 1.4 s). M4 GroupCollapse fit content on s7/s8; s8 label HAVING, title 'after GROUP BY'; thumbnail.frame 720 (24.0 s, Ben struck, gate chip off him). M5 s10 on_screen_text = title only; left points at 1.0/1.8, right point at 3.2 (Comparison has no per-card at: both cards slide in at 0). M6 s2 teaser 'Then: WHERE total vs ORDER BY total' (teaserAt 0.5) + on_screen_text[3]. S1 s6 on_screen_text[2] dropped. S2 s5 chip 'INNER JOIN'. S3 s9 step 1 label 'SUM(amount) AS total'. S4 skipped. Total 36.5 s; music re-rendered (pulse, 36.5 s). Needs: captions.srt regen; script.md scene table still lists old s2/s3/s4/s6/s10 text and durations; s8 gate chip 'SUM > 50' overlaps the group name (Asha/Ben) with fit content."
+    },
+    {
+      "at": "2026-12-26T23:04:51+05:30",
+      "agent": "audience-panel",
+      "action": "final watch (v2 render qu-001-publish-2026-12-26.mp4): VIEWER FAIL",
+      "note": "Hook 7.3, overall 6.7 (bar 7.0), stops 3/3, finishes 2/3; pacing limits pass. Blocker: s7 shows 3 of 5 rows from the first frame (GroupCollapse closeP is 1 when there is no gate; one-line fix tested in a scratch copy, not applied). caption.md and captions.srt are still v1. Status and scenes unchanged."
+    },
+    {
+      "at": "2026-12-27T00:07:53+05:30",
+      "agent": "orchestrator",
+      "action": "s10 alias cards made engine-neutral (Dew's request); caption, script, narration synced",
+      "note": "On-screen claim is now the general aggregate-in-WHERE rule (PostgreSQL tutorial-agg). Not re-run through fact-checker or audience-panel."
+    },
+    {
+      "at": "2026-12-27T00:38:43+05:30",
+      "agent": "orchestrator",
+      "action": "v2 rendered and uploaded; in review for Instagram",
+      "note": "Dew asked to merge and publish. v2 audience-panel verdict FAIL 6.7/10 (fixed GroupCollapse bug afterwards, not re-scored); factcheck.md and qa.md PASS verdicts predate the engine-neutral alias cards and this render."
     }
   ],
   "sources": [
@@ -197,101 +263,267 @@
       "url": "https://duckdb.org/docs/current/sql/dialect/friendly_sql",
       "type": "secondary",
       "accessed": "2026-10-17"
+    },
+    {
+      "claim": "Aggregate functions can be used in the SELECT, HAVING, and ORDER BY clauses of a SQL query (DuckDB aggregates page; WHERE is not listed)",
+      "url": "https://duckdb.org/docs/current/sql/functions/aggregates.html",
+      "type": "primary",
+      "accessed": "2026-10-22"
+    },
+    {
+      "claim": "Aggregate functions cannot be used in the WHERE clause, because WHERE selects rows before groups and aggregates are computed",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html",
+      "type": "primary",
+      "accessed": "2026-12-27"
     }
   ],
-  "hook": "You write SELECT first. SQL logically processes it after HAVING.",
+  "hook": "Ben's orders total 65. Does HAVING SUM > 50 keep him?",
   "scenes": [
     {
       "id": "s1-hook",
       "duration_sec": 3,
       "on_screen_text": [
-        "You write SELECT first.",
-        "SQL logically processes it after HAVING."
+        "Ben's orders total 65.",
+        "Does HAVING SUM > 50 keep him?"
       ],
-      "beat": "Hook. Code panel shows the query; SELECT line glows, then visibly drops below the HAVING line.",
-      "narration": "You write SELECT first. Logically, SQL processes it after HAVING.",
-      "component": "CodePanel",
+      "beat": "Hook, motion on frame 0. Frame 0 is the cover: badge 'GUESS THE OUTPUT', Ben's rows (103, 104, 107) tinted, tally 'BEN 65 / 20 + 30 + 15' already showing (first step at -1), code line 6 (HAVING) lit. Motion from 0.3 s: the HAVING code note appears and the idle pulse runs.",
+      "narration": "Ben's orders add up to sixty-five. Does HAVING SUM greater than fifty keep him?",
+      "code_block": 0,
+      "component": "RowHighlight",
       "props": {
+        "badge": "GUESS THE OUTPUT",
+        "title": "orders + customers",
+        "columns": [
+          "order_id",
+          "name",
+          "amount"
+        ],
+        "rows": [
+          [
+            101,
+            "Asha",
+            50
+          ],
+          [
+            102,
+            "Asha",
+            70
+          ],
+          [
+            103,
+            "Ben",
+            20
+          ],
+          [
+            104,
+            "Ben",
+            30
+          ],
+          [
+            105,
+            "Chen",
+            90
+          ],
+          [
+            106,
+            "Chen",
+            10
+          ],
+          [
+            107,
+            "Ben",
+            15
+          ]
+        ],
+        "compact": true,
+        "idle": "pulse",
         "steps": [
           {
-            "lines": [
-              1
-            ],
-            "note": "SELECT: written first",
-            "at": 0.3
-          },
-          {
-            "lines": [
+            "at": -1,
+            "rows": [
+              2,
+              3,
               6
             ],
-            "note": "HAVING runs before SELECT",
-            "at": 1.3
-          },
-          {
-            "lines": [
-              1
-            ],
-            "note": "SELECT: processed after HAVING",
-            "at": 2.2
+            "state": "active",
+            "tally": {
+              "label": "Ben",
+              "column": "amount",
+              "rows": [
+                2,
+                3,
+                6
+              ]
+            }
           }
         ],
-        "title": "query.sql"
-      },
-      "code_block": 0
-    },
-    {
-      "id": "s2-order",
-      "duration_sec": 5,
-      "on_screen_text": [
-        "FROM/JOIN → WHERE → GROUP BY → HAVING",
-        "SELECT → DISTINCT → ORDER BY → LIMIT/TOP",
-        "Logical order. The optimizer may reorder physically."
-      ],
-      "beat": "Timeline of the 8 logical steps builds left to right. DISTINCT is shown greyed out (this query has no DISTINCT), so the walkthrough numbers 1-7 stay consistent. Small caveat line fades in: this is the logical model, physical execution can differ.",
-      "narration": "This is the logical processing order. The optimizer can run things differently, but results must match this model.",
-      "component": "Timeline",
-      "props": {
-        "events": [
-          {
-            "label": "FROM/JOIN"
-          },
-          {
-            "label": "WHERE"
-          },
-          {
-            "label": "GROUP BY"
-          },
-          {
-            "label": "HAVING"
-          },
-          {
-            "label": "SELECT"
-          },
-          {
-            "label": "DISTINCT",
-            "detail": "not in this query",
-            "dim": true
-          },
-          {
-            "label": "ORDER BY"
-          },
-          {
-            "label": "LIMIT/TOP"
-          }
-        ]
+        "codeHighlight": {
+          "steps": [
+            {
+              "lines": [
+                6
+              ],
+              "at": 0
+            },
+            {
+              "lines": [
+                6
+              ],
+              "at": 0.3,
+              "note": "HAVING"
+            }
+          ]
+        }
       }
     },
     {
-      "id": "s3-from-join",
-      "duration_sec": 4.5,
+      "id": "s2-guess",
+      "duration_sec": 3,
+      "on_screen_text": [
+        "Keep Ben or drop him?",
+        "KEEP · DROP",
+        "PAUSE AND GUESS",
+        "Then: WHERE total vs ORDER BY total"
+      ],
+      "beat": "Full-frame pause-and-guess on a primary fill (the only full-bleed colour block). Countdown ring drains every frame, numeral 3 -> 2 -> 1 (tick each second), ends on '?'. KEEP and DROP option cards pulse alternately. Deliberate 3 s freeze per creative.md; the ring keeps it from being static.",
+      "narration": "Keep him or drop him? Pause and guess.",
+      "component": "GuessTimer",
+      "props": {
+        "badge": "GUESS THE OUTPUT",
+        "options": [
+          "KEEP",
+          "DROP"
+        ],
+        "seconds": 3,
+        "label": "PAUSE AND GUESS",
+        "fill": "primary",
+        "idle": "pulse",
+        "teaser": "Then: WHERE total vs ORDER BY total",
+        "teaserAt": 0.5
+      }
+    },
+    {
+      "id": "s3-answer",
+      "duration_sec": 3.5,
+      "on_screen_text": [
+        "Dropped. HAVING never saw 65.",
+        "WHERE ran first: his 15 was gone.",
+        "50 > 50 is false."
+      ],
+      "beat": "'65' big at 0; red strike draws across it at 0.4 s; '50' slides up in noMatch at 1.0 s; 'DROPPED' stamp at 1.4 s; the note lines fade in at 1.8 s. Code panel jumps to line 4 (WHERE) at 1.0 s so the eye finds the culprit.",
+      "narration": "Dropped. HAVING never saw sixty-five. WHERE ran first and removed his fifteen, and fifty is not greater than fifty.",
+      "code_block": 0,
+      "component": "StrikeSwap",
+      "props": {
+        "badge": "GUESS THE OUTPUT",
+        "from": "65",
+        "to": "50",
+        "label": "Ben's total at HAVING",
+        "toTone": "noMatch",
+        "stamp": "DROPPED",
+        "stampTone": "noMatch",
+        "strikeAt": 0.4,
+        "swapAt": 1.0,
+        "idle": "pulse",
+        "lineAt": [
+          1.8,
+          1.8
+        ],
+        "codeHighlight": {
+          "steps": [
+            {
+              "lines": [
+                6
+              ],
+              "at": 0
+            },
+            {
+              "lines": [
+                4
+              ],
+              "at": 1.0,
+              "note": "WHERE ran first"
+            }
+          ]
+        },
+        "stampPosition": "center"
+      }
+    },
+    {
+      "id": "s4-order",
+      "duration_sec": 3.5,
+      "on_screen_text": [
+        "Written order ≠ logical order",
+        "Logical order. The optimizer may reorder physically."
+      ],
+      "beat": "Full-frame code panel drawn in written order at 0. At 0.4 s the lines glide into logical order: FROM+JOIN together, WHERE, GROUP BY, HAVING, SELECT (travels furthest, accent), ORDER BY, LIMIT. Step badges 1-7 pop in order to 2.4 s. Header note 'logical order (not runnable)'. Fallback if reorder isn't built: CodePanel steps lighting lines 2-3, 4, 5, 6, 1, 7, 8 with notes 1..7.",
+      "narration": "SQL is written in one order and logically processed in another. The optimizer may reorder the physical work, but the result follows this order.",
+      "code_block": 0,
+      "component": "CodePanel",
+      "props": {
+        "badge": "GUESS THE OUTPUT",
+        "reorder": {
+          "groups": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4
+            ],
+            [
+              5
+            ],
+            [
+              6
+            ],
+            [
+              7
+            ],
+            [
+              8
+            ]
+          ],
+          "order": [
+            1,
+            2,
+            3,
+            4,
+            0,
+            5,
+            6
+          ],
+          "at": 0.4,
+          "badges": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "note": "logical order (not runnable)"
+        },
+        "maxFontSize": 64
+      }
+    },
+    {
+      "id": "s5-join",
+      "duration_sec": 3,
       "on_screen_text": [
         "1. FROM + JOIN builds the rows",
         "7 orders matched to 3 customers"
       ],
-      "beat": "FROM/JOIN clause highlighted. Join matcher links each order to its customer; a 7-row working table appears.",
-      "narration": "Step one: FROM and JOIN build the working rows. Seven orders, each matched to a customer.",
+      "beat": "Join arrows draw per order from orders to customers; row counter 0 -> 7. Customers shown without the country column so both tables render larger.",
+      "narration": "One: FROM and JOIN build the rows. Seven orders, three customers.",
+      "code_block": 0,
       "component": "JoinMatcher",
       "props": {
+        "badge": "GUESS THE OUTPUT",
         "left": {
           "name": "orders",
           "columns": [
@@ -342,51 +574,48 @@
           "name": "customers",
           "columns": [
             "customer_id",
-            "name",
-            "country"
+            "name"
           ],
           "rows": [
             [
               1,
-              "Asha",
-              "IN"
+              "Asha"
             ],
             [
               2,
-              "Ben",
-              "US"
+              "Ben"
             ],
             [
               3,
-              "Chen",
-              "US"
+              "Chen"
             ]
           ],
           "key": "customer_id"
         },
         "joinType": "inner",
-        "label": "JOIN ON o.customer_id = c.customer_id",
         "codeHighlight": {
           "activeLines": [
             2,
             3
           ]
-        }
-      },
-      "code_block": 0
+        },
+        "label": "INNER JOIN"
+      }
     },
     {
-      "id": "s4-where",
-      "duration_sec": 4.5,
+      "id": "s6-where",
+      "duration_sec": 3,
       "on_screen_text": [
-        "2. WHERE drops rows",
+        "2. WHERE drops rows first",
         "amount >= 20: the 10 and 15 go"
       ],
-      "beat": "WHERE highlighted. Orders 106 (10) and 107 (15) are struck through and fade; 5 rows remain.",
-      "narration": "Step two: WHERE filters individual rows. Amounts ten and fifteen are gone.",
+      "beat": "Joined-rows table. Orders 106 (10) and 107 (15) struck at 0.4 s; Ben's tally badge re-counts 65 -> 50 at 1.0 s with the 15 struck in its formula ('20 + 30 + 15'); survivors pulse from 1.8 s. Code panel line 4.",
+      "narration": "Two: WHERE drops rows first. The ten and the fifteen go, so Ben falls from sixty-five to fifty.",
+      "code_block": 0,
       "component": "RowHighlight",
       "props": {
-        "title": "joined rows",
+        "badge": "GUESS THE OUTPUT",
+        "title": "orders + customers",
         "columns": [
           "order_id",
           "name",
@@ -429,17 +658,58 @@
             15
           ]
         ],
+        "compact": true,
+        "idle": "pulse",
         "steps": [
           {
+            "at": -1,
+            "rows": [
+              2,
+              3,
+              6
+            ],
+            "state": "active",
+            "tally": {
+              "label": "Ben",
+              "column": "amount",
+              "rows": [
+                2,
+                3,
+                6
+              ]
+            }
+          },
+          {
+            "at": 0.4,
             "label": "WHERE amount >= 20",
             "rows": [
               5,
               6
             ],
-            "state": "noMatch",
-            "highlightCols": [
-              "amount"
-            ]
+            "state": "noMatch"
+          },
+          {
+            "at": 1.0,
+            "tally": {
+              "label": "Ben",
+              "column": "amount",
+              "rows": [
+                2,
+                3,
+                6
+              ]
+            }
+          },
+          {
+            "at": 1.8,
+            "rows": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "state": "match"
           }
         ],
         "codeHighlight": {
@@ -447,117 +717,150 @@
             4
           ]
         }
-      },
-      "code_block": 0
+      }
     },
     {
-      "id": "s5-group-by",
-      "duration_sec": 4.5,
+      "id": "s7-group-by",
+      "duration_sec": 3.5,
       "on_screen_text": [
         "3. GROUP BY collapses rows",
         "Asha 120 · Ben 50 · Chen 90"
       ],
-      "beat": "GROUP BY highlighted. Surviving rows slide together by name and collapse into 3 group rows with sums.",
-      "narration": "Step three: GROUP BY collapses the rows into one per customer.",
-      "component": "RowHighlight",
+      "beat": "Signature merge, part 1. The 5 surviving rows slide into blocks by name at 0.4 s; each block merges into one row while its sum counts up (50 + 70 -> 120, 20 + 30 -> 50, 90) from 1.0 to 2.2 s; settles at 2.4 s. Code panel line 5.",
+      "narration": "Three: GROUP BY collapses them. Asha one twenty, Ben fifty, Chen ninety.",
+      "code_block": 0,
+      "component": "GroupCollapse",
       "props": {
-        "title": "groups",
+        "badge": "GUESS THE OUTPUT",
         "columns": [
+          "order_id",
           "name",
-          "SUM(amount)"
+          "amount"
         ],
         "rows": [
           [
+            101,
             "Asha",
-            120
-          ],
-          [
-            "Ben",
             50
           ],
           [
+            102,
+            "Asha",
+            70
+          ],
+          [
+            103,
+            "Ben",
+            20
+          ],
+          [
+            104,
+            "Ben",
+            30
+          ],
+          [
+            105,
             "Chen",
             90
           ]
         ],
-        "steps": [
-          {
-            "label": "GROUP BY name",
-            "rows": [
-              0,
-              1,
-              2
-            ],
-            "state": "active"
-          }
-        ],
+        "title": "after WHERE",
+        "groupBy": "name",
+        "value": "amount",
+        "aggregate": "sum",
+        "outputColumn": "SUM(amount)",
+        "label": "GROUP BY name",
+        "collapseAt": 0.4,
+        "showFormula": true,
+        "idle": "pulse",
         "codeHighlight": {
           "activeLines": [
             5
           ]
-        }
-      },
-      "code_block": 0
+        },
+        "fit": "content"
+      }
     },
     {
-      "id": "s6-having",
-      "duration_sec": 4.5,
+      "id": "s8-having",
+      "duration_sec": 3,
       "on_screen_text": [
         "4. HAVING drops whole groups",
         "SUM > 50: Ben (50) is out"
       ],
-      "beat": "HAVING highlighted. Ben's group row is struck through; Asha and Chen remain.",
-      "narration": "Step four: HAVING filters groups, not rows. Ben's total is exactly fifty, so he is out.",
-      "component": "RowHighlight",
+      "beat": "Signature merge, part 2 (continuation, opens collapsed). Accent gate bar 'SUM > 50' sweeps down from 0.4 s; Asha passes (ding), Ben bumps back and is struck at about 1.2 s (50 > 50 is false), Chen passes; Ben fades and the stack closes up by 2.2 s. Code panel line 6. Thumbnail frame candidate.",
+      "narration": "Four: HAVING filters whole groups. Ben has exactly fifty, so he's out.",
+      "code_block": 0,
+      "component": "GroupCollapse",
       "props": {
-        "title": "groups",
+        "badge": "GUESS THE OUTPUT",
         "columns": [
+          "order_id",
           "name",
-          "SUM(amount)"
+          "amount"
         ],
         "rows": [
           [
+            101,
             "Asha",
-            120
-          ],
-          [
-            "Ben",
             50
           ],
           [
+            102,
+            "Asha",
+            70
+          ],
+          [
+            103,
+            "Ben",
+            20
+          ],
+          [
+            104,
+            "Ben",
+            30
+          ],
+          [
+            105,
             "Chen",
             90
           ]
         ],
-        "steps": [
-          {
-            "label": "HAVING SUM > 50",
-            "rows": [
-              1
-            ],
-            "state": "noMatch"
-          }
-        ],
+        "title": "after GROUP BY",
+        "groupBy": "name",
+        "value": "amount",
+        "aggregate": "sum",
+        "outputColumn": "SUM(amount)",
+        "label": "HAVING",
+        "startCollapsed": true,
+        "gate": {
+          "op": ">",
+          "value": 50,
+          "label": "SUM > 50",
+          "at": 0.4
+        },
+        "idle": "pulse",
         "codeHighlight": {
           "activeLines": [
             6
           ]
-        }
-      },
-      "code_block": 0
+        },
+        "fit": "content"
+      }
     },
     {
-      "id": "s7-select-order",
-      "duration_sec": 5,
+      "id": "s9-result",
+      "duration_sec": 3.5,
       "on_screen_text": [
-        "5. SELECT computes and names: total",
-        "6. ORDER BY total DESC",
-        "ORDER BY can use the alias"
+        "5-7. SELECT, ORDER BY, LIMIT 1",
+        "Result: Asha | 120"
       ],
-      "beat": "SELECT highlighted; column header becomes 'total'. Then ORDER BY highlighted; rows reorder to Asha 120, Chen 90.",
-      "narration": "Step five: SELECT computes the output and names it total. Only then can ORDER BY sort by that alias.",
+      "beat": "Header renames to 'total' at 0.4 s (code line 1); rows swap to Asha 120, Chen 90 at 1.2 s (line 7); Chen struck at 2.0 s and removed at 2.5 s (line 8). DISTINCT is not in this query, so steps are numbered 1-7.",
+      "narration": "Then SELECT names the total, ORDER BY sorts, and LIMIT one keeps Asha, one twenty.",
+      "code_block": 0,
       "component": "RowHighlight",
       "props": {
+        "badge": "GUESS THE OUTPUT",
         "title": "result",
         "columns": [
           "name",
@@ -565,34 +868,49 @@
         ],
         "rows": [
           [
-            "Chen",
-            90
-          ],
-          [
             "Asha",
             120
+          ],
+          [
+            "Chen",
+            90
           ]
         ],
+        "idle": "pulse",
         "steps": [
           {
-            "label": "SELECT SUM(amount) AS total",
+            "at": 0.4,
+            "label": "SUM(amount) AS total",
+            "highlightCols": [
+              "total"
+            ]
+          },
+          {
+            "at": 1.2,
+            "label": "ORDER BY total DESC",
             "rows": [
               0,
               1
             ],
-            "state": "active",
-            "highlightCols": [
-              "total"
-            ],
-            "at": 0.6
+            "state": "active"
           },
           {
-            "label": "ORDER BY total DESC",
-            "order": [
-              1,
+            "at": 2.0,
+            "label": "LIMIT 1",
+            "rows": [
+              1
+            ],
+            "state": "noMatch"
+          },
+          {
+            "at": 2.5,
+            "rows": [
               0
             ],
-            "at": 2.6
+            "state": "match",
+            "order": [
+              0
+            ]
           }
         ],
         "codeHighlight": {
@@ -601,101 +919,107 @@
               "lines": [
                 1
               ],
-              "note": "SELECT",
               "at": 0.4
             },
             {
               "lines": [
                 7
               ],
-              "note": "ORDER BY",
+              "at": 1.2
+            },
+            {
+              "lines": [
+                8
+              ],
+              "at": 2.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s10-alias",
+      "duration_sec": 5,
+      "on_screen_text": [
+        "Same alias. Two clauses."
+      ],
+      "beat": "Split cards. Title on top. Left card (noMatch) 'WHERE total > 50' slides in at 0.3 s, its two points tick in at 1.0 and 1.8 s; right card (match) 'ORDER BY total' at 2.6 s, its point at 3.2 s. Code panel line 4 at 0.4 s, line 7 at 2.6 s. Line 1 is the title, lines 2-4 the left card, lines 5-6 the right card. code_blocks[1] (verified by code_blocks[2]) shows one engine rejecting it; no engine is named on screen.",
+      "narration": "Same alias, two clauses. WHERE total fails: total is a SUM, and WHERE runs before SUM is calculated. ORDER BY total works, because SELECT already ran.",
+      "code_block": 0,
+      "component": "Comparison",
+      "props": {
+        "badge": "GUESS THE OUTPUT",
+        "idle": "pulse",
+        "left": {
+          "title": "WHERE total > 50",
+          "tone": "noMatch",
+          "points": [
+            {
+              "text": "Fails: total is a SUM",
+              "at": 1.0
+            },
+            {
+              "text": "WHERE runs before SUM is calculated",
+              "at": 1.8
+            }
+          ]
+        },
+        "right": {
+          "title": "ORDER BY total",
+          "tone": "match",
+          "points": [
+            {
+              "text": "Works: SELECT already ran",
+              "at": 3.2
+            }
+          ]
+        },
+        "codeHighlight": {
+          "steps": [
+            {
+              "lines": [
+                4
+              ],
+              "at": 0.4
+            },
+            {
+              "lines": [
+                7
+              ],
               "at": 2.6
             }
           ]
         }
-      },
-      "code_block": 0
+      }
     },
     {
-      "id": "s8-limit",
-      "duration_sec": 3.5,
+      "id": "s11-end",
+      "duration_sec": 2.5,
       "on_screen_text": [
-        "7. LIMIT 1 keeps the top row",
-        "Result: Asha | 120"
+        "WHERE filters rows. HAVING filters groups.",
+        "Guessed DROP? Comment it."
       ],
-      "beat": "LIMIT highlighted. Chen's row is struck through; Asha 120 remains as the final result.",
-      "narration": "Last, LIMIT one keeps the top row. Asha, one twenty.",
-      "component": "RowHighlight",
-      "props": {
-        "title": "result",
-        "columns": [
-          "name",
-          "total"
-        ],
-        "rows": [
-          [
-            "Chen",
-            90
-          ],
-          [
-            "Asha",
-            120
-          ]
-        ],
-        "steps": [
-          {
-            "label": "ORDER BY total DESC",
-            "rows": [
-              0,
-              1
-            ],
-            "state": "active",
-            "highlightCols": [
-              "total"
-            ],
-            "order": [
-              1,
-              0
-            ],
-            "at": -1
-          },
-          {
-            "label": "LIMIT 1",
-            "rows": [
-              0
-            ],
-            "state": "noMatch",
-            "at": 0.9
-          },
-          {
-            "label": "LIMIT 1",
-            "order": [
-              1
-            ],
-            "at": 1.7
-          }
-        ],
-        "codeHighlight": {
-          "activeLines": [
-            8
-          ]
-        }
-      },
-      "code_block": 0
-    },
-    {
-      "id": "s9-end",
-      "duration_sec": 4,
-      "on_screen_text": [
-        "Rows, then groups, then SELECT, then sort.",
-        "Save this for your next interview"
-      ],
-      "beat": "End card with one-line takeaway and save prompt; watermark queryunstuck.",
-      "narration": "Rows, then groups, then SELECT, then sort. Save this for your next interview.",
+      "beat": "Recap end card. Headline pops at 0; 7 step chips (FROM+JOIN, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT) light left to right 0.3-1.2 s with the HAVING chip turning red (Ben's drop); CTA at 1.4 s; watermark queryunstuck.",
+      "narration": "WHERE filters rows. HAVING filters groups. Guessed drop? Comment it.",
       "component": "EndCard",
       "props": {
-        "headline": "Rows, then groups, then SELECT, then sort.",
-        "cta": "Save this for your next interview"
+        "badge": "GUESS THE OUTPUT",
+        "variant": "recap",
+        "headline": "WHERE filters rows. HAVING filters groups.",
+        "steps": [
+          "FROM+JOIN",
+          "WHERE",
+          "GROUP BY",
+          "HAVING",
+          "SELECT",
+          "ORDER BY",
+          "LIMIT"
+        ],
+        "markStep": {
+          "index": 3,
+          "tone": "noMatch"
+        },
+        "cta": "Guessed DROP? Comment it."
       }
     }
   ],
@@ -707,23 +1031,60 @@
       "code": "SELECT c.name, SUM(o.amount) AS total\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nWHERE o.amount >= 20\nGROUP BY c.name\nHAVING SUM(o.amount) > 50\nORDER BY total DESC\nLIMIT 1;",
       "expected_output": "name | total\nAsha | 120",
       "verified": true
+    },
+    {
+      "lang": "sql",
+      "dialect": "duckdb",
+      "setup": "CREATE TABLE customers (customer_id INTEGER, name VARCHAR, country VARCHAR);\nINSERT INTO customers VALUES (1,'Asha','IN'),(2,'Ben','US'),(3,'Chen','US');\nCREATE TABLE orders (order_id INTEGER, customer_id INTEGER, amount INTEGER);\nINSERT INTO orders VALUES (101,1,50),(102,1,70),(103,2,20),(104,2,30),(105,3,90),(106,3,10),(107,2,15);",
+      "code": "SELECT c.name, SUM(o.amount) AS total\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nWHERE total > 50\nGROUP BY c.name;",
+      "expected_output": "BinderException: Binder Error: WHERE clause cannot contain aggregates!",
+      "expect_error": true,
+      "verified": true
+    },
+    {
+      "lang": "python",
+      "dialect": "duckdb",
+      "setup": "import duckdb\ncon = duckdb.connect()\ncon.execute(\"\"\"CREATE TABLE customers (customer_id INTEGER, name VARCHAR, country VARCHAR);\nINSERT INTO customers VALUES (1,'Asha','IN'),(2,'Ben','US'),(3,'Chen','US');\nCREATE TABLE orders (order_id INTEGER, customer_id INTEGER, amount INTEGER);\nINSERT INTO orders VALUES (101,1,50),(102,1,70),(103,2,20),(104,2,30),(105,3,90),(106,3,10),(107,2,15);\"\"\")",
+      "code": "q = \"\"\"SELECT c.name, SUM(o.amount) AS total\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nWHERE total > 50\nGROUP BY c.name\"\"\"\ntry:\n    con.sql(q).fetchall()\n    print('no error')\nexcept Exception as e:\n    print(f'{type(e).__name__}: {e}')",
+      "expected_output": "BinderException: Binder Error: WHERE clause cannot contain aggregates!",
+      "verified": true
     }
   ],
   "render": {
-    "reel_url": "https://media.queryunstuck.in/qu-001/reel.mp4",
-    "duration_sec": 41,
+    "reel_url": "https://media.queryunstuck.in/qu-001/reel-v2.mp4",
+    "duration_sec": 36.5,
     "srt_path": "captions.srt"
   },
   "thumbnail": {
-    "frame": 60,
-    "url": "https://media.queryunstuck.in/qu-001/thumbnail.png"
+    "frame": 0
   },
   "music": {
-    "bed": "drift",
-    "gain_db": -11,
+    "bed": "pulse",
+    "gain_db": -12,
     "duck_db": 4,
-    "sync": true,
-    "rationale": "Dense SFX (~55 cues/min) needs a sparse bed without drums. Drift (60 BPM ambient drone, rare bells) stays out of the way of notes/dings, and its 0.5 s grid keeps every scene at or above its QA-passed length (41.0 s, none stretched, no off-beat cues).",
+    "sync": false,
+    "rationale": "Fast guess-the-output reel (3-2-1 freeze, ~100 cues/min): pulse is a drumless 120 BPM pluck ostinato, so it keeps energy without fighting the SFX. sync off: the 0.25 s grid moved steps up to 0.27 s late; scene cuts and countdown ticks still land on its 0.5 s beats.",
     "track": "pieces/qu-001.wav"
+  },
+  "viewer": {
+    "final": {
+      "at": "2026-12-26T23:04:51+05:30",
+      "verdict": "FAIL",
+      "overall": 6.7,
+      "hook": 7.3,
+      "pacing": 6.7,
+      "novelty": 6.7,
+      "clarity": 6.3,
+      "payoff": 7.0,
+      "shareability": 6.7,
+      "would_finish": "2/3",
+      "longest_static_sec": 1.7,
+      "drop_offs": [
+        "00:09 s4: Working DE has the answer; small code panel, familiar logical-order explainer",
+        "00:13 s5: JOIN step with the smallest tables, after the answer was already given",
+        "00:19 s7: GroupCollapse bug, orders 102 and 104 missing, nothing visibly collapses",
+        "00:29 s10: engine-specific alias rules lose the Fresher"
+      ]
+    }
   }
 }

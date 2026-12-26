@@ -1,0 +1,958 @@
+{
+ "id": "qu-000",
+ "slug": "demo-v2-track-b",
+ "title": "v2 track B components (engine demo)",
+ "format": "reel-animated",
+ "pillar": "data-engineering",
+ "status": "storyboarded",
+ "scheduled_for": "2026-10-03T12:00:00+05:30",
+ "history": [],
+ "code_blocks": [
+  {
+   "lang": "sql",
+   "code": "SELECT c.name, SUM(o.amount) AS total\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nWHERE o.amount >= 20\nGROUP BY c.name\nHAVING SUM(o.amount) > 50\nORDER BY total DESC\nLIMIT 1;"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "q1-guess",
+   "duration_sec": 4,
+   "on_screen_text": [
+    "Keep Ben or drop him?"
+   ],
+   "component": "GuessTimer",
+   "props": {
+    "options": [
+     "KEEP",
+     "DROP"
+    ],
+    "seconds": 3,
+    "label": "PAUSE AND GUESS",
+    "fill": "primary",
+    "teaser": "Then: why WHERE beat HAVING to it"
+   }
+  },
+  {
+   "id": "q1-answer",
+   "duration_sec": 3.5,
+   "on_screen_text": [
+    "Dropped. HAVING never saw 65."
+   ],
+   "component": "StrikeSwap",
+   "code_block": 0,
+   "props": {
+    "from": "65",
+    "to": "50",
+    "label": "Ben's total at HAVING",
+    "toTone": "noMatch",
+    "stamp": "DROPPED",
+    "note": "WHERE ran first: his 15 was gone. 50 > 50 is false.",
+    "codeHighlight": {
+     "steps": [
+      {
+       "lines": [
+        4
+       ],
+       "note": "WHERE",
+       "at": 1.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "q1-no-where",
+   "duration_sec": 5,
+   "on_screen_text": [
+    "Without WHERE: all 7 rows",
+    "Asha 120 · Ben 65 · Chen 100"
+   ],
+   "component": "GroupCollapse",
+   "props": {
+    "title": "joined rows",
+    "columns": [
+     "order_id",
+     "name",
+     "amount"
+    ],
+    "rows": [
+     [
+      101,
+      "Asha",
+      50
+     ],
+     [
+      102,
+      "Asha",
+      70
+     ],
+     [
+      103,
+      "Ben",
+      20
+     ],
+     [
+      104,
+      "Ben",
+      30
+     ],
+     [
+      105,
+      "Chen",
+      90
+     ],
+     [
+      106,
+      "Chen",
+      10
+     ],
+     [
+      107,
+      "Ben",
+      15
+     ]
+    ],
+    "groupBy": "name",
+    "value": "amount",
+    "aggregate": "sum",
+    "collapseAt": 0.5,
+    "outputColumn": "SUM(amount)",
+    "label": "GROUP BY name",
+    "gate": {
+     "op": ">",
+     "value": 50,
+     "label": "SUM > 50",
+     "at": 3.0
+    }
+   }
+  },
+  {
+   "id": "q1-group-by",
+   "duration_sec": 3.5,
+   "on_screen_text": [
+    "3. GROUP BY collapses rows",
+    "Asha 120 · Ben 50 · Chen 90"
+   ],
+   "component": "GroupCollapse",
+   "code_block": 0,
+   "props": {
+    "title": "after WHERE",
+    "columns": [
+     "order_id",
+     "name",
+     "amount"
+    ],
+    "rows": [
+     [
+      101,
+      "Asha",
+      50
+     ],
+     [
+      102,
+      "Asha",
+      70
+     ],
+     [
+      103,
+      "Ben",
+      20
+     ],
+     [
+      104,
+      "Ben",
+      30
+     ],
+     [
+      105,
+      "Chen",
+      90
+     ]
+    ],
+    "groupBy": "name",
+    "value": "amount",
+    "outputColumn": "SUM(amount)",
+    "label": "GROUP BY name",
+    "codeHighlight": {
+     "activeLines": [
+      5
+     ]
+    }
+   }
+  },
+  {
+   "id": "q1-having",
+   "duration_sec": 3,
+   "on_screen_text": [
+    "4. HAVING drops whole groups",
+    "SUM > 50: Ben (50) is out"
+   ],
+   "component": "GroupCollapse",
+   "code_block": 0,
+   "props": {
+    "fit": "content",
+    "title": "after WHERE",
+    "columns": [
+     "order_id",
+     "name",
+     "amount"
+    ],
+    "rows": [
+     [
+      101,
+      "Asha",
+      50
+     ],
+     [
+      102,
+      "Asha",
+      70
+     ],
+     [
+      103,
+      "Ben",
+      20
+     ],
+     [
+      104,
+      "Ben",
+      30
+     ],
+     [
+      105,
+      "Chen",
+      90
+     ]
+    ],
+    "groupBy": "name",
+    "value": "amount",
+    "outputColumn": "SUM(amount)",
+    "label": "HAVING SUM(amount) > 50",
+    "startCollapsed": true,
+    "gate": {
+     "op": ">",
+     "value": 50,
+     "label": "SUM > 50",
+     "at": 0.4
+    },
+    "codeHighlight": {
+     "activeLines": [
+      6
+     ]
+    }
+   }
+  },
+  {
+   "id": "q5-myth",
+   "duration_sec": 4,
+   "on_screen_text": [
+    "Problem 1 of 6"
+   ],
+   "component": "StrikeSwap",
+   "props": {
+    "from": "Kafka orders your topic.",
+    "to": "Kafka orders each partition.",
+    "stamp": "MYTH",
+    "stampPosition": "center",
+    "stampTone": "active",
+    "strikeAt": 0.5,
+    "swapAt": 1.2,
+    "note": "Problem ① of 6"
+   }
+  },
+  {
+   "id": "q5-guess-mode",
+   "duration_sec": 4,
+   "on_screen_text": [
+    "Batch or streaming for this dashboard?"
+   ],
+   "component": "GuessTimer",
+   "props": {
+    "options": [
+     "Batch",
+     "Streaming"
+    ],
+    "seconds": 3,
+    "speaker": "Interviewer",
+    "pointAt": 1,
+    "fill": "surfaceAlt",
+    "label": "YOUR CALL"
+   }
+  },
+  {
+   "id": "q5-two-clocks",
+   "duration_sec": 9,
+   "on_screen_text": [
+    "And one purchase arrives 17 min 40 s late."
+   ],
+   "component": "TimeAxis",
+   "props": {
+    "range": {
+     "from": "09:00:00",
+     "to": "09:22:00"
+    },
+    "lanes": [
+     {
+      "id": "event",
+      "label": "event_time: when it happened"
+     },
+     {
+      "id": "ingest",
+      "label": "ingest_time: when it reached us"
+     }
+    ],
+    "markers": [
+     {
+      "id": "ev0",
+      "t": "09:00:05",
+      "lane": "event",
+      "label": "1",
+      "at": 0.3
+     },
+     {
+      "id": "in0",
+      "t": "09:00:06",
+      "lane": "ingest",
+      "label": "1",
+      "at": 0.6
+     },
+     {
+      "id": "ev1",
+      "t": "09:01:10",
+      "lane": "event",
+      "label": "2",
+      "at": 0.9
+     },
+     {
+      "id": "in1",
+      "t": "09:01:11",
+      "lane": "ingest",
+      "label": "2",
+      "at": 1.2
+     },
+     {
+      "id": "ev2",
+      "t": "09:02:00",
+      "lane": "event",
+      "label": "3",
+      "at": 1.5
+     },
+     {
+      "id": "in2",
+      "t": "09:02:01",
+      "lane": "ingest",
+      "label": "3",
+      "at": 1.8
+     },
+     {
+      "id": "ev3",
+      "t": "09:02:30",
+      "lane": "event",
+      "label": "4",
+      "at": 2.1
+     },
+     {
+      "id": "in3",
+      "t": "09:02:31",
+      "lane": "ingest",
+      "label": "4",
+      "at": 2.4
+     },
+     {
+      "id": "ev4",
+      "t": "09:02:00",
+      "lane": "event",
+      "label": "3",
+      "at": 2.7
+     },
+     {
+      "id": "in4",
+      "t": "09:02:45",
+      "lane": "ingest",
+      "label": "3",
+      "at": 3.0
+     },
+     {
+      "id": "ev5",
+      "t": "09:03:15",
+      "lane": "event",
+      "label": "5",
+      "at": 3.3
+     },
+     {
+      "id": "in5",
+      "t": "09:03:16",
+      "lane": "ingest",
+      "label": "5",
+      "at": 3.6
+     },
+     {
+      "id": "ev6",
+      "t": "09:05:20",
+      "lane": "event",
+      "label": "7",
+      "at": 3.9
+     },
+     {
+      "id": "in6",
+      "t": "09:05:21",
+      "lane": "ingest",
+      "label": "7",
+      "at": 4.2
+     },
+     {
+      "id": "ev7",
+      "t": "09:06:40",
+      "lane": "event",
+      "label": "8",
+      "at": 4.5
+     },
+     {
+      "id": "in7",
+      "t": "09:06:41",
+      "lane": "ingest",
+      "label": "8",
+      "at": 4.8
+     },
+     {
+      "id": "ev8",
+      "t": "09:04:00",
+      "lane": "event",
+      "label": "6",
+      "at": 5.1
+     },
+     {
+      "id": "in8",
+      "t": "09:21:40",
+      "lane": "ingest",
+      "label": "6",
+      "at": 5.4
+     }
+    ],
+    "spans": [
+     {
+      "id": "late",
+      "lane": "ingest",
+      "from": "09:04:00",
+      "to": "09:21:40",
+      "at": 6.0
+     }
+    ],
+    "badges": [
+     {
+      "target": "late",
+      "text": "counted? dropped? wrong minute?",
+      "at": 7.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "q5-race",
+   "duration_sec": 20,
+   "on_screen_text": [
+    "Same 9 rows, two triggers"
+   ],
+   "component": "TimeAxis",
+   "props": {
+    "range": {
+     "from": "09:00:00",
+     "to": "09:22:00"
+    },
+    "lanes": [
+     {
+      "id": "stream",
+      "label": "Streaming: keeps processing as rows arrive"
+     },
+     {
+      "id": "batch",
+      "label": "Batch: processes what has landed, then stops"
+     }
+    ],
+    "clock": {
+     "from": "09:00:00",
+     "to": "09:22:00",
+     "start": 0,
+     "end": 16,
+     "mode": "line"
+    },
+    "markers": [
+     {
+      "id": "s0",
+      "t": "09:00:06",
+      "lane": "stream",
+      "label": "1",
+      "arrive": "09:00:06"
+     },
+     {
+      "id": "s1",
+      "t": "09:01:11",
+      "lane": "stream",
+      "label": "2",
+      "arrive": "09:01:11"
+     },
+     {
+      "id": "s2",
+      "t": "09:02:01",
+      "lane": "stream",
+      "label": "3",
+      "arrive": "09:02:01"
+     },
+     {
+      "id": "s3",
+      "t": "09:02:31",
+      "lane": "stream",
+      "label": "4",
+      "arrive": "09:02:31"
+     },
+     {
+      "id": "s4",
+      "t": "09:02:45",
+      "lane": "stream",
+      "label": "3",
+      "arrive": "09:02:45"
+     },
+     {
+      "id": "s5",
+      "t": "09:03:16",
+      "lane": "stream",
+      "label": "5",
+      "arrive": "09:03:16"
+     },
+     {
+      "id": "s6",
+      "t": "09:05:21",
+      "lane": "stream",
+      "label": "7",
+      "arrive": "09:05:21"
+     },
+     {
+      "id": "s7",
+      "t": "09:06:41",
+      "lane": "stream",
+      "label": "8",
+      "arrive": "09:06:41"
+     },
+     {
+      "id": "s8",
+      "t": "09:21:40",
+      "lane": "stream",
+      "label": "6",
+      "arrive": "09:21:40"
+     },
+     {
+      "id": "b0",
+      "t": "09:00:06",
+      "lane": "batch",
+      "label": "1",
+      "at": -1
+     },
+     {
+      "id": "b1",
+      "t": "09:01:11",
+      "lane": "batch",
+      "label": "2",
+      "at": -1
+     },
+     {
+      "id": "b2",
+      "t": "09:02:01",
+      "lane": "batch",
+      "label": "3",
+      "at": -1
+     },
+     {
+      "id": "b3",
+      "t": "09:02:31",
+      "lane": "batch",
+      "label": "4",
+      "at": -1
+     },
+     {
+      "id": "b4",
+      "t": "09:02:45",
+      "lane": "batch",
+      "label": "3",
+      "at": -1
+     },
+     {
+      "id": "b5",
+      "t": "09:03:16",
+      "lane": "batch",
+      "label": "5",
+      "at": -1
+     },
+     {
+      "id": "b6",
+      "t": "09:05:21",
+      "lane": "batch",
+      "label": "7",
+      "at": -1
+     },
+     {
+      "id": "b7",
+      "t": "09:06:41",
+      "lane": "batch",
+      "label": "8",
+      "at": -1
+     },
+     {
+      "id": "b8",
+      "t": "09:21:40",
+      "lane": "batch",
+      "label": "6",
+      "at": -1
+     }
+    ],
+    "runs": [
+     {
+      "lane": "batch",
+      "at": 17,
+      "label": "batch run: all 9"
+     }
+    ],
+    "badges": [
+     {
+      "target": "s8",
+      "text": "a 09:04 purchase shows up at 09:21",
+      "at": 16.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "q5-wrong-minute",
+   "duration_sec": 12,
+   "on_screen_text": [
+    "Bucket by arrival time and a late purchase lands in the wrong minute."
+   ],
+   "component": "TimeAxis",
+   "props": {
+    "range": {
+     "from": "09:00:00",
+     "to": "09:22:00"
+    },
+    "ordered": false,
+    "lanes": [
+     {
+      "id": "ingest",
+      "label": "bucket by ingest_time"
+     },
+     {
+      "id": "event",
+      "label": "bucket by event_time"
+     }
+    ],
+    "markers": [
+     {
+      "id": "i8",
+      "t": "09:06:41",
+      "lane": "ingest",
+      "label": "8",
+      "at": 1.0
+     },
+     {
+      "id": "e8",
+      "t": "09:06:40",
+      "lane": "event",
+      "label": "8",
+      "at": 1.0
+     },
+     {
+      "id": "i6",
+      "t": "09:21:40",
+      "lane": "ingest",
+      "label": "6",
+      "at": 3.0,
+      "tone": "noMatch"
+     },
+     {
+      "id": "e6",
+      "t": "09:04:00",
+      "lane": "event",
+      "label": "6",
+      "at": 3.0,
+      "tone": "match"
+     }
+    ],
+    "buckets": [
+     {
+      "lane": "ingest",
+      "size": 60,
+      "at": 0.4
+     },
+     {
+      "lane": "event",
+      "size": 60,
+      "at": 0.4
+     }
+    ],
+    "badges": [
+     {
+      "target": "i6",
+      "text": "wrong minute: 09:21",
+      "tone": "noMatch",
+      "at": 6.0
+     },
+     {
+      "target": "e6",
+      "text": "09:04 ✓",
+      "tone": "match",
+      "at": 7.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "q5-wm-rule",
+   "duration_sec": 14,
+   "on_screen_text": [
+    "Spark: watermark = max event time seen − threshold"
+   ],
+   "component": "TimeAxis",
+   "props": {
+    "range": {
+     "from": "09:00:00",
+     "to": "09:12:00"
+    },
+    "tickEvery": 120,
+    "lanes": [
+     {
+      "id": "event",
+      "label": "event_time, in arrival order"
+     }
+    ],
+    "clock": {
+     "from": "09:00:00",
+     "to": "09:22:00",
+     "start": 0.5,
+     "end": 12,
+     "mode": "chip"
+    },
+    "markers": [
+     {
+      "id": "w0",
+      "t": "09:00:05",
+      "lane": "event",
+      "label": "1",
+      "arrive": "09:00:06"
+     },
+     {
+      "id": "w1",
+      "t": "09:01:10",
+      "lane": "event",
+      "label": "2",
+      "arrive": "09:01:11"
+     },
+     {
+      "id": "w2",
+      "t": "09:02:00",
+      "lane": "event",
+      "label": "3",
+      "arrive": "09:02:01"
+     },
+     {
+      "id": "w3",
+      "t": "09:02:30",
+      "lane": "event",
+      "label": "4",
+      "arrive": "09:02:31"
+     },
+     {
+      "id": "w4",
+      "t": "09:02:00",
+      "lane": "event",
+      "label": "3",
+      "arrive": "09:02:45"
+     },
+     {
+      "id": "w5",
+      "t": "09:03:15",
+      "lane": "event",
+      "label": "5",
+      "arrive": "09:03:16"
+     },
+     {
+      "id": "w6",
+      "t": "09:05:20",
+      "lane": "event",
+      "label": "7",
+      "arrive": "09:05:21"
+     },
+     {
+      "id": "w7",
+      "t": "09:06:40",
+      "lane": "event",
+      "label": "8",
+      "arrive": "09:06:41"
+     },
+     {
+      "id": "w8",
+      "t": "09:04:00",
+      "lane": "event",
+      "label": "6",
+      "arrive": "09:21:40"
+     }
+    ],
+    "cursor": {
+     "lane": "event"
+    },
+    "thresholds": [
+     {
+      "seconds": 120,
+      "label": "2 min",
+      "at": 0.5
+     }
+    ],
+    "windows": [
+     {
+      "from": "09:00:00",
+      "to": "09:10:00",
+      "lane": "event",
+      "label": "09:00-09:10 window",
+      "at": 0.2,
+      "closeAt": 12.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "q5-signature",
+   "duration_sec": 15,
+   "on_screen_text": [
+    "17 min 40 s late on the clock. 2 min 40 s in event time.",
+    "Illustration of the rule, not Spark itself"
+   ],
+   "component": "TimeAxis",
+   "props": {
+    "range": {
+     "from": "08:55:00",
+     "to": "09:22:00"
+    },
+    "lanes": [
+     {
+      "id": "wall",
+      "label": "wall clock"
+     },
+     {
+      "id": "event",
+      "label": "event time"
+     }
+    ],
+    "markers": [
+     {
+      "id": "wall6",
+      "t": "09:21:40",
+      "lane": "wall",
+      "label": "6 arrives",
+      "at": -1
+     },
+     {
+      "id": "x0",
+      "t": "09:00:05",
+      "lane": "event",
+      "label": "1",
+      "at": -1
+     },
+     {
+      "id": "x1",
+      "t": "09:01:10",
+      "lane": "event",
+      "label": "2",
+      "at": -1
+     },
+     {
+      "id": "x2",
+      "t": "09:02:00",
+      "lane": "event",
+      "label": "3",
+      "at": -1
+     },
+     {
+      "id": "x3",
+      "t": "09:02:30",
+      "lane": "event",
+      "label": "4",
+      "at": -1
+     },
+     {
+      "id": "x4",
+      "t": "09:02:00",
+      "lane": "event",
+      "label": "3",
+      "at": -1
+     },
+     {
+      "id": "x5",
+      "t": "09:03:15",
+      "lane": "event",
+      "label": "5",
+      "at": -1
+     },
+     {
+      "id": "x6",
+      "t": "09:05:20",
+      "lane": "event",
+      "label": "7",
+      "at": -1
+     },
+     {
+      "id": "x7",
+      "t": "09:06:40",
+      "lane": "event",
+      "label": "8",
+      "at": -1
+     },
+     {
+      "id": "x8",
+      "t": "09:04:00",
+      "lane": "event",
+      "label": "6",
+      "at": -1
+     }
+    ],
+    "cursor": {
+     "lane": "event"
+    },
+    "spans": [
+     {
+      "id": "lag",
+      "lane": "wall",
+      "from": "09:04:00",
+      "to": "09:21:40",
+      "at": 0.5,
+      "strikeAt": 2.5,
+      "morph": {
+       "lane": "event",
+       "from": "09:04:00",
+       "to": "09:06:40",
+       "at": 3.2,
+       "tone": "active"
+      }
+     }
+    ],
+    "thresholds": [
+     {
+      "seconds": 600,
+      "label": "10 min",
+      "at": 7.5,
+      "tone": "match"
+     },
+     {
+      "seconds": 120,
+      "label": "2 min",
+      "at": 10,
+      "tone": "pending"
+     }
+    ],
+    "badges": [
+     {
+      "target": "x8",
+      "text": "watermark moves only with newer events",
+      "at": 12
+     }
+    ]
+   }
+  }
+ ]
+}
