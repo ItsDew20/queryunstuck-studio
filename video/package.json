@@ -18,16 +18,16 @@
     "carousel": "node scripts/carousel.mjs"
   },
   "dependencies": {
-    "@remotion/cli": "4.0.532",
-    "@remotion/google-fonts": "4.0.532",
-    "react": "19.2.0",
-    "react-dom": "19.2.0",
-    "remotion": "4.0.532"
+    "@remotion/cli": "4.0.551",
+    "@remotion/google-fonts": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
   },
   "devDependencies": {
-    "@types/node": "26.6.4",
-    "@types/react": "19.3.0",
-    "esbuild": "0.28.1",
-    "typescript": "7.0.2"
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
   }
 }
