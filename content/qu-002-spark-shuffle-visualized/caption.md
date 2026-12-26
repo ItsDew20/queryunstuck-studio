@@ -1,27 +1,18 @@
 audio_name: QueryUnstuck – Spark shuffle
 
-Slow JOIN or GROUP BY? Check the shuffle.
+Interview question: who moves the rows in a Spark shuffle? Map tasks or reduce tasks?
 
-A shuffle regroups data across partitions. It usually means copying rows across executors and machines.
+Both. Map tasks write them, reduce tasks pull them.
 
-Example: 9 orders in 3 partitions, then GROUP BY customer_id. Rows for customer A sit in every partition, and all A rows must meet in one place.
+Example: 9 orders in 3 partitions, then GROUP BY customer_id. All A rows must meet in one place.
 
-Map side: route rows by key
-Each map task tags every row with a target partition, roughly hash(key) mod N (simplified, an illustration). Rows are sorted by target partition and written to a single file.
+Map side: each task routes rows by key, roughly hash(key) mod N (a simplified illustration), and writes a file.
+Reduce side: each task pulls its blocks from the map outputs, often over the network. A = 21, B = 32, C = 23.
 
-Reduce side: fetch your blocks
-Each reduce task pulls its blocks from the map outputs, often over the network. Now each key is in one place, so the sums are easy: A = 21, B = 32, C = 23.
+Why it's expensive: disk I/O, serialization and network I/O. Spills add more disk I/O and GC.
 
-Why it's expensive
-Disk I/O + serialization + network I/O. Spills add more disk I/O and GC.
+What to check: shuffle partitions. The Spark SQL default is 200, and AQE merges small ones. AQE is on by default since Spark 3.2.
 
-3 ways to reduce the cost
-1. Small side of a join? Broadcast it. Spark does this automatically up to 10 MB by default (by estimated size).
-2. AQE merges small shuffle partitions.
-3. AQE splits skewed join partitions.
-
-Defaults can differ by Spark version. Details here are from the Spark 4.2.0 docs.
-
-Save this for your next interview
+Save this for your next interview.
 
 #spark #apachespark #dataengineering #bigdata #queryunstuck
