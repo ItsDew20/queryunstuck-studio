@@ -57,12 +57,13 @@ def verdict(path: Path, label: str) -> str | None:
     return found[-1] if found else None
 
 
-def blockers(piece: Path, spec: dict) -> list[str]:
+def blockers(piece: Path, spec: dict, platform: str = "instagram") -> list[str]:
     out = []
     branch = subprocess.check_output(["git", "branch", "--show-current"], cwd=ROOT, text=True).strip()
     if branch != "main":
         out.append(f"on branch '{branch}', not main")
-    if spec.get("status") not in ("approved", "scheduled"):
+    # "published" means another platform already went out; post_id below stops a repeat on this one.
+    if spec.get("status") not in ("approved", "scheduled", "published"):
         out.append(f"status is '{spec.get('status')}', not approved/scheduled")
     if verdict(piece / "factcheck.md", "VERDICT") != "PASS":
         out.append("factcheck.md is not VERDICT: PASS")
@@ -71,8 +72,8 @@ def blockers(piece: Path, spec: dict) -> list[str]:
     due = spec.get("scheduled_for")
     if due and datetime.fromisoformat(due) > datetime.now(ZoneInfo("Asia/Kolkata")):
         out.append(f"scheduled_for {due} is in the future")
-    if spec.get("publish", {}).get("instagram", {}).get("post_id"):
-        out.append("already has publish.instagram.post_id")
+    if spec.get("publish", {}).get(platform, {}).get("post_id"):
+        out.append(f"already has publish.{platform}.post_id")
     return out
 
 

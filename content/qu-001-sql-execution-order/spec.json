@@ -4,7 +4,7 @@
   "title": "SQL Query Execution Order, Visualized",
   "format": "reel-animated",
   "pillar": "data-analysis",
-  "status": "approved",
+  "status": "published",
   "audience_level": "beginner",
   "hook_options": [
     "You write SELECT first. The database reads it almost last.",
@@ -219,6 +219,18 @@
       "agent": "github-actions",
       "action": "approved",
       "note": "PR #16 merged"
+    },
+    {
+      "at": "2026-12-27T00:45:17+05:30",
+      "agent": "publisher",
+      "action": "published to Instagram",
+      "note": "post_id 17922593598552795"
+    },
+    {
+      "at": "2026-12-27T00:48:24+05:30",
+      "agent": "publisher",
+      "action": "published to YouTube",
+      "note": "video id eq3A3tai2Ko, privacy public"
     }
   ],
   "sources": [
@@ -1091,6 +1103,16 @@
         "00:19 s7: GroupCollapse bug, orders 102 and 104 missing, nothing visibly collapses",
         "00:29 s10: engine-specific alias rules lose the Fresher"
       ]
+    }
+  },
+  "publish": {
+    "instagram": {
+      "post_id": "17922593598552795",
+      "published_at": "2026-12-27T00:45:17+05:30"
+    },
+    "youtube_short": {
+      "post_id": "eq3A3tai2Ko",
+      "published_at": "2026-12-27T00:48:24+05:30"
     }
   }
 }
