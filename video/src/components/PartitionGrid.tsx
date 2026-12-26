@@ -655,12 +655,15 @@ export const PartitionGrid: React.FC<PartitionGridProps> = (props) => {
   const pitch2 = width / Math.max(1, total);
   const gap2 = pitch2 > 12 ? pitch2 * 0.2 : Math.min(1, pitch2 * 0.25);
   const w2 = pitch2 - gap2;
-  const colX = (b: number) => b * (colW + gap) + ((expand?.slots[b] ?? b) * pitch2 - b * (colW + gap)) * ex;
-  const colWidth = () => colW + (w2 - colW) * ex;
+  // After expanding, the columns that hold data keep a readable width, centred on their slot.
+  const litW = expand ? Math.max(w2, 96 * s) : w2;
+  const litX = (slot: number) => Math.max(0, Math.min(width - litW, slot * pitch2 + w2 / 2 - litW / 2));
+  const colX = (b: number) => b * (colW + gap) + ((expand ? litX(expand.slots[b]) : b * pitch2) - b * (colW + gap)) * ex;
+  const colWidth = () => colW + (litW - colW) * ex;
   const dotH = Math.max(8 * s, Math.min(itemH, 84 * s) * 0.3);
   const chipH = itemH + (dotH - itemH) * ex;
   const pitchYNow = pitchY + (dotH + 2 - pitchY) * ex;
-  const inset = 14 * s * (1 - ex) + (w2 * 0.1) * ex;
+  const inset = 14 * s * (1 - ex) + (litW * 0.1) * ex;
 
   const place = (b: number, slot: number) => ({
     x: b * (colW + gap) + 14 * s,
@@ -775,8 +778,10 @@ export const PartitionGrid: React.FC<PartitionGridProps> = (props) => {
         <div
           style={{
             position: "absolute",
-            top: top + captionH + 4 * s,
-            right: 0,
+            top: binTop + binH - 72 * s,
+            left: "39%",
+            transform: "translateX(-50%)",
+            whiteSpace: "nowrap",
             fontFamily: fonts.heading,
             fontWeight: 800,
             fontSize: 32 * s,
@@ -834,12 +839,13 @@ export const PartitionGrid: React.FC<PartitionGridProps> = (props) => {
                 fontSize: 30 * s,
                 color: pc,
                 ...(built ? {} : enter(progress(frame, b * 3, 10), 10)),
-                ...(ex > 0 ? { opacity: 1 - ex } : {}),
+                // The header hands over from the partition name to the key it holds.
+                ...(ex > 0 ? { opacity: Math.abs(1 - 2 * ex) } : {}),
                 ...(headerFlip !== 1 ? { transform: `scaleY(${headerFlip})` } : {}),
                 whiteSpace: "nowrap",
               }}
             >
-              {headerText(b)}
+              {ex > 0.5 ? [...new Set(items.filter((it) => (it.to ?? it.from) === b).map((it) => it.key))].join(" ") : headerText(b)}
             </div>
             <div
               style={{
@@ -853,6 +859,7 @@ export const PartitionGrid: React.FC<PartitionGridProps> = (props) => {
                 background: lc ? alpha(lc, 0.05 + 0.2 * L.t) : alpha(pc, 0.05 + 0.55 * ex),
                 boxSizing: "border-box",
                 ...(dim !== 1 || merged !== 1 ? { opacity: dim * merged } : {}),
+                ...(ex > 0.5 ? { zIndex: 1 } : {}),
               }}
             />
           </div>
@@ -875,7 +882,7 @@ export const PartitionGrid: React.FC<PartitionGridProps> = (props) => {
                   borderRadius: Math.min(radius.card, (x1 - x0) / 2),
                   // Muted (textMuted outline, surface fill): merged empties must not read as extra
                   // partitions next to the partition-coloured data columns.
-                  border: `2px solid ${alpha(colors.textMuted, 0.55)}`,
+                  border: `${4 * s}px solid ${colors.textMuted}`,
                   background: alpha(colors.surface, 0.85),
                   boxSizing: "border-box",
                   opacity: coalesceT,

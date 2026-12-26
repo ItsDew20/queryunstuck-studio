@@ -97,8 +97,13 @@ export const packTiles = (p: TokenWindowProps, maxChars: number) => {
   const lines: { part: number }[] = [];
   let col = 0;
   let prevPart = -1;
-  for (const t of tokenTiles(p)) {
-    if (t.part !== prevPart || col + t.text.trimEnd().length > maxChars) {
+  const all = tokenTiles(p);
+  for (const [i, t] of all.entries()) {
+    // At the start of a word, measure the whole word so a line never breaks inside it.
+    let word = t.text;
+    const starts = /^\s/.test(t.text) || /\s$/.test(all[i - 1]?.text ?? " ");
+    for (let j = i + 1; starts && all[j]?.part === t.part && !/^\s/.test(all[j].text) && !/\s$/.test(word); j++) word += all[j].text;
+    if (t.part !== prevPart || col + word.trimEnd().length > maxChars) {
       lines.push({ part: t.part });
       col = 0;
       prevPart = t.part;

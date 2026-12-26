@@ -26,7 +26,7 @@ music section of `video/src/components/README.md`.
      a bed for "memory/concentration benefits": don't claim effects the sources don't support.
 3. Tempo vs. motion: beat sync snaps steps to eighth notes and swoosh moves to beat multiples that
    respect the 450 ms swoosh gap. Check the timeline: no scene should be newly `stretched` and the
-   total must stay within the format limits (reel-animated 25-45 s, reel-list 15-30 s). If a busy
+   total must stay within the format limits (reel-animated 25-90 s, reel-list 15-90 s). If a busy
    scene stretches, try another bed tempo first; if no bed fits, ask the visual-director (via
    history note) to reduce simultaneous movers, or set `sync: false` for that piece as a last resort.
 4. Set `music` in spec.json: `{bed, gain_db, duck_db, sync, rationale}`, then render the piece's own

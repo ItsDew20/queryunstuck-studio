@@ -1074,7 +1074,27 @@
     "srt_path": "captions.srt"
   },
   "thumbnail": {
-    "frame": 0
+    "frame": 0,
+    "options": [
+      {
+        "text": "65, yet SQL drops him",
+        "accent": "drops him",
+        "badge": "INTERVIEW Q",
+        "frame_sec": 9
+      },
+      {
+        "text": "SQL doesn't run top to bottom",
+        "accent": "top to bottom",
+        "badge": "SQL",
+        "frame_sec": 12
+      },
+      {
+        "text": "Why WHERE rejects your alias",
+        "accent": "rejects",
+        "badge": "INTERVIEW Q",
+        "frame_sec": 34
+      }
+    ]
   },
   "music": {
     "bed": "pulse",

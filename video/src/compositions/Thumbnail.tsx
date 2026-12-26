@@ -13,6 +13,7 @@ export type ThumbOption = {
   accent?: string; // word(s) inside `text` drawn in the accent colour
   badge?: string; // tiny label, e.g. "INTERVIEW Q"
   frame_sec?: number; // which moment of the video to show
+  focus?: number; // portrait: which height of the frame the inset centres on, 0 (top) to 1 (bottom)
 };
 
 const options = (spec: Spec): ThumbOption[] =>
@@ -108,11 +109,11 @@ const Thumb: React.FC<{ spec: Spec; orientation: "landscape" | "portrait" }> = (
       {land ? (
         <Shot src={src} style={{ right: -30, top: 150, width: 620, height: 349, transform: "rotate(-3deg)" }} />
       ) : (
-        <Shot src={src} style={{ left: 60, right: 60, top: 980, height: 540 }} />
+        <Shot src={src} style={{ left: 60, width: 960, top: 860, height: 720, boxSizing: "border-box", objectPosition: `50% ${(o.focus ?? 0.43) * 100}%` }} />
       )}
       <AbsoluteFill
         style={{
-          padding: land ? "56px 0 56px 64px" : "200px 72px 0",
+          padding: land ? "56px 0 56px 64px" : "300px 72px 0",
           width: land ? 640 : "100%",
           boxSizing: "border-box",
           display: "flex",

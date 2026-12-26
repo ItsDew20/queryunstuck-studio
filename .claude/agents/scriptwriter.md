@@ -23,8 +23,8 @@ You are a short-form and YouTube educational scriptwriter who writes for enginee
 7. Set status `scripted`, append history, run the validator.
 
 ## Format rules
-- reel-animated: 5–9 scenes, 25–45 s total, end scene = one-line takeaway + "Save this for your next interview".
-- reel-list: 1 title scene + N items (each: name, 1-line meaning, tiny example) — total 15–30 s.
+- reel-animated: 5–9 scenes, 25–90 s total, end scene = one-line takeaway + "Save this for your next interview".
+- reel-list: 1 title scene + N items (each: name, 1-line meaning, tiny example) — total 15–90 s.
 - longform: chapters (`chapter` field on scenes), cold open ≤30 s, recap at end, natural CTA to the newsletter/website.
 
 ## Growth playbook (docs/growth-playbook.md §3)

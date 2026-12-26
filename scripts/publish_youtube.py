@@ -7,7 +7,8 @@ Usage:
 
 Flow (YouTube Data API v3): refresh token -> resumable videos.insert.
 https://developers.google.com/youtube/v3/guides/using_resumable_upload_protocol
-Title, description and tags come from youtube.md. Same refusals as publish_instagram.py.
+Title, description and tags come from youtube.md; thumbnail.cover_url, if set, is sent as the
+thumbnail (YouTube may refuse it for Shorts; the upload still stands). Same refusals as publish_instagram.py.
 """
 import argparse
 import json
@@ -78,6 +79,11 @@ def main() -> int:
     if video is None or video.status_code != 200:
         problems.append(f"render.reel_url is not reachable: {url}")
 
+    cover_url = spec.get("thumbnail", {}).get("cover_url")
+    cover = requests.get(cover_url, timeout=60) if cover_url else None
+    if cover is not None and (cover.status_code != 200 or len(cover.content) > 2 * 1024 * 1024):
+        problems.append(f"thumbnail.cover_url must be reachable and at most 2 MB: {cover_url}")
+
     token = None
     if env.get("YT_REFRESH_TOKEN"):
         token = access_token(env)
@@ -95,6 +101,7 @@ def main() -> int:
 
     live = args.live or env.get("DRY_RUN", "").lower() == "false"
     print(json.dumps(body, indent=2, ensure_ascii=False))
+    print(f"thumbnail: {cover_url or 'none (YouTube picks a frame)'}")
     if problems:
         print("blocked:\n  - " + "\n  - ".join(problems))
     if not live:
@@ -116,6 +123,16 @@ def main() -> int:
                             "note": f"video id {done['id']}, privacy {done.get('status', {}).get('privacyStatus')}"})
     spec_path.write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"published: https://youtube.com/shorts/{done['id']} ({done.get('status', {}).get('privacyStatus')})")
+    if cover is not None:
+        # After the record is saved: a refused thumbnail must not look like a failed upload.
+        try:
+            check(requests.post("https://www.googleapis.com/upload/youtube/v3/thumbnails/set", timeout=60,
+                                params={"videoId": done["id"], "uploadType": "media"}, data=cover.content,
+                                headers={"Authorization": f"Bearer {token}",
+                                         "Content-Type": cover.headers.get("Content-Type", "image/jpeg")}))
+            print("thumbnail set")
+        except (RuntimeError, ValueError, requests.RequestException) as e:
+            print(f"warning: video is up, but the thumbnail was not set: {e}", file=sys.stderr)
     return 0
 
 

@@ -6,7 +6,7 @@ Usage:
   python scripts/publish_instagram.py content/<id> --live   # really post
 
 Flow (Instagram Platform content publishing, Instagram Login): create a REELS container from
-render.reel_url -> poll status_code until FINISHED -> media_publish.
+render.reel_url (cover: thumbnail.cover_url if set, else the frame at thumbnail.frame) -> poll status_code until FINISHED -> media_publish.
 https://developers.facebook.com/docs/instagram-platform/content-publishing
 
 Refuses unless on `main`, status is approved/scheduled, factcheck and QA pass, scheduled_for is
@@ -39,7 +39,7 @@ def load_env() -> dict[str, str]:
             m = re.match(r"\s*([A-Z0-9_]+)\s*=\s*(.*)", line)
             if m:
                 env[m.group(1)] = m.group(2).split("#")[0].strip().strip('"').strip("'")
-    env.update({k: v for k, v in os.environ.items() if k in REQUIRED + ["DRY_RUN"] and v})
+    env.update({k: v.strip() if k != "META_GRAPH_VERSION" else v.split("#")[0].strip() for k, v in os.environ.items() if (k in REQUIRED + ["DRY_RUN"] or k.startswith("YT_")) and v})
     return env
 
 
@@ -118,11 +118,18 @@ def main() -> int:
               "share_to_feed": "true", "thumb_offset": int(cover_frame / 30 * 1000)}
     if audio_name:
         params["audio_name"] = audio_name
+    cover_url = spec.get("thumbnail", {}).get("cover_url")
+    if cover_url:
+        params["cover_url"] = cover_url
+        del params["thumb_offset"]
 
     problems = blockers(piece, spec)
     head = requests.head(url, timeout=30) if url else None
     if head is None or head.status_code != 200:
         problems.append(f"render.reel_url is not reachable: {url}")
+
+    if cover_url and requests.head(cover_url, timeout=30).status_code != 200:
+        problems.append(f"thumbnail.cover_url is not reachable: {cover_url}")
 
     graph = Graph(env)
     account = graph.call("GET", "me", fields="user_id,username")

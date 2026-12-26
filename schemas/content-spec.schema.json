@@ -487,7 +487,12 @@
                 "type": "number",
                 "minimum": 0
               },
-              "why": {
+              "focus": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "why": {
                 "type": "string"
               }
             }
