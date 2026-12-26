@@ -1,25 +1,23 @@
 audio_name: QueryUnstuck – SQL order
 
-You write SELECT first. SQL logically processes it after HAVING.
+Ben's orders total 65. Does HAVING SUM(amount) > 50 keep him?
 
-The logical order of a SQL query, in 8 steps:
+No. WHERE amount >= 20 runs first and removes his 15 order. HAVING only sees 50, and 50 > 50 is false.
 
-1. FROM / JOIN: build the working rows.
-2. WHERE: drop individual rows.
-3. GROUP BY: collapse rows into groups.
-4. HAVING: drop whole groups.
-5. SELECT: compute the output columns and name them (aliases).
-6. DISTINCT: remove duplicate result rows.
-7. ORDER BY: sort the result. It can use the SELECT alias.
-8. LIMIT (PostgreSQL/MySQL) or TOP (T-SQL): keep only the first rows.
+The query, in logical order:
 
-Caveat: this is the logical order, a model for how to read a query. The optimizer may execute it differently, as long as the result matches.
+1. FROM + JOIN: build the rows (7).
+2. WHERE: drop individual rows (10 and 15 go).
+3. GROUP BY: collapse rows into groups (Asha 120, Ben 50, Chen 90).
+4. HAVING: drop whole groups (Ben).
+5. SELECT: compute the columns and name them.
+6. ORDER BY: sort. It can use the SELECT alias.
+7. LIMIT 1: keep the top row (Asha | 120).
 
-Example: orders joined to customers, WHERE amount >= 20, GROUP BY name, HAVING SUM(amount) > 50, ORDER BY total DESC, LIMIT 1.
-7 joined rows -> WHERE drops 2 -> 3 groups (Asha 120, Ben 50, Chen 90) -> HAVING drops Ben (50 is not > 50) -> sorted by total -> LIMIT 1 keeps Asha | 120.
+Same alias, two clauses: WHERE total > 50 fails, because total is a SUM and WHERE runs before SUM is calculated. ORDER BY total works, because SELECT already ran.
 
-Takeaway: rows, then groups, then SELECT, then sort.
+This is the logical order, a model for reading a query. The optimizer may execute it differently, as long as the result matches.
 
-Save this for your next interview
+Guessed DROP? Comment it. Save this for your next interview.
 
 #sql #dataengineering #sqlinterview #dataanalysis #queryunstuck

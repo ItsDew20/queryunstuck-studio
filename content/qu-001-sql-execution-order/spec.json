@@ -4,7 +4,7 @@
   "title": "SQL Query Execution Order, Visualized",
   "format": "reel-animated",
   "pillar": "data-analysis",
-  "status": "storyboarded",
+  "status": "in-review",
   "audience_level": "beginner",
   "hook_options": [
     "You write SELECT first. The database reads it almost last.",
@@ -195,6 +195,24 @@
       "agent": "visual-director",
       "action": "storyboard audit fixes applied (v2.1); status storyboarded",
       "note": "M1 s1 first step at -1 (frame 0 = BEN 65 / 20+30+15, rows tinted), code HAVING note at 0.3. M2 s4 3.5 s (badge 7 at 2.77 s, 0.73 s hold); s5 counter reaches 7 at 1.93 s. M3 s3 3.5 s, StrikeSwap stampPosition center (stamp 1.4 s). M4 GroupCollapse fit content on s7/s8; s8 label HAVING, title 'after GROUP BY'; thumbnail.frame 720 (24.0 s, Ben struck, gate chip off him). M5 s10 on_screen_text = title only; left points at 1.0/1.8, right point at 3.2 (Comparison has no per-card at: both cards slide in at 0). M6 s2 teaser 'Then: WHERE total vs ORDER BY total' (teaserAt 0.5) + on_screen_text[3]. S1 s6 on_screen_text[2] dropped. S2 s5 chip 'INNER JOIN'. S3 s9 step 1 label 'SUM(amount) AS total'. S4 skipped. Total 36.5 s; music re-rendered (pulse, 36.5 s). Needs: captions.srt regen; script.md scene table still lists old s2/s3/s4/s6/s10 text and durations; s8 gate chip 'SUM > 50' overlaps the group name (Asha/Ben) with fit content."
+    },
+    {
+      "at": "2026-12-26T23:04:51+05:30",
+      "agent": "audience-panel",
+      "action": "final watch (v2 render qu-001-publish-2026-12-26.mp4): VIEWER FAIL",
+      "note": "Hook 7.3, overall 6.7 (bar 7.0), stops 3/3, finishes 2/3; pacing limits pass. Blocker: s7 shows 3 of 5 rows from the first frame (GroupCollapse closeP is 1 when there is no gate; one-line fix tested in a scratch copy, not applied). caption.md and captions.srt are still v1. Status and scenes unchanged."
+    },
+    {
+      "at": "2026-12-27T00:07:53+05:30",
+      "agent": "orchestrator",
+      "action": "s10 alias cards made engine-neutral (Dew's request); caption, script, narration synced",
+      "note": "On-screen claim is now the general aggregate-in-WHERE rule (PostgreSQL tutorial-agg). Not re-run through fact-checker or audience-panel."
+    },
+    {
+      "at": "2026-12-27T00:38:43+05:30",
+      "agent": "orchestrator",
+      "action": "v2 rendered and uploaded; in review for Instagram",
+      "note": "Dew asked to merge and publish. v2 audience-panel verdict FAIL 6.7/10 (fixed GroupCollapse bug afterwards, not re-scored); factcheck.md and qa.md PASS verdicts predate the engine-neutral alias cards and this render."
     }
   ],
   "sources": [
@@ -251,6 +269,12 @@
       "url": "https://duckdb.org/docs/current/sql/functions/aggregates.html",
       "type": "primary",
       "accessed": "2026-10-22"
+    },
+    {
+      "claim": "Aggregate functions cannot be used in the WHERE clause, because WHERE selects rows before groups and aggregates are computed",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html",
+      "type": "primary",
+      "accessed": "2026-12-27"
     }
   ],
   "hook": "Ben's orders total 65. Does HAVING SUM > 50 keep him?",
@@ -919,8 +943,8 @@
       "on_screen_text": [
         "Same alias. Two clauses."
       ],
-      "beat": "Split cards. Title on top. Left card (noMatch) 'WHERE total > 50' slides in at 0.3 s, its two points tick in at 1.0 and 1.8 s; right card (match) 'ORDER BY total' at 2.6 s, its point at 3.2 s. Code panel line 4 at 0.4 s, line 7 at 2.6 s. Line 1 is the title, lines 2-4 the left card, lines 5-6 the right card. The DuckDB point is code_blocks[1] (verified by code_blocks[2]).",
-      "narration": "Same alias, two clauses. WHERE total fails: PostgreSQL and SQL Server can't see the alias there, and DuckDB refuses an aggregate in WHERE. ORDER BY total works, because SELECT already ran.",
+      "beat": "Split cards. Title on top. Left card (noMatch) 'WHERE total > 50' slides in at 0.3 s, its two points tick in at 1.0 and 1.8 s; right card (match) 'ORDER BY total' at 2.6 s, its point at 3.2 s. Code panel line 4 at 0.4 s, line 7 at 2.6 s. Line 1 is the title, lines 2-4 the left card, lines 5-6 the right card. code_blocks[1] (verified by code_blocks[2]) shows one engine rejecting it; no engine is named on screen.",
+      "narration": "Same alias, two clauses. WHERE total fails: total is a SUM, and WHERE runs before SUM is calculated. ORDER BY total works, because SELECT already ran.",
       "code_block": 0,
       "component": "Comparison",
       "props": {
@@ -931,11 +955,11 @@
           "tone": "noMatch",
           "points": [
             {
-              "text": "PostgreSQL, SQL Server: alias not visible",
+              "text": "Fails: total is a SUM",
               "at": 1.0
             },
             {
-              "text": "DuckDB: no aggregates in WHERE",
+              "text": "WHERE runs before SUM is calculated",
               "at": 1.8
             }
           ]
@@ -945,7 +969,7 @@
           "tone": "match",
           "points": [
             {
-              "text": "SELECT already ran",
+              "text": "Works: SELECT already ran",
               "at": 3.2
             }
           ]
@@ -1027,13 +1051,12 @@
     }
   ],
   "render": {
-    "reel_url": "https://media.queryunstuck.in/qu-001/reel.mp4",
+    "reel_url": "https://media.queryunstuck.in/qu-001/reel-v2.mp4",
     "duration_sec": 36.5,
     "srt_path": "captions.srt"
   },
   "thumbnail": {
-    "frame": 720,
-    "url": "https://media.queryunstuck.in/qu-001/thumbnail.png"
+    "frame": 0
   },
   "music": {
     "bed": "pulse",
@@ -1045,23 +1068,22 @@
   },
   "viewer": {
     "final": {
-      "at": "2026-10-22T01:30:33+05:30",
+      "at": "2026-12-26T23:04:51+05:30",
       "verdict": "FAIL",
-      "overall": 5.7,
-      "hook": 6.0,
-      "pacing": 6.0,
-      "novelty": 4.3,
-      "clarity": 8.0,
-      "payoff": 5.7,
-      "shareability": 4.7,
+      "overall": 6.7,
+      "hook": 7.3,
+      "pacing": 6.7,
+      "novelty": 6.7,
+      "clarity": 6.3,
+      "payoff": 7.0,
+      "shareability": 6.7,
       "would_finish": "2/3",
-      "longest_static_sec": 3.8,
+      "longest_static_sec": 1.7,
       "drop_offs": [
-        "00:01 s1: Working DE reads 'logical order' as a post he's seen ten times and swipes",
-        "00:03 s2: 23 words in 5 s plus an animating timeline; the order is shown twice",
-        "00:18 s5: GROUP BY collapse isn't animated (7 rows jump to 3), then 3.8 s still",
-        "00:23 s6: third identical table card (5 RowHighlights in a row), 3.8 s still",
-        "00:37 s9: 4 s end card, same as every later reel"
+        "00:09 s4: Working DE has the answer; small code panel, familiar logical-order explainer",
+        "00:13 s5: JOIN step with the smallest tables, after the answer was already given",
+        "00:19 s7: GroupCollapse bug, orders 102 and 104 missing, nothing visibly collapses",
+        "00:29 s10: engine-specific alias rules lose the Fresher"
       ]
     }
   }

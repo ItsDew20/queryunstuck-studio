@@ -117,3 +117,98 @@ in a row vs 2). It passes 2/3 stop and 2/3 finish. It is still our best reel to 
 to stay posted. The fixes are for a v2 cut and for the template the later reels inherited.
 
 VIEWER: FAIL
+
+## Final watch (v2, 2026-12-26)
+
+Watched: `video/out/qu-001-publish-2026-12-26.mp4` (36.5 s, 1080x1920), as sampled frames, sound off. Evidence in
+`viewer/final-2026-12-26/`: `sheet-001..004.png` (2 fps), `frame-0.0/0.5/1.0/1.5/3.0.png`, `key-frames.png`, 10 fps
+strips `groupby-10fps.png` and `having-10fps.png`, `reorder.png`, `cover-grid-3x4.png`, `groupby-fix-proof.png`.
+There was no v2 panel preview before this render, and `qa.md` covers v1 only.
+
+> These scores are predictions from simulated viewers, not data. `analytics/` is empty, so there is no "Panel
+> calibration" note and the scores are uncalibrated.
+
+### Stats (`viewer/stats.json`)
+| check | value | limit | |
+|---|---|---|---|
+| first motion | 0.0 s; frame 0 has the hook, table and tally | ≤ 0.5 s | pass |
+| longest static | none over 2 s; longest strict freeze 1.7 s @ 0:10.9 (s4, only tiny badges change) | ≤ 2.5 s | pass |
+| longest event gap | 2.7 s @ 0:00.3 (s1, only a row-tint pulse) | ≤ 3 s | pass, but it's the hook |
+| events per minute | 108.5 | ≥ 30 | pass |
+| same component in a row | 2 | ≤ 2 | pass |
+| words | 133; densest s2 at 6.0/s, s3 at 4.9/s | | s2 is fine (few words matter) |
+| voice | none | | works muted |
+| loudness (measured, not heard) | -13.8 LUFS, true peak -1.4 dBFS | | |
+
+### Defect: the GROUP BY scene doesn't group (0:19.0-0:20.0)
+s6 ends with five green rows. s7 opens "after WHERE" with only **three** (101, 103, 105) and an empty gap below:
+orders 102 and 104 are missing. The title says "GROUP BY collapses rows", but nothing collapses. Asha then counts
+50 → 120 from a row nobody can see. The final sums are right; the picture is wrong.
+Cause: `GroupCollapse.tsx`, `closeP = progress(frame, T.closeAt, CLOSE)`. With no `gate`, `closeAt` is -100000, so
+`closeP` is always 1 and rows are packed into final group slots from the first frame. Tested in a scratch copy:
+`T.closeAt < 0 ? 0 : progress(...)` gives five rows, then tinted blocks, then a merge, and s8 still works
+(`groupby-fix-proof.png`; five stills checked, not a full render). Not applied to the repo.
+
+### Fresher (0 yrs)
+- **First 1.5 s:** "Ben's orders total 65. Does HAVING SUM > 50 keep him?" with Ben's rows lit and "BEN 65".
+  **Stops: yes.** 65 is more than 50, so it's obviously yes, so there must be a trick.
+- **Boredom map:**
+  - `00:09.5 s4-order: small code in the middle, top and bottom thirds empty; step badges too small to read.`
+  - `00:13 s5-join: smallest table in the reel, and I already have my answer.`
+  - `00:19 s7-group-by: two rows vanish. I rewind or give up.`
+  - `00:29 s10-alias: "alias not visible", "no aggregates in WHERE" in 5 s; three database names I don't use.`
+- **Hooked moments:** 0:03 blue flip and countdown; 0:07 the red DROPPED stamp; 0:17 Ben's tally falling 65 → 50.
+- **After:** finish **yes** (numbered steps). Save **yes** (interview trap plus the order). Share **yes** (to quiz a
+  friend). Follow **maybe, so no** (one post).
+- **Scores:** hook 7, pacing 7, novelty 8, clarity 6, payoff 8, shareability 7, overall 7.
+
+### Working DE (3-5 yrs)
+- **First 1.5 s:** a concrete puzzle, not a lecture. **Stops: yes, narrowly.** I look for the catch. By 0:03 I've
+  found `WHERE o.amount >= 20` on the dimmed line 4.
+- **Boredom map:**
+  - `00:09.5 s4-order: I was right, and now it's the logical-order explainer I've seen ten times. Swipe.`
+  - `00:13-00:29 s5-s9: 16 s re-proving an answer already given at 0:07.`
+  - `00:29 s10-alias: the one part for me, 20 s after I left. The teaser at 0:03.5 is small, pale text.`
+- **Hooked moments:** 0:07 "HAVING never saw 65" is a good line to reuse. 0:31 the DuckDB aggregate error, if I get there.
+- **After:** finish **no** (leaves about 0:10-0:13). Save **no**. Share **yes** (to a junior). Follow **no**.
+- **Scores:** hook 7, pacing 6, novelty 5, clarity 7, payoff 5, shareability 6, overall 6.
+
+### Switcher (analyst → DE/AI)
+- **First 1.5 s:** a table and a query like mine, with a yes/no I think I know. **Stops: yes.**
+- **Boredom map:**
+  - `00:13 s5-join: I know joins; tiny tables.`
+  - `00:19 s7-group-by: five rows became three before anything grouped. I stop trusting the picture.`
+  - `00:22.5 s8-having: the table shrinks just when Ben is struck out; the key moment is smaller than the step before.`
+  - `00:32 s10-alias: the right card stays empty for 3 s, then its line gets under 2 s.`
+- **Hooked moments:** 0:07 the reveal; 0:10.5 SELECT sliding down past HAVING; 0:17 the tally; 0:29 WHERE vs ORDER BY alias.
+- **After:** finish **yes**. Save **yes** (end card is a clean recap). Share **yes**. Follow **maybe, so no**.
+- **Scores:** hook 8, pacing 7, novelty 7, clarity 6, payoff 8, shareability 7, overall 7.
+
+### Compared with our other pieces
+Not a repeat of v1: new angle, guess freeze, colour flip, no shared end card. qu-002 v2 also has a question on
+frame 0 and a 3-2-1 guess at 0:03, so don't post the two back to back.
+
+### Top 5 fixes
+| fix | where | why it loses viewers | owner |
+|---|---|---|---|
+| **Before upload:** fix `closeP` when there's no gate, re-render, re-check 0:19-0:22.5 | s7, 0:19 | Two rows vanish at the step being taught; costs trust with Fresher and Switcher | animator, renderer |
+| **Before upload:** rewrite `caption.md` for v2 and don't upload `captions.srt`. Both are v1: the caption opens "You write SELECT first" with 8 steps incl. DISTINCT (video: Ben, 7 steps); the SRT is timed to the 41 s cut | caption, SRT | Caption and video look like two different posts; subtitles would contradict the screen | copywriter |
+| **Before upload, if easy:** a cover with the headline inside the middle 3:4. A centred 3:4 crop cuts through "Ben's orders total 65." | cover | On the profile grid the hook is sliced off | packaging-designer |
+| Later: cut or shorten s5 (JOIN) and tighten s4-s9, so the alias twist lands near 0:22 | 0:09.5-0:29 | The answer is given at 0:07, then 16+ s re-prove it; the Working DE never reaches their part | creative-director, visual-director |
+| Later: enlarge the s4 code and the s8 table; make the hook question as strong as the headline and add a real move before 0:03 | s1, s4, s8 | Smallest visuals on key beats; the question itself is grey, and only a tint pulses for 2.7 s | visual-director, animator |
+
+Also: "Guessed DROP? Comment it." is on screen for only about 1 s (0:35.4-0:36.5).
+
+### Panel scores
+| | hook | pacing | novelty | clarity | payoff | shareability | overall | stops at 1.5 s | finishes |
+|---|---|---|---|---|---|---|---|---|---|
+| Fresher | 7 | 7 | 8 | 6 | 8 | 7 | 7 | yes | yes |
+| Working DE | 7 | 6 | 5 | 7 | 5 | 6 | 6 | yes | no |
+| Switcher | 8 | 7 | 7 | 6 | 8 | 7 | 7 | yes | yes |
+| **mean** | **7.3** | **6.7** | **6.7** | **6.3** | **7.0** | **6.7** | **6.7** | 3/3 | 2/3 |
+
+Hook, finish count, pacing and freshness gates pass. Mean overall is 6.7 against 7.0, and the gap is mostly the
+GROUP BY defect. With it fixed the panel would expect to land at or just above the bar, but that needs a
+re-watch of the new render. Not judged: how the music and effects sound, real motion smoothness, real retention.
+
+VIEWER: FAIL

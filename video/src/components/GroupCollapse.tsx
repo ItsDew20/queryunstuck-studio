@@ -249,7 +249,7 @@ export const GroupCollapse: React.FC<GroupCollapseProps> = (props) => {
     let k = 0;
     return groups.map((g) => (g.passes ? k++ : k));
   })();
-  const closeP = progress(frame, T.closeAt, CLOSE);
+  const closeP = T.closeAt < 0 ? 0 : progress(frame, T.closeAt, CLOSE);
   const bodyRows =
     frame < mergeBase
       ? rows.length

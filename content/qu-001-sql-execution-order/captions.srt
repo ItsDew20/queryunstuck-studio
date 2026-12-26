@@ -1,52 +1,62 @@
 1
 00:00:00,000 --> 00:00:03,000
-You write SELECT first.
-SQL logically processes it after HAVING.
+Ben's orders total 65.
+Does HAVING SUM > 50 keep him?
 
 2
-00:00:03,000 --> 00:00:05,500
-FROM/JOIN → WHERE → GROUP BY → HAVING
-SELECT → DISTINCT → ORDER BY → LIMIT/TOP
+00:00:03,000 --> 00:00:04,500
+Keep Ben or drop him?
+KEEP · DROP
 
 3
-00:00:05,500 --> 00:00:08,000
-Logical order. The optimizer may reorder physically.
+00:00:04,500 --> 00:00:06,000
+PAUSE AND GUESS
+Then: WHERE total vs ORDER BY total
 
 4
-00:00:08,000 --> 00:00:13,000
+00:00:06,000 --> 00:00:07,750
+Dropped. HAVING never saw 65.
+WHERE ran first: his 15 was gone.
+
+5
+00:00:07,750 --> 00:00:09,500
+50 > 50 is false.
+
+6
+00:00:09,500 --> 00:00:13,000
+Written order ≠ logical order
+Logical order. The optimizer may reorder physically.
+
+7
+00:00:13,000 --> 00:00:16,000
 1. FROM + JOIN builds the rows
 7 orders matched to 3 customers
 
-5
-00:00:13,000 --> 00:00:18,000
-2. WHERE drops rows
+8
+00:00:16,000 --> 00:00:19,000
+2. WHERE drops rows first
 amount >= 20: the 10 and 15 go
 
-6
-00:00:18,000 --> 00:00:23,000
+9
+00:00:19,000 --> 00:00:22,500
 3. GROUP BY collapses rows
 Asha 120 · Ben 50 · Chen 90
 
-7
-00:00:23,000 --> 00:00:28,000
+10
+00:00:22,500 --> 00:00:25,500
 4. HAVING drops whole groups
 SUM > 50: Ben (50) is out
 
-8
-00:00:28,000 --> 00:00:30,500
-5. SELECT computes and names: total
-6. ORDER BY total DESC
-
-9
-00:00:30,500 --> 00:00:33,000
-ORDER BY can use the alias
-
-10
-00:00:33,000 --> 00:00:37,000
-7. LIMIT 1 keeps the top row
+11
+00:00:25,500 --> 00:00:29,000
+5-7. SELECT, ORDER BY, LIMIT 1
 Result: Asha | 120
 
-11
-00:00:37,000 --> 00:00:41,000
-Rows, then groups, then SELECT, then sort.
-Save this for your next interview
+12
+00:00:29,000 --> 00:00:34,000
+Same alias. Two clauses.
+
+13
+00:00:34,000 --> 00:00:36,500
+WHERE filters rows. HAVING filters groups.
+Guessed DROP? Comment it.
