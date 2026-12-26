@@ -4,7 +4,7 @@
   "title": "SQL Query Execution Order, Visualized",
   "format": "reel-animated",
   "pillar": "data-analysis",
-  "status": "in-review",
+  "status": "approved",
   "audience_level": "beginner",
   "hook_options": [
     "You write SELECT first. The database reads it almost last.",
@@ -213,6 +213,12 @@
       "agent": "orchestrator",
       "action": "v2 rendered and uploaded; in review for Instagram",
       "note": "Dew asked to merge and publish. v2 audience-panel verdict FAIL 6.7/10 (fixed GroupCollapse bug afterwards, not re-scored); factcheck.md and qa.md PASS verdicts predate the engine-neutral alias cards and this render."
+    },
+    {
+      "at": "2026-12-26T19:10:16+00:00",
+      "agent": "github-actions",
+      "action": "approved",
+      "note": "PR #16 merged"
     }
   ],
   "sources": [
