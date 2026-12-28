@@ -1,7 +1,7 @@
 # YouTube Short copy: qu-002
 
 ## title_options
-1. Who moves the rows in a Spark shuffle? #shorts
+1. Spark Shuffle Explained: Who Moves the Rows? #shorts
 2. Spark Shuffle: Map Tasks or Reduce Tasks?
 3. Spark Shuffle Visualized: Map Side to Reduce Side
 

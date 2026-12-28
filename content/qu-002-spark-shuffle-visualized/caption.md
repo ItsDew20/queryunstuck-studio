@@ -13,6 +13,6 @@ Why it's expensive: disk I/O, serialization and network I/O. Spills add more dis
 
 What to check: shuffle partitions. The Spark SQL default is 200, and AQE merges small ones. AQE is on by default since Spark 3.2.
 
-Save this for your next interview.
+Send this to someone with a Spark interview coming.
 
 #spark #apachespark #dataengineering #bigdata #queryunstuck
