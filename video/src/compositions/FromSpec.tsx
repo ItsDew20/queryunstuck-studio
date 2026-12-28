@@ -321,6 +321,36 @@ const rects = (o: Orientation): SceneRects => {
 };
 
 // ---------- chrome ----------
+/** Height the fixed series label takes; the title and component move down by this much. */
+const LABEL_H = 72;
+
+const withLabel = (R: ReturnType<typeof rects>): ReturnType<typeof rects> => {
+  const down = (r: Rect): Rect => ({ ...r, y: r.y + LABEL_H });
+  const squeeze = (r: Rect): Rect => ({ ...r, y: r.y + LABEL_H, h: r.h - LABEL_H });
+  return { ...R, title: down(R.title), full: squeeze(R.full), anim: squeeze(R.anim), animNoCode: squeeze(R.animNoCode), codeMain: squeeze(R.codeMain) };
+};
+
+/** Fixed chip naming the series, readable from frame 0 and unchanged for the whole video. */
+const SeriesLabel: React.FC<{ text: string; o: Orientation }> = ({ text, o }) => (
+  <div style={{ position: "absolute", top: o === "portrait" ? 138 : 40, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+    <div
+      style={{
+        backgroundColor: colors.accent,
+        color: colors.background,
+        borderRadius: brand.radius.chip,
+        padding: "10px 28px",
+        fontFamily: fonts.heading,
+        fontWeight: 800,
+        fontSize: 30,
+        letterSpacing: 1,
+        textTransform: "uppercase",
+        whiteSpace: "nowrap",
+      }}
+    >
+      {text}
+    </div>
+  </div>
+);
 const Background: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: colors.background }}>
     <AbsoluteFill
@@ -409,10 +439,10 @@ const titleMetrics = (text: string[], r: Rect, o: Orientation, availableH: numbe
   const lineFs0 = (portrait ? [38, 34, 30] : [32, 30, 28])[Math.max(0, lines.length - 1)];
   // Montserrat Black averages ~0.66em per glyph; shrink long titles to one line where possible.
   const maxFs = (portrait ? 80 : 66) - (lines.length >= 2 ? 12 : 0);
-  const titleFs0 = Math.max(portrait ? 54 : 46, Math.min(maxFs, r.w / Math.max(1, title.length * 0.66)));
+  const titleFs0 = Math.max(portrait ? 54 : 46, Math.min(maxFs, r.w / Math.max(1, Math.max(...title.split("\n").map((l) => l.length)) * 0.66)));
   const rows = (t: string, fs: number, glyph: number) => Math.max(1, Math.ceil((t.length * glyph * fs) / r.w));
   const heightAt = (k: number) =>
-    rows(title, titleFs0 * k, 0.66) * titleFs0 * k * 1.08 +
+    title.split("\n").reduce((n, l) => n + rows(l, titleFs0 * k, 0.66), 0) * titleFs0 * k * 1.08 +
     lines.reduce((acc, l, i) => acc + (i === 0 ? 16 : 6) + rows(l, lineFs0 * k, 0.55) * lineFs0 * k * 1.25, 0);
   // Shrink only if the block still doesn't fit the (possibly enlarged) zone; never below ~85%.
   let fit = 1;
@@ -481,6 +511,7 @@ const SceneTitle: React.FC<{
           fontFamily: fonts.heading,
           fontWeight: 900,
           fontSize: titleFs,
+          whiteSpace: "pre-line",
           lineHeight: 1.08,
           color: colors.text,
           letterSpacing: -0.5,
@@ -590,8 +621,8 @@ const titleText = (scene: Scene, r: Reserved, fps: number, d: number, grid?: Gri
   return { text: kept.map((e) => e.t), textLineFrames: kept.slice(1).map((e) => e.at) };
 };
 
-const geometry = (scene: Scene, r: Reserved, o: Orientation, hasCode: boolean, fps: number, d: number, grid?: Grid): Geo => {
-  const base = rects(o);
+const geometry = (scene: Scene, r: Reserved, o: Orientation, hasCode: boolean, fps: number, d: number, grid?: Grid, labelled?: boolean): Geo => {
+  const base = labelled ? withLabel(rects(o)) : rects(o);
   const { text, textLineFrames } = titleText(scene, r, fps, d, grid);
   const isBoxed = boxed(scene);
   if (!isBoxed) {
@@ -785,7 +816,9 @@ const SceneView: React.FC<{
   /** First / last scene of the video. */
   first?: boolean;
   last?: boolean;
-}> = ({ plan, codeBlocks, o, fps, prev, first, last }) => {
+  /** The video carries a series label above the title. */
+  labelled?: boolean;
+}> = ({ plan, codeBlocks, o, fps, prev, first, last, labelled }) => {
   const frame = useCurrentFrame();
   const { scene, durationInFrames, links, grid, carry } = plan;
   const d = durationInFrames;
@@ -816,7 +849,7 @@ const SceneView: React.FC<{
   const textFade = (keepIn: boolean, keepOut: boolean) => Math.min(keepIn ? 1 : textIn, keepOut ? (frame >= d ? 0 : 1) : textOut);
   const textOpacity = textFade(false, false);
   const block = scene.code_block !== undefined ? codeBlocks[scene.code_block] : undefined;
-  const G = geometry(scene, r, o, !!block, fps, d, grid);
+  const G = geometry(scene, r, o, !!block, fps, d, grid, labelled);
   const name = scene.component;
   const margin = o === "portrait" ? layout.reel.margin : layout.landscape.margin;
 
@@ -864,7 +897,7 @@ const SceneView: React.FC<{
   // Continuations that change layout glide the carried box to its new place.
   const prevGeo =
     prev && (r.layout || prev.carry.reserved.layout || carry.tileIn)
-      ? geometry(prev.scene, prev.carry.reserved, o, prev.scene.code_block !== undefined, fps, prev.durationInFrames, prev.grid)
+      ? geometry(prev.scene, prev.carry.reserved, o, prev.scene.code_block !== undefined, fps, prev.durationInFrames, prev.grid, labelled)
       : undefined;
   const morphT = progress(frame, 0, MORPH_FRAMES);
   const morph = (keep: boolean, from: Rect | null | undefined, to: Rect): Rect =>
@@ -1036,11 +1069,13 @@ const SpecPlayer: React.FC<{ spec: Spec; o: Orientation }> = ({ spec, o }) => {
               prev={plan[i - 1]}
               first={i === 0}
               last={i === plan.length - 1}
+              labelled={!!spec.label}
             />
           </GridCtx.Provider>
         </Sequence>
       ))}
       <Watermark o={o} />
+      {spec.label ? <SeriesLabel text={spec.label} o={o} /> : null}
       <SfxTrack cues={finalCues} fps={fps} />
       {music ? <MusicTrack music={music} cues={finalCues} total={end} fps={fps} /> : null}
     </AbsoluteFill>

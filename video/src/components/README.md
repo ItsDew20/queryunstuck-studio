@@ -575,6 +575,36 @@ characters, ignoring words and spaces), so no real tokenizer or tokens-per-word 
 
 Demo: `src/demos/demo-track-c.json` (qu-003's `orders` rows and table-format story, qu-004's refund example).
 
+## ChunkCutter
+A document split into retrievable chunks: the signature "the splitter cut in the wrong place" beat.
+The lines are a document; dashed cut lines drop between them, one chunk is highlighted, then that
+chunk lifts out as a single concatenated piece. Every value comes from props; no content is baked in.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `lines` | string[] | required | Each document line as a row (code font), in order |
+| `title` | string | – | Filename/header above the document, e.g. `"refund-policy.md"` |
+| `cuts` | `{after, at}[]` | `[]` | Dashed cut line drawn **after** 0-based line `after`, drawing in from the centre at `at` s (beat-snapped) |
+| `highlight` | `{lines, at, tone?}` | – | Colour-fills a contiguous range of 0-based `lines` from `at` s; `tone` default `noMatch` |
+| `lift` | `{lines, at, label?}` | – | The signature beat: at `at` s the `lines` block separates from the rest with a gap, scales 1 → 1.08, and shows its content as one label (default: the lines joined with two spaces; `label` overrides) |
+
+Timing: `chunkCutterTiming()` (shared by visuals and cues).
+
+| Sound | When |
+|---|---|
+| `swoosh` | each cut drops |
+| `thud` / `ding` / `click` | chunk highlighted (`noMatch` / `match` / other tone) |
+| `pop` | chunk lifts out |
+
+```json
+{ "component": "ChunkCutter", "props": {
+  "title": "policy.md",
+  "lines": ["Section A", "detail for A", "Section B", "detail for B"],
+  "cuts": [{ "after": 1, "at": 1.0 }, { "after": 3, "at": 1.5 }],
+  "highlight": { "lines": [1, 2], "at": 2.6, "tone": "noMatch" },
+  "lift": { "lines": [1, 2], "at": 3.2 } } }
+```
+
 ---
 
 ## Carousel slide kind `scene` (`compositions/Carousel.tsx`)
@@ -732,3 +762,15 @@ markers a negative `at` to start in place.
 | `sparkle` / `buzz` | badge (noMatch = buzz) |
 
 Demo: `src/demos/demo-v2-track-b.json` (qu-001 and qu-005 data, every prop above).
+
+## ScoreCards
+Large stacked cards for ranked search results or a test check: rank badge, text (use "\n" for lines),
+big value on the right, optional tag. Use it instead of a table when the numbers are the point.
+
+```json
+{ "component": "ScoreCards", "props": {
+  "title": "Query: ...", "note": "one model, sample data", "valuesAt": 1.0,
+  "cards": [{ "text": "first piece", "value": "0.91" }, { "text": "second piece", "value": "0.67" }],
+  "marks": [{ "at": 2.0, "card": 0, "tone": "noMatch", "rank": 1, "tag": "goes into the prompt" }]
+} }
+```

@@ -129,7 +129,7 @@ const Thumb: React.FC<{ spec: Spec; orientation: "landscape" | "portrait" }> = (
         style={{
           position: "absolute",
           left: land ? 64 : 72,
-          bottom: land ? 36 : 300,
+          bottom: land ? 36 : 264,
           fontFamily: fonts.heading,
           fontWeight: w.fontWeight,
           fontSize: land ? 26 : 34,

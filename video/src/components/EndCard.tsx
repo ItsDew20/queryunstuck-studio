@@ -22,6 +22,8 @@ export interface EndCardProps {
   markStep?: { index: number; tone: SemanticState };
   /** Series chip above the headline (accent outline), e.g. "N MUST-KNOW". */
   series?: string;
+  /** When the call to action pops in, in seconds (default 0.53). */
+  ctaAt?: number;
 }
 
 /** Recap timing (frames), shared by visuals and cues. Chips 5 frames apart so each note is heard. */
@@ -55,7 +57,7 @@ const SeriesChip: React.FC<{ text: string; s: number; style?: React.CSSPropertie
 export const EndCard: React.FC<EndCardProps> = (props) =>
   props.variant === "recap" ? <RecapCard {...props} /> : <StandardCard {...props} />;
 
-const StandardCard: React.FC<EndCardProps> = ({ headline, cta = "Follow for more", next, series }) => {
+const StandardCard: React.FC<EndCardProps> = ({ headline, cta = "Follow for more", next, series, ctaAt }) => {
   const { frame, fps, height } = useScene();
   const sw = useScale();
   // With a series chip the card also fits by height (landscape); without it the v1 layout is unchanged.
@@ -103,7 +105,7 @@ const StandardCard: React.FC<EndCardProps> = ({ headline, cta = "Follow for more
       >
         {brand.tagline}
       </div>
-      <div style={{ marginTop: 56 * s, ...enter(pop(frame, fps, 16), 20) }}>
+      <div style={{ marginTop: 56 * s, ...enter(pop(frame, fps, ctaAt === undefined ? 16 : Math.round(ctaAt * fps)), 20) }}>
         <Chip>{cta}</Chip>
       </div>
       {next ? (

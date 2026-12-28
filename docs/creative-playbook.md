@@ -64,6 +64,40 @@ Each series keeps the same opening beat and badge, so returning viewers recognis
   freeze frame, side-by-side race, crossed-out wrong answer, cursor/typing code, split before/after.
 - Variety comes from motion, framing, layout and story, never from new colours or fonts (brand tokens only).
 
+## 7. Presentation, visual appeal and catchiness
+The audience-panel scores these; the visual-director and packaging-designer build to them.
+
+**Must**
+- The first 3 s make the subject clear. Where a diagram would be a mystery on its own, open with a
+  one-line problem statement or intro. Skip it where the hook already says it.
+- No animation or flow plays twice unless the repeat shows something new.
+- No scene where nothing really happens.
+- New text stays long enough to read once while following the animation (starting target:
+  1 s + 0.3 s per word), and captions match that pace. Count headlines, notes and captions, not
+  diagram labels, code samples or a final save-this sheet. To meet it, cut words first, then add
+  motion during the hold so the §1 pacing limits still pass.
+- A table, code sample or diagram stays at least 1.5 s after it is complete, before anything
+  replaces it. Check the first second of every scene, where source tables tend to flash past.
+- Text and diagram labels are readable on a phone; nothing clipped, overlapping or covered in a way
+  visible at phone size.
+- The cover is designed, not just the first frame: one short line that raises a question or a
+  surprise the video answers, with a clear focal point.
+- General-concept pieces avoid tool and engine names unless the claim depends on them.
+
+**Visual appeal:** one clear focal point at a time (dim the rest), motion that explains rather than
+decorates, a composed frame with no large dead areas or crowding, consistent alignment and spacing,
+and a finished end frame worth saving.
+
+**Catchiness:** a concrete question, mistake or surprise in the first line; an open loop that is
+closed at the end; one line the viewer could repeat to a friend. Never at the cost of accuracy.
+
+## 8. Floor and target
+The panel gates (7.0) are the floor. The target is 8.5. When a piece passes below target and the
+schedule allows, the creative-director picks from the panel's "Road to 9" and the fact-checker's
+"Stretch" for one upgrade round; the fact-checker and panel then re-check it. Publishing on time
+with a 7 is allowed; missing the reason it was only a 7 is not. Panel scores are predictions: the
+analyst compares them with real retention, saves and shares, and that decides what works.
+
 ## This week
 (creative-director updates this section weekly: what feels repetitive, one new format/series to
 test, one capability to build next, anything to retire.)
@@ -79,3 +113,7 @@ test, one capability to build next, anything to retire.)
   board (row `tags` + `counter` n/6) ticked in a 4 s beat per chapter instead of TAKEAWAY cards, and a
   different shape per chapter. New capability this week: `TimeAxis` (computed time ruler: spans, watermark
   lines, race lanes). Retire: chapter-hook TitleCards and "Takeaway" Callouts that repeat the previous line.
+
+## 9. Current format test
+See `docs/format-test.md`. Until 20 are posted, new reels use that format unless Dew says otherwise. This
+sets aside the angle-rotation rule in §3 for these reels only; topics and visuals still vary.

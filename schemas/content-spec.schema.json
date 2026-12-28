@@ -182,7 +182,9 @@
               "TimeAxis",
               "StorageLayout",
               "FileLayer",
-              "TokenWindow"
+              "TokenWindow",
+              "ChunkCutter",
+              "ScoreCards"
             ]
           },
           "props": {
@@ -442,6 +444,11 @@
     "needs_new_component": {
       "type": "string"
     },
+    "label": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "Fixed series label shown at the top of the video from frame 0."
+    },
     "thumbnail": {
       "type": "object",
       "additionalProperties": false,
@@ -619,6 +626,8 @@
               "minimum": 0,
               "maximum": 10
             },
+            "visual": {"type": "number", "minimum": 0, "maximum": 10},
+            "catchiness": {"type": "number", "minimum": 0, "maximum": 10},
             "would_finish": {
               "type": "string",
               "pattern": "^[0-9]+/[0-9]+$",
@@ -690,6 +699,8 @@
               "minimum": 0,
               "maximum": 10
             },
+            "visual": {"type": "number", "minimum": 0, "maximum": 10},
+            "catchiness": {"type": "number", "minimum": 0, "maximum": 10},
             "would_finish": {
               "type": "string",
               "pattern": "^[0-9]+/[0-9]+$",

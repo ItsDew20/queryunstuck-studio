@@ -19,7 +19,9 @@ export type ComponentName =
   | "TimeAxis"
   | "StorageLayout"
   | "FileLayer"
-  | "TokenWindow";
+  | "TokenWindow"
+  | "ChunkCutter"
+  | "ScoreCards";
 
 export type CodeLang = "sql" | "python" | "dax" | "yaml" | "bash" | "text";
 
@@ -49,6 +51,8 @@ export interface Spec {
   id: string;
   slug: string;
   title: string;
+  /** Fixed series label shown at the top from frame 0. */
+  label?: string;
   format: "reel-animated" | "reel-list" | "longform" | "short";
   pillar: string;
   status: string;

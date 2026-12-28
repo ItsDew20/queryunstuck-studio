@@ -21,6 +21,8 @@ import { TimeAxis, timeAxisCues } from "./TimeAxis";
 import { StorageLayout, storageLayoutCues } from "./StorageLayout";
 import { FileLayer, fileLayerCues } from "./FileLayer";
 import { TokenWindow, tokenWindowCues } from "./TokenWindow";
+import { ChunkCutter, chunkCutterCues } from "./ChunkCutter";
+import { ScoreCards, scoreCardsCues } from "./ScoreCards";
 
 export {
   Callout,
@@ -43,6 +45,8 @@ export {
   StorageLayout,
   FileLayer,
   TokenWindow,
+  ChunkCutter,
+  ScoreCards,
 };
 
 // Keep in sync with the `component` enum in schemas/content-spec.schema.json.
@@ -68,6 +72,8 @@ export const registry: Record<ComponentName, React.FC<any>> = {
   StorageLayout,
   FileLayer,
   TokenWindow,
+  ChunkCutter,
+  ScoreCards,
 };
 
 /** Sound-effect cues per component, computed from the same timing helpers as the visuals. */
@@ -92,6 +98,8 @@ export const cueRegistry: Record<ComponentName, CueFn> = {
   StorageLayout: storageLayoutCues,
   FileLayer: fileLayerCues,
   TokenWindow: tokenWindowCues,
+  ChunkCutter: chunkCutterCues,
+  ScoreCards: scoreCardsCues,
 };
 
 /** Components that own the whole frame instead of the title/animation/code zones. */

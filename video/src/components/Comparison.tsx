@@ -20,6 +20,9 @@ export interface ComparisonSide {
   tag?: string;
   /** Muted line under the card title, e.g. "Same prompt · temperature 0". */
   subtitle?: string;
+  /** Huge value that carries the card, e.g. "30", with a small `unit` under it ("days"). */
+  big?: string;
+  unit?: string;
 }
 
 export interface ComparisonProps {
@@ -120,6 +123,12 @@ export const Comparison: React.FC<ComparisonProps> = ({ left, right, verdict, id
         {side.subtitle ? (
           <div style={{ fontFamily: fonts.body, fontWeight: 600, fontSize: 30 * s, color: colors.textMuted, marginBottom: 22 * s }}>
             {side.subtitle}
+          </div>
+        ) : null}
+        {side.big ? (
+          <div style={{ fontFamily: fonts.heading, fontWeight: 900, textAlign: "center", paddingBottom: 18 * s }}>
+            <div style={{ fontSize: 220 * s, lineHeight: 1, color: side.tone ? c : colors.text }}>{side.big}</div>
+            {side.unit ? <div style={{ fontSize: 48 * s, color: colors.text }}>{side.unit}</div> : null}
           </div>
         ) : null}
         {side.points.map((pt, i) => (

@@ -3,7 +3,7 @@
 ## Core idea
 Data engineers build the pipelines that feed LLM apps: ingest, clean, chunk, embed, index, serve, evaluate. The 15 terms follow that path. All definitions are vendor-neutral.
 
-## The 15 (definition <= 8 words)
+## The 15
 1. Token: text unit a model reads and bills by.
 2. Context window: max tokens model sees per request, output included.
 3. Prompt: input instructions and data sent to model.
@@ -18,21 +18,31 @@ Data engineers build the pipelines that feed LLM apps: ingest, clean, chunk, emb
 12. Hallucination: fluent output that is false or unsupported.
 13. Evals: repeatable tests measuring LLM output quality.
 14. Guardrails: checks on inputs and outputs for safety.
-15. Tool calling: model returns a structured call; your code runs it.
+15. Tool calling: model returns a structured call; app or API runs it.
 
 Dropped: inference (generic), reranking and vector database (no primary source opened; covered by 8-10), agents (broad).
 
 ## How the RAG pipeline works (animation order)
-1. Documents are split into chunks.
+1. Documents split into chunks.
 2. Each chunk becomes an embedding (vector).
-3. Vectors go into a vector index (exact scan, or approximate such as HNSW/IVFFlat).
-4. A user query is embedded with the same embedding model, then compared to chunk vectors by distance/similarity (OpenAI, Anthropic docs). Some providers add a query-vs-document `input_type` (Voyage), so say "same model", not "identical processing".
-5. Index returns nearest chunks by cosine distance.
-6. Chunks are placed in the prompt, inside the context window.
-7. Model generates the answer; evals and guardrails check it.
+3. Vectors stored in a vector index (exact scan or approximate with HNSW/IVFFlat).
+4. User query embedded with the same model; nearest chunks found by cosine distance. Say "same model", not "identical processing" — Voyage uses a separate `input_type` for queries vs documents.
+5. Nearest chunks placed in the prompt, inside the context window.
+6. Model generates the answer; evals and guardrails check it.
 
-## Worked example (generic sample data)
-`docs(id, text)` row: "Refunds are processed within 5 business days." Chunk, embed, store. Query "how long do refunds take?" embeds near that chunk (small cosine distance) and is retrieved. pgvector: `SELECT * FROM chunks ORDER BY embedding <=> $1 LIMIT 5;` (`<=>` = cosine distance). The "5 days" is sample data only.
+## Angle A: winning angle for the reel (reel-animated, debug story)
+Sample doc split every 2 lines gives 3 pieces:
+- P1: "Refund policy / Bank transfer refunds:"
+- P2: "processed within 30 days. / Card refunds:"
+- P3: "processed within 5 business days."
+
+Question: "How long do card refunds take?" With this split, P2 ranks first (bge-small-en-v1.5 cosine sim 0.917; all-MiniLM-L6-v2: 0.817). One model's scores, not a rule — must be labelled on screen.
+Every-2-lines split, other pieces: "Refund policy / Bank transfer refunds:" 0.717, "processed within 5 business days." 0.672 (bge). Heading split, other pieces: 0.829, 0.779.
+Heading split keeps "Card refunds:" with "processed within 5 business days." so P3 ranks first (bge 0.886; MiniLM 0.921).
+
+Cause: fixed-size cutting put a heading and unrelated content in the same chunk. Fix: split at structural boundaries (headings). LangChain `MarkdownHeaderTextSplitter` documents this practice: "structural boundaries keep related content together" (secondary). Anthropic contextual retrieval confirms "the choice of chunk boundary can affect retrieval performance" (primary, already in sources).
+
+Script note: say "it didn't invent the 30" — not "this is not a hallucination". The wrong text was retrieved, not fabricated by the model.
 
 ## Misconceptions
 - Context window is not training data; it is per-request working memory.
@@ -42,12 +52,10 @@ Dropped: inference (generic), reranking and vector database (no primary source o
 - Cosine distance (`<=>`) is 1 minus cosine similarity; do not mix up direction.
 - Token != word.
 
-## Interview angle
-"Design a RAG ingestion pipeline": chunking strategy, embedding refresh on source change, index choice (HNSW vs IVFFlat: speed/recall/build-time tradeoff), recall monitoring vs exact search, evals, prompt-injection from retrieved content.
-
 ## What NOT to claim
 - No context sizes, prices, token-per-word ratios (vary by model; Anthropic notes tokenizers differ by model).
 - No claim that RAG beats fine-tuning; they are complementary.
 - No "best" chunk size or embedding dimension.
 - HNSW "logarithmic time" is a paper claim, not a guarantee.
+- Embedding test scores are from BAAI/bge-small-en-v1.5 and sentence-transformers/all-MiniLM-L6-v2 via fastembed; label on screen as "one embedding model, not a rule"; do not generalise beyond this sample.
 - UNVERIFIED: dedicated primary definitions for "prompt", "vector database" and "reranking"; "prompt" definition is generic. Not used as claims.

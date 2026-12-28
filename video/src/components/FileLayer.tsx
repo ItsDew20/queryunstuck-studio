@@ -61,7 +61,7 @@ export interface FileLayerProps {
   /** Snapshot drawn from the start (default: the first one). */
   snapshot?: string;
   /** Stacked list inside the layer's right side, e.g. {title: "_delta_log"}. */
-  log?: { title: string; entries?: string[] };
+  log?: { title: string; entries?: string[]; /** Not shown until a step adds a `logEntry`. */ hidden?: boolean };
   /** Small persistent tags, e.g. {files: "file format", layer: "table format"}. */
   regionTags?: { files?: string; layer?: string };
   steps?: FileLayerStep[];
@@ -80,6 +80,8 @@ export interface FileLayerProps {
    * 0.6 puts the tiles in the lower part of a cover frame. Clamped so everything below still fits.
    */
   filesAt?: number;
+  /** With `fit: "content"`: reserve no caption or reader space when there is nothing to put there (stills). */
+  compact?: boolean;
 }
 
 const DROP_FRAMES = 21;
@@ -114,7 +116,7 @@ export const fileLayerStates = (p: FileLayerProps): FLState[] => {
     snapshot: p.snapshot ?? p.snapshots?.[0]?.id ?? null,
     ghost: null,
     log: p.log?.entries ?? [],
-    logOn: !!p.log,
+    logOn: !!p.log && !p.log.hidden,
     tags: [],
     dim: null,
     reader: null,
@@ -129,7 +131,7 @@ export const fileLayerStates = (p: FileLayerProps): FLState[] => {
       snapshot: s.snapshot ?? st.snapshot,
       ghost: s.ghost ?? st.ghost,
       log: s.logEntry ? [...st.log, s.logEntry] : st.log,
-      logOn: s.log === null ? false : st.logOn,
+      logOn: s.log === null ? false : s.logEntry ? true : st.logOn,
       tags: [...st.tags, ...(s.tagFiles ?? []).map((t, k) => ({ ...t, step: i, k }))],
       dim: s.dimFiles !== undefined ? s.dimFiles : st.dim,
       reader: s.reader !== undefined ? s.reader : st.reader,
@@ -489,7 +491,8 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
           <div
             style={{
               position: "absolute",
-              left: spanL,
+              // Left edges aligned with the first file, not with the space kept for later files.
+              left: (Sc.get(cur.visible[0])?.x ?? spanL + slotW / 2) - tileW / 2,
               top: filesY + G.tileH + G.labelH + (C ? 8 : -6) * s,
               opacity: progress(frame, tagsAt, 8),
               ...tagStyle(s, colors.textMuted),
@@ -669,6 +672,10 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
                 transform: "translateX(-50%)",
                 ...chipStyle(s, colors.textMuted, 0),
                 borderStyle: "dashed",
+                // A "\n" in the label keeps a long one clear of the current snapshot chip.
+                whiteSpace: "pre",
+                textAlign: "center",
+                lineHeight: 1.1,
                 opacity: 0.4 + 0.5 * ghostP,
               }}
             >
@@ -717,9 +724,11 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
           const side = a.side ?? "right";
           const boxX = side === "left" ? 0 : width - boxW;
           const anchorX = isLayer ? boxX + boxW / 2 : fp2!.x;
-          const boxY = isLayer ? layerTop - 30 * s - 96 * s : readerY + 10 * s;
-          const lineA = isLayer ? { x: boxX + boxW / 2, y: boxY + 96 * s } : { x: boxX + boxW / 2, y: boxY };
-          const lineB = isLayer ? { x: anchorX, y: layerTop } : { x: anchorX, y: fp2!.y + G.tileH + 4 * s };
+          // Callouts stay readable (>= 36 px) however small the diagram is scaled.
+          const boxH = Math.max(96 * s, 112);
+          const boxY = isLayer ? layerTop - 30 * s - boxH : readerY + 10 * s;
+          const lineA = isLayer ? { x: boxX + boxW / 2, y: boxY + boxH } : { x: boxX + boxW / 2, y: boxY };
+          const lineB = isLayer ? { x: anchorX, y: layerTop } : { x: anchorX, y: fp2!.y + G.tileH + G.labelH - 4 * s };
           return (
             <React.Fragment key={`n${step}-${k}`}>
               <svg width={width} height={height} style={{ position: "absolute", inset: 0, overflow: "visible", pointerEvents: "none" }}>
@@ -732,7 +741,7 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
                   left: boxX,
                   top: boxY,
                   width: boxW,
-                  height: 96 * s,
+                  height: boxH,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -744,7 +753,7 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
                   border: `2px solid ${colors.accent}`,
                   fontFamily: fonts.body,
                   fontWeight: 700,
-                  fontSize: 28 * s,
+                  fontSize: Math.max(36, 28 * s),
                   lineHeight: 1.2,
                   color: colors.text,
                   opacity: ap,
@@ -808,8 +817,9 @@ export const fileLayerContentGeometry = (p: FileLayerProps, width: number, heigh
   const teaser = !!p.teaser;
   const steps = p.steps ?? [];
   const hasCap = steps.some((st) => st.label || st.note);
-  const reserveCap = !teaser || hasCap;
+  const reserveCap = hasCap || (!teaser && !p.compact);
   const reserveRest = !teaser;
+  const reserveReader = reserveRest && !p.compact;
   const build = (s: number) => {
     const capS = Math.max(s, 32 / 26);
     const capH = reserveCap ? 175 * capS : 30 * s;
@@ -821,7 +831,7 @@ export const fileLayerContentGeometry = (p: FileLayerProps, width: number, heigh
     const labelH = 2 * 1.12 * Math.min(32 * s, 40) + 14 * s;
     const tagsH = reserveRest ? 96 * s : 0;
     const rowH = tileH + labelH + tagsH;
-    const readerH = reserveRest ? 130 * s : 0;
+    const readerH = reserveReader ? 130 * s : 0;
     const G = { s, capH, layerH, arrowH, tileH, labelH, tagsH, rowH, readerH, total: capH + layerH + arrowH + nRows * rowH + readerH };
     return { G, capS, slotW, tileW };
   };

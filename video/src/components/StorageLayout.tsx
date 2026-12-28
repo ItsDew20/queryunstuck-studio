@@ -49,6 +49,8 @@ export interface StorageLayoutProps {
    * "on disk" lane, so the file visibly stays on disk (default false).
    */
   keepDiskCopy?: boolean;
+  /** Without a table: keep the strip up near the caption until a `tier` step needs the lanes. */
+  centerStrip?: boolean;
 }
 
 interface SState {
@@ -279,7 +281,8 @@ export const StorageLayout: React.FC<StorageLayoutProps> = (props) => {
   const laneY = (t: SState["tier"]) => (t === "memory" ? g.upperLaneY : g.lowerLaneY);
   const tierP = cur.tier !== prev.tier ? progress(frame, stepF, TIER_FRAMES) : 1;
   const laneTop = mix(laneY(prev.tier), laneY(cur.tier), tierP);
-  const stripY = laneTop + g.laneLabelH + g.lanePad;
+  const lift = props.centerStrip && !showTable ? (g.lowerLaneY - g.upperLaneY) * 0.75 * (1 - lanesP) : 0;
+  const stripY = laneTop + g.laneLabelH + g.lanePad - lift;
   const stripX = 0;
 
   const moving = cur.layout !== prev.layout || cur.header !== prev.header;

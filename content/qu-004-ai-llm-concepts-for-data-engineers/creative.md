@@ -425,3 +425,120 @@ Deliberate pacing exceptions: none. The ~1.3 s spotlight term time is a recorded
 - **E13 Spotlight hand-off.** The outgoing item is fully transparent before the incoming item reaches its slot (no overlap frames).
 
 Order for the animator: E1, E2, E3/E4, E5, E8, E9, E12, E10, E11, then E13. E6 and E7 only if the visual-director asks.
+
+---
+
+# v4 concept: three angles for the panel screen (2026-12-27T03:02:57+05:30)
+
+Creative-director. Everything above is history: v2/v3 reached 6.0 against a target of 8.5. The remaining
+problem is structural. Fifteen terms on one map is a tour with no question pulling the viewer along, and
+the hook's two answers mean the same thing. None of the angles below puts 15 terms in the reel. The full
+list can stay in the carousel and caption.
+
+Not reused: qu-001 and qu-002 were both interview/guess pieces and qu-003 was a one-table list.
+"Debug this" is in the playbook and no piece has used it.
+
+## Three angles
+
+## Angle A (recommended): Debug this. "The bot said 30 days. The docs say 5."
+- **The surprise:** the wrong answer was not made up. "30 days" is in the text the search handed over.
+  A splitter that cuts every 2 lines left the bank-transfer rule and the "Card refunds:" heading in the
+  same piece. The bug is in data preparation, before the model runs.
+- **The data (invented sample, 5 lines):**
+
+  | cut every 2 lines | piece |
+  |---|---|
+  | 1 | Refund policy / Bank transfer refunds: |
+  | 2 | **processed within 30 days. / Card refunds:** |
+  | 3 | processed within 5 business days. |
+
+  Question: "How long do card refunds take?" Piece 2 mentions card refunds and says 30 days. Piece 3 has
+  the right number but no longer says what it is about. Cutting at the headings gives
+  "Card refunds: processed within 5 business days."
+- **Tested today:** with cosine similarity over plain word counts, piece 2 ranks first (0.333, 0.183, 0.0).
+  After the heading-based cut, the correct piece ranks first (0.309 vs 0.154). That is word counts, not a
+  learned embedding. A second wording ("When will my card refund arrive?") ranks piece 1 first in the bad
+  cut, so the result belongs to this question and must not be generalised.
+- **Top hook:** "The bot said 30 days. The docs say 5." (9 words)
+  **First frame:** the bot's "30 days" bubble directly above the policy, with "Card refunds: 5 business
+  days" lit. The two numbers are the largest things on screen; a red link snaps between them by 0.4 s.
+- **Story:** wrong answer → suspect the model → open the text it was given: "30 days" is there → rewind to
+  the cut → move the cut → same question, right answer → rerun the test question so it stays fixed. Terms
+  are named only when the story needs them: RAG, chunking, embedding, cosine similarity, prompt, evals.
+- **Shareable moment:** the cut line falling between a heading and its rule, then piece 2 alone on screen:
+  "processed within 30 days. Card refunds:". Line to repeat: "Check the chunk before you blame the model."
+- **What would stop it reaching 8.5:** a slow start on the policy text (the viewer must read only two
+  rules); a sample that looks rigged; extra terms creeping back in; a working DE who already splits on
+  headings. The answer to the last two is to show the actual pieces and scores, not a definition.
+- **Component:** one new, `ChunkCutter`: document lines, cut lines that drop and can move, pieces that
+  separate, a score per piece, and the top piece lifted out. `StrikeSwap` (30 → 5) and `CodePanel` (the
+  splitter) exist.
+- **Sources:** chunks can lose context (Anthropic contextual retrieval); ranking by cosine similarity
+  (OpenAI embeddings); answer quality depends on what is retrieved (Anthropic glossary); repeatable test
+  cases (Anthropic develop-tests).
+- **New research needed:** (1) run the pieces and question through a real embedding model; if piece 2 is not
+  first, change the sample or label the scores "word-count similarity". (2) A source for splitting on
+  document structure. (3) Fact-checker's ruling on wording: our definition of hallucination includes any
+  false output, so do not claim "this is not a hallucination". Say "it didn't invent the 30".
+
+## Angle B: Guess the output. "This vector search returns the worst match."
+- **The surprise:** the query runs without an error and returns the least related row. Similarity is high
+  when texts are close; distance is low. `ORDER BY similarity LIMIT 1` sorts ascending, so it picks the
+  furthest row. Changing one word, or adding `DESC`, fixes it.
+- **Tested today (DuckDB 1.5.6, hand-made 2-number vectors):** ordering by `array_cosine_similarity` returns
+  "Our office has free parking" (0.11); ordering by `array_cosine_distance` returns "Refunds take 5
+  business days" (0.01).
+- **Top hook:** "Asked about refunds. Got parking. No error." (7 words)
+  **First frame:** the question, the parking row stamped as the top result, and the `ORDER BY` line lit
+  below. The three score bars are already moving.
+- **Shareable moment:** the same three rows flip order when one word changes in the query.
+- **What would stop it reaching 8.5:** it is narrow, and the Fresher and Switcher need vectors explained
+  before the bug makes sense. The working DE may spot the missing `DESC` in two seconds. It is also a third
+  guess piece in four reels.
+- **Component:** none required (`CodePanel`, `RowHighlight`, `StrikeSwap`, `GuessTimer`). An arrow view of
+  the vectors would help but is optional.
+- **Sources:** pgvector (`<=>` is cosine distance), scikit-learn (cosine similarity), research.md
+  misconception 5. **New research needed:** DuckDB's docs for the two functions, if they appear on screen.
+  The SQL depends on the engine, so it would have to be named.
+
+## Angle C: What happens when… "You added more context. The answer got cut off."
+- **The surprise:** the question, the pasted documents and the answer share one limit. Extra documents can
+  use the room the answer needed.
+- **Top hook:** "More context. Half an answer." (5 words)
+  **First frame:** a nearly full context-window bar with document tiles still pouring in, and an answer
+  below that stops mid-sentence.
+- **Shareable moment:** two bars side by side: the whole handbook squeezing the answer to a sliver, and one
+  retrieved piece leaving plenty of room.
+- **What would stop it reaching 8.5:** the token bar is the scene already used in v3, so it would feel like
+  an edit of the failed reel. "Send less text" is an unsurprising payoff for the working DE, and any real
+  token limit depends on the model.
+- **Component:** none required (`TokenWindow`); the side-by-side version needs a small extension.
+- **Sources:** context window includes the output (Anthropic context windows, OpenAI concepts).
+  **New research needed, and it could sink the hook:** what happens at the limit. We have no source for
+  whether a request is rejected or the answer is cut short, and it may differ by provider.
+
+## Recommendation: Angle A
+It is the only one with a mystery all three viewers can follow without prior vocabulary, and its cause is a
+data-preparation bug, which is this channel's subject. It also shows terms working, which the panel
+asked for, and fixes the weak hook: 30 and 5 clearly disagree. B is the fallback if the embedding test
+fails and no honest sample can be found. C should not be made until its research gap is closed.
+
+**Decision for Dew / the content-strategist if A wins:** the reel stops being "15 Must-Know". It would move
+from `reel-list` to `reel-animated` with a new title, and the 15 terms would remain in the carousel and
+caption. No spec change has been made.
+
+Next: audience-panel concept screen (`CONCEPT: PASS` or `FAIL`). Hooks, beat map and component request
+follow for the winner only.
+
+## Embedding test and working decision (2026-12-27T03:05:22+05:30)
+Ran the Angle A sample through two open embedding models (BAAI/bge-small-en-v1.5 and
+sentence-transformers/all-MiniLM-L6-v2, via fastembed) with cosine similarity. Cut every 2 lines, the
+"30 days / Card refunds:" piece ranks first for all three wordings ("How long do card refunds take?",
+"When will my card refund arrive?", "What is the refund time for card payments?"): bge 0.917 vs 0.717 and
+0.672; MiniLM 0.817 vs 0.406 and 0.513 (first wording). Cut at headings, the correct piece ranks first for
+all three: bge 0.886 vs 0.779 and 0.829; MiniLM 0.921 vs 0.477 and 0.714. Scores depend on the model, so
+on screen label them as from one embedding model; do not generalise beyond this sample.
+
+Working decision (made while Dew was away, reversible; the previous version is in
+video/out/backup/qu-004-v3): if Angle A passes the screen, the reel becomes `reel-animated`, about
+30-60 s, with a new title; the 15 terms stay in the carousel and caption.

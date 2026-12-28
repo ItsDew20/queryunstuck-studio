@@ -85,7 +85,8 @@ const SceneStill: React.FC<{ slide: CarouselSlide; frame: number }> = ({ slide, 
   const target = at === "end" ? dur - 1 : Math.max(0, Math.min(dur - 1, Math.round(at * fps)));
   const lines = Math.min(5, slide.lines?.length ?? 0);
   const w = L.width - L.margin * 2;
-  const h = Math.round(L.height * Math.max(0.3, 0.56 - 0.06 * lines));
+  // A subtitle takes height too; without this the slide overflows into the header.
+  const h = Math.round(L.height * Math.max(0.24, 0.56 - 0.06 * lines - (slide.subtitle ? 0.09 : 0)));
   // Reserved scene props (overlays, codeHighlight…) are FromSpec's; only the component's own props apply.
   const { props } = splitScene({ id: "slide", duration_sec: dur / fps, on_screen_text: [], component: slide.component, props: slide.props });
   return (
