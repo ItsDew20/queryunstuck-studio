@@ -4,10 +4,44 @@ weeks:
     week_end: "2026-10-25"
     timezone: "Asia/Kolkata"
     longform_week: true
-    notes: "No analytics reports yet; planned from backlog/topics.yaml only. Reels: 2 reel-animated, 2 reel-list, 2 of 4 on data-engineering."
+    notes: "Original plan. qu-001 published 27 Dec."
     pieces:
       - {id: qu-001, format: reel-animated, pillar: data-analysis, title: "SQL Query Execution Order, Visualized", scheduled_for: "2026-10-21T19:00:00+05:30"}
-      - {id: qu-002, format: reel-animated, pillar: data-engineering, title: "How a Spark Shuffle Works, Visualized", scheduled_for: "2026-10-22T19:00:00+05:30"}
-      - {id: qu-005, format: longform, pillar: data-system-design, title: "Designing a Clickstream Analytics Pipeline, End to End", scheduled_for: "2026-10-24T11:00:00+05:30"}
-      - {id: qu-003, format: reel-list, pillar: data-engineering, title: "10 Must-Know File & Table Formats (CSV to Iceberg)", scheduled_for: "2026-10-24T19:00:00+05:30"}
-      - {id: qu-004, format: reel-list, pillar: ai-ml, title: "15 Must-Know AI/LLM Concepts for Data Engineers", scheduled_for: "2026-10-25T19:00:00+05:30"}
+  - week_of: "2026-12-28"
+    week_end: "2027-01-03"
+    timezone: "Asia/Kolkata"
+    longform_week: false
+    notes: "Re-planned 2026-12-28: 3 reels a week (Tue/Thu/Sat 19:00 IST), format test per docs/format-test.md. This week is Tue and Wed only, plus Sat."
+    pieces:
+      - {id: qu-002, format: reel-animated, pillar: data-engineering, title: "How a Spark Shuffle Works, Visualized", scheduled_for: "2026-12-29T19:00:00+05:30"}
+      - {id: qu-004, format: reel-animated, pillar: ai-ml, title: "Why your RAG bot gave the wrong answer", scheduled_for: "2026-12-30T19:00:00+05:30"}
+      - {id: qu-006, format: reel-animated, pillar: data-analysis, title: "LEFT JOIN filtered in WHERE loses the unmatched rows", scheduled_for: "2027-01-02T19:00:00+05:30"}
+  - week_of: "2027-01-04"
+    week_end: "2027-01-10"
+    timezone: "Asia/Kolkata"
+    longform_week: false
+    notes: "Re-planned 2026-12-28: 3 reels a week (Tue/Thu/Sat 19:00 IST), format test per docs/format-test.md."
+    pieces:
+      - {id: qu-007, format: reel-animated, pillar: data-engineering, title: "A retried load doubles the data", scheduled_for: "2027-01-05T19:00:00+05:30"}
+      - {id: qu-008, format: reel-animated, pillar: data-analysis, title: "NOT IN against a list containing NULL returns nothing", scheduled_for: "2027-01-07T19:00:00+05:30"}
+      - {id: qu-003, format: reel-list, pillar: data-engineering, title: "10 Must-Know File & Table Formats (CSV to Iceberg)", scheduled_for: "2027-01-09T19:00:00+05:30"}
+  - week_of: "2027-01-11"
+    week_end: "2027-01-17"
+    timezone: "Asia/Kolkata"
+    longform_week: false
+    notes: "Re-planned 2026-12-28: 3 reels a week (Tue/Thu/Sat 19:00 IST), format test per docs/format-test.md."
+    pieces:
+      - {id: qu-009, format: reel-animated, pillar: ai-ml, title: "Scaling before the split leaks test data", scheduled_for: "2027-01-12T19:00:00+05:30"}
+      - {id: qu-010, format: reel-animated, pillar: data-analysis, title: "A join fan-out inflates SUM", scheduled_for: "2027-01-14T19:00:00+05:30"}
+      - {id: qu-011, format: reel-animated, pillar: data-system-design, title: "Adding a column to a huge live table (engine named)", scheduled_for: "2027-01-16T19:00:00+05:30"}
+  - week_of: "2027-01-18"
+    week_end: "2027-01-24"
+    timezone: "Asia/Kolkata"
+    longform_week: false
+    notes: "Re-planned 2026-12-28: 3 reels a week (Tue/Thu/Sat 19:00 IST), format test per docs/format-test.md."
+    pieces:
+      - {id: qu-012, format: reel-animated, pillar: data-engineering, title: "UTC days and local days give different revenue", scheduled_for: "2027-01-19T19:00:00+05:30"}
+      - {id: qu-013, format: reel-animated, pillar: ai-ml, title: "99% accuracy that catches nothing", scheduled_for: "2027-01-21T19:00:00+05:30"}
+      - {id: qu-014, format: reel-animated, pillar: data-engineering, title: "Late events missing from a daily count", scheduled_for: "2027-01-23T19:00:00+05:30"}
+later:
+  - {id: qu-005, format: longform, pillar: data-system-design, title: "Designing a Clickstream Analytics Pipeline, End to End", scheduled_for: "2027-02-20T11:00:00+05:30"}

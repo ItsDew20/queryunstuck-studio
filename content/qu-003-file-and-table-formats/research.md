@@ -52,3 +52,6 @@ Row vs columnar (scan few columns vs write whole records); why Avro for streamin
 - Do not claim ORC ACID details, Iceberg v2/v3 features, or Delta "UniForm" interoperability (UNVERIFIED, not researched).
 - Do not say which companies use which format.
 - Avro "used by Kafka" not sourced: omit.
+
+- Hudi upsert: records "first tagged as inserts or updates".
+- Hudi incremental query: only new data since a timeline instant.

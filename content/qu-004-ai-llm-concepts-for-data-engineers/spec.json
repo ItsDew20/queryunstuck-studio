@@ -1,19 +1,19 @@
 {
   "id": "qu-004",
   "slug": "ai-llm-concepts-for-data-engineers",
-  "title": "15 Must-Know AI/LLM Concepts for Data Engineers",
-  "format": "reel-list",
+  "title": "Why your RAG bot gave the wrong answer",
+  "label": "Interview question · RAG",
+  "format": "reel-animated",
   "pillar": "ai-ml",
   "status": "in-review",
   "audience_level": "intermediate",
-  "hook": "15 AI/LLM terms data engineers must know.",
+  "hook": "The bot said 30 days. The docs say 5.",
   "hook_options": [
-    "Tokens, embeddings, RAG: 15 AI terms data engineers now get asked about.",
-    "You build the pipelines that feed LLMs. Know these 15 terms.",
-    "15 AI/LLM concepts on one screen. Screenshot it."
+    "Your RAG bot's wrong answer isn't the model's fault.",
+    "The model didn't make up 30 days. The search did."
   ],
-  "target_duration_sec": 30,
-  "scheduled_for": "2026-10-25T19:00:00+05:30",
+  "target_duration_sec": 38,
+  "scheduled_for": "2026-12-30T19:00:00+05:30",
   "history": [
     {
       "at": "2026-10-17T10:00:00+05:30",
@@ -104,6 +104,360 @@
       "agent": "audience-panel",
       "action": "final watch: VIEWER FAIL",
       "note": "Mean overall 4.0, hook 4.7, would_finish 1/3, longest static 4.2 s, 3 FlowGraphs in a row. Blank frame 0, first frame and end card repeat qu-001 to qu-003. Top fixes in viewer.md. Status unchanged."
+    },
+    {
+      "at": "2026-10-22T01:37:52+05:30",
+      "agent": "creative-director",
+      "action": "v2 concept and rework plan",
+      "note": "creative.md: hook 'Temperature 0 can still give different answers.'; angle 'what happens when' (follow one question through a RAG app); 30 s beat map with 15 terms renumbered in path order, ingestion lane before the question, evals/guardrails/off-path terms drawn without false order; final frame = one-screen cheat-sheet; carousel v2 (8 slides). NEW LINES N1-N12 need fact-check. Capabilities requested: startAt, spotlight, FlowGraph steps/camera/packet/strike/bracket, TokenWindow, Comparison stamp, ListCard groups/sweep, carousel scene slide. Status unchanged."
+    },
+    {
+      "at": "2026-10-22T01:51:17+05:30",
+      "agent": "scriptwriter",
+      "action": "scripted v2",
+      "note": "v2 rework per creative.md: hook #1 'Temperature 0 can still give different answers.'; 7 scenes, 30.0 s (s1-hook 3.0, s2-ingest 4.0, s3-retrieve 4.0, s4-prompt 4.4, s5-generate 4.0, s6-check 7.6, s7-sheet 3.0); 15 terms renumbered in path order, definitions word for word. on_screen_text = title-zone lines + spotlight lines; component copy N2-N11 listed in script.md for props. s7 holds headline + 4 group headings + CTA (schema max 6 items); its 15 lines reuse the s2-s6 strings. Carousel v2, 8 slides. Slide 3 kept as kind 'list' (map as arrow lines) because the schema rejects kind 'scene'; switch it to 'scene' once the schema has it. BLOCKED: N5 'Your question is embedded the same way' (and the Question > Embedding arrow) has no sources[] claim; researcher must add one or the sublabel is dropped. v1 script kept under '## v1 (superseded)'. code_blocks empty."
+    },
+    {
+      "at": "2026-10-22T01:54:31+05:30",
+      "agent": "researcher",
+      "action": "added N5 sources",
+      "note": "OpenAI embeddings guide and Anthropic embeddings docs support embedding the question with the same model and comparing it to chunk vectors. Caveat: Anthropic/Voyage embeds query and document with different input_type prompts, so 'embedded the same way' is slightly too strong; use 'Same embedding model as the docs'. pgvector README has no such sentence. Status unchanged (scripted)."
+    },
+    {
+      "at": "2026-10-22T10:59:01+05:30",
+      "agent": "fact-checker",
+      "action": "fact-checked v2: FAIL",
+      "note": "Renumbering verified by script: 15 definitions match v1 exactly (scenes + carousel). N1, N2, N4-N12, all arrows/lanes and carousel slide 3 lines supported. N1 chip 'Per Anthropic's API glossary' is accurate but not required (Google Vertex AI docs also state temperature 0 can vary; source added). N5 'Same embedding model as the docs' supported (OpenAI, Anthropic/Voyage); caveat: Voyage 4 asymmetric retrieval, source added, copy must not say 'must'. FAIL on N3: verdict 'Same input. Different output.' reads as universal; required: 'Same input. Output can differ.' Advisory: s3 narration 'finds the nearest chunk' -> 'finds the closest match'; carousel.urls has 5 v1 URLs for 8 slides. No code_blocks. Status stays scripted."
+    },
+    {
+      "at": "2026-10-22T11:00:42+05:30",
+      "agent": "orchestrator",
+      "action": "fact-check fixes applied (v2 pass 1)",
+      "note": "N3 verdict -> 'Same input. Output can differ.' (required); N1 chip widened to 'Per Anthropic and Google Cloud docs' (fact-checker ruling, Vertex AI source added); s3 narration 'closest match' (advisory). Applied in spec.json and script.md v2. Status stays scripted until pass 2."
+    },
+    {
+      "at": "2026-10-22T11:01:18+05:30",
+      "agent": "fact-checker",
+      "action": "fact-checked v2 pass 2: PASS",
+      "note": "Verified orchestrator fixes: N3 verdict 'Same input. Output can differ.' (script.md component copy; not in on_screen_text/carousel); N1 chip 'Per Anthropic and Google Cloud docs' supported by Anthropic glossary + Google Cloud Vertex AI parameters page in sources[]; s3 narration 'closest match'. No other on-screen changes. Non-blocking: stale accuracy note in script.md, old wording in creative.md, carousel.urls 5 for 8 slides. Status -> fact-checked."
+    },
+    {
+      "at": "2026-10-22T12:43:29+05:30",
+      "agent": "visual-director",
+      "action": "storyboarded v2",
+      "note": "s1 Comparison (stamp, badge+counter); s2-s3 FlowGraph two-lane snake map (fullBleed, camera, packets, spotlight 1-5); s4-s5 TokenWindow (spotlight 6-9); s6 FlowGraph (strike, gate badges, evals, RAG bracket, off-path nodes; spotlight 10-15); s7 ListCard groups/sweep, cut ending. Titles added to s4/s5 on_screen_text[0] ('Retrieve and build the prompt', 'Generate and check', fact-checked group headings). Carousel slide 3 now kind scene (map without Tool calling/Fine-tuning: 6 rows do not fit the slide). Stats: 53 events, 106/min, max gap 1.5 s, max same-component run 2."
+    },
+    {
+      "at": "2026-10-22T18:42:15+05:30",
+      "agent": "creative-director",
+      "action": "storyboard audit v2",
+      "note": "13 must-fix before panel preview (creative.md § Storyboard audit): composer re-score (pulse, sync off; first motion currently ~0.6 s, grid moves scene/spotlight timing); cover fill; counter regress 15->14 and one counter style; 'ANN search' label only from s3; lane labels off graph; packet chips over node labels; s6 camera/badge clipping; strike the wrong value not 'Answer'; bracket/ANN overlap; numbered pins + bigger map; stamped payoff headline; TokenWindow mid-word wrap; carousel map adds Tool calling/Fine-tuning row. Engine needs E1-E13 for the animator. Status stays storyboarded."
+    },
+    {
+      "at": "2026-10-22T18:53:42+05:30",
+      "agent": "composer",
+      "action": "v2 re-score: bed pulse (120 BPM), sync off; status unchanged (storyboarded)",
+      "note": "v2 re-score (audit M2/lesson 10): bed pulse, gain -12, duck 4, sync off. 59 cues / 30.0 s = 118 cues/min, nothing stretched, total 30.0 s. Checks: s4 11.00-15.40, s5 15.40-19.40, ≠ stamp starts 0.3 s and is fully drawn by 0.4 s (frame 12), every spotlight item at its authored at. Note for visual-director: spotlight 3 'Vector index' (s2 at 2.8) and 2 'Embedding' (1.6) appear when the packet leaves, ~0.5 s before the node lights on arrival (index lit by f190); move them about +0.5 s if 'picture' means the lit node."
+    },
+    {
+      "at": "2026-12-27T01:04:31+05:30",
+      "agent": "orchestrator",
+      "action": "v3 fixes and loudness-normalised render (local)",
+      "note": "Final counter 15/15, source names off the hook, FlowGraph zooms removed (cropped nodes), caption/YouTube copy rewritten. Status unchanged; not re-reviewed by fact-checker, audience-panel or QA."
+    },
+    {
+      "at": "2026-12-27T01:50:53+05:30",
+      "agent": "orchestrator",
+      "action": "longer on-screen reading time",
+      "note": "Each term card holds at least 2.1 s. Total 43.5 s, over the 30 s reel-list guideline."
+    },
+    {
+      "at": "2026-12-27T01:52:55+05:30",
+      "agent": "orchestrator",
+      "action": "revised for length",
+      "note": "Dew asked for a 90 s cap and clearer explanation: added a second line per term, retimed to 72 s (90 s is a ceiling, not a target), split cheat sheet into two pages. Needs fact-check and audience-panel before publishing."
+    },
+    {
+      "at": "2026-12-27T02:19:15+05:30",
+      "agent": "orchestrator",
+      "action": "rescheduled",
+      "note": "Dew asked to schedule qu-002, 003, 004 with 005 in between: 2027-01-05T19:00:00+05:30."
+    },
+    {
+      "at": "2026-12-27T02:20:53+05:30",
+      "agent": "orchestrator",
+      "action": "fixed check findings",
+      "note": "Fact-check wording fixes (notes 3, 7, 11, 13; 'ANN search' label removed before query time) and token animation replay."
+    },
+    {
+      "at": "2026-12-27T02:24:47+05:30",
+      "agent": "orchestrator",
+      "action": "recorded checks",
+      "note": "fact-checker: PASS on the current render. audience-panel: FAIL (5.3/10, bar 7.0) on the render before the fact fixes; not re-run."
+    },
+    {
+      "at": "2026-12-27T02:26:17+05:30",
+      "agent": "orchestrator",
+      "action": "audience-panel fixes",
+      "note": "Problem line moved into the hook, about 3 s per term, the check scene spotlights one part at a time, strike lands with the guardrail, cover headline and picture changed."
+    },
+    {
+      "at": "2026-12-27T02:29:50+05:30",
+      "agent": "orchestrator",
+      "action": "fixed cover",
+      "note": "Fact-check: headline now matches the sources and no longer clips."
+    },
+    {
+      "at": "2026-12-27T02:30:20+05:30",
+      "agent": "orchestrator",
+      "action": "recorded checks",
+      "note": "fact-checker: PASS on the latest render and cover. audience-panel re-watch pending."
+    },
+    {
+      "at": "2026-12-27T02:31:00+05:30",
+      "agent": "orchestrator",
+      "action": "recorded checks",
+      "note": "audience-panel re-watch: FAIL (6.0/10). Two panel rounds used on v3; further rounds are Dew's call."
+    },
+    {
+      "at": "2026-12-27T02:48:26+05:30",
+      "agent": "orchestrator",
+      "action": "links-updated",
+      "note": "Uploaded the current render, cover and slides; spec links now point to them. Status unchanged."
+    },
+    {
+      "at": "2026-12-27T03:39:31+05:30",
+      "agent": "visual-director",
+      "action": "storyboarded v4 (Angle A)",
+      "note": "7 scenes, 35 s. s1 Comparison (startAt 0.8, cards pre-built frame 0, ≠ stamp at scene 0.4 s, idle pulse). s2 Callout (warning, strike 0.8 → correction + detail). s3 text-only placeholder (needs_new_component: ChunkCutter, the SIGNATURE VISUAL of dashed cut-lines on the 5-line policy doc; props: lineAt [1.0, 2.6] + tile Chunks/3/noMatch for pacing). s4 RowHighlight (guess overlay 0.3 s × 3 s, stamp(option 0) reveal at 3.3, rank tags + tile 'Prompt gets / broken piece (30 days) noMatch'). s5 StrikeSwap (bad chunk → correct chunk, strikeAt 0.5/swapAt 1.5, stamp FIXED/match, tile Bot answers rolls 30 days→5 business days at 3.0). s6 RowHighlight (eval row [Question/Expected/Result], active→match at 1.6, tag 'reruns on change', idle pulse). s7 EndCard (headline + cta). Component count: Comparison 1, Callout 1, RowHighlight 2, StrikeSwap 1, EndCard 1; max same-component run 1 (RowHighlight s4 and s6 not consecutive). First motion: Comparison startAt puts cards on frame 0, lineAt[0]=0.0 pops on_screen_text[1] immediately; stamp at 0.4 s. Colour: noMatch (red) = broken/wrong, match (green) = correct/fixed, pending = lower-ranked candidates. Pacing: ~35 events, ~60/min; longest estimated gap ~2 s (s3 text-only)."
+    },
+    {
+      "at": "2026-12-27T03:14:43+05:30",
+      "agent": "researcher",
+      "action": "added Angle A research",
+      "note": "research.md: replaced worked example and interview-angle sections with Angle A worked example (3-piece sample doc, bad every-2-lines split vs heading split, embedding test scores from bge-small-en-v1.5 and all-MiniLM-L6-v2 via fastembed). Compressed pipeline section to 6 steps. 587 words. sources[]: added Anthropic contextual-retrieval 'chunk boundary affects retrieval' (primary), LangChain MarkdownHeaderTextSplitter 'structural boundaries keep related content together' (secondary), BAAI/bge-small-en-v1.5 HuggingFace model card (primary), sentence-transformers/all-MiniLM-L6-v2 HuggingFace model card (primary). Status unchanged (storyboarded)."
+    },
+    {
+      "at": "2026-12-27T03:19:13+05:30",
+      "agent": "scriptwriter",
+      "action": "scripted v4 (Angle A, reel-animated)",
+      "note": "Rewrote for the angle that passed the concept screen (viewer.md CONCEPT: PASS; creative.md v4 Angle A 'Debug this — the bot said 30 days, the docs say 5'). Format reel-list -> reel-animated; new title 'Why your RAG bot gave the wrong answer'; hook 'The bot said 30 days. The docs say 5.'. 7 text-only scenes (s1-hook, s2-open, s3-cut [signature: heading split from its rule], s4-rank [guess beat + cosine scores, one-model caveat], s5-fix [split on headings, re-rank], s6-lock [eval], s7-takeaway 'Check the chunk before you blame the model.' + 'Save this for your next interview'), 35.0 s. Only 6 terms named on screen (RAG, chunking, embedding, cosine similarity, prompt, evals); all 15 kept in carousel (8 slides) and caption. Stripped v2/v3 component/props for the visual-director; dropped stale carousel.urls. New cover text (Angle A). target_duration_sec 35. Needs fact-check (embedding scores labelled 'one embedding model, not a rule' per sources[]; 'it didn't invent the 30' not 'not a hallucination'), then re-storyboard. code_blocks empty (embedding scores come from the recorded fastembed test, not a runnable snippet)."
+    },
+    {
+      "at": "2026-12-27T03:26:44+05:30",
+      "agent": "fact-checker",
+      "action": "fact-checked v4 (Angle A): PASS",
+      "note": "VERDICT: PASS. All v4 on-screen text (scenes s1-s7 + carousel 15 terms) supported: chunk-boundary cause (Anthropic contextual retrieval), rank-by-cosine + same-model (OpenAI embeddings), heading split (LangChain MarkdownHeaderTextSplitter), evals (develop-tests), RAG quality-depends-on-retrieval (glossary); term definitions unchanged from the fact-checked set. Carousel numbering continuous 1-15. code_blocks empty. NOTES (none block): (4/data) embedding scores 0.917/0.886 labelled 'one embedding model, not a rule' and logically sound but could NOT be reproduced here (fastembed model download needs blocked network) -> needs_manual_check, renderer should re-run or show rank badges; (6) correct piece 0.886 < broken 0.917 may read as 'fix worse' muted; (9) slide 3 'The fix in 3 steps' miscounts (4-5 lines); LOUD NOTES: render.reel_url (reel-v3), thumbnail/cover_url (cover-v2.jpg, verified by eye = v3 'Temperature 0'), captions.srt, caption.md and youtube.md are ALL stale v3 (15-term tour) and must be regenerated for v4; caption 'Carousel caption' section numbers Token=1, differing from the v4 slides (Chunking=1). scenes have no component yet so nothing can render/ship by accident. Status scripted -> fact-checked."
+    },
+    {
+      "at": "2026-12-27T03:58:33+05:30",
+      "agent": "produce",
+      "action": "build",
+      "note": "Rendered and uploaded v4; links updated."
+    },
+    {
+      "at": "2026-12-27T04:03:17+05:30",
+      "agent": "fact-checker",
+      "action": "render re-check v4: PASS",
+      "note": "VERDICT: PASS on the rendered reel, cover, carousel slides and captions.srt. reel-v4.mp4 (70 frames at 2 fps read): all s1-s7 on_screen_text true and matches the fact-checked set; CHUNKS=3 and the highlighted broken piece correct; s4/s5 show rank badges (#1/#2/#3) not raw decimals (earlier 0.917-vs-0.886 ambiguity gone); 'one embedding model, not a rule' caveat present in s4/s5. cover-v4.jpg = Angle A 'Bot said 30 days. Docs say 5.' with illustrative tags (not v3). carousel-v4 8 slides: text matches spec, numbering continuous 1->15, slide 3 title 'The fix' (no '3 steps' miscount). captions.srt regenerated to v4, matches scenes. LOUD NOTES (copy-stage, not render/storyboard blockers): caption.md still leads 'Temperature 0 … 15 AI terms' and its carousel caption numbers Token=1 (slides number Chunking=1); youtube.md v3 title/description -- copywriter must regenerate both for the v4 debug story and renumber the carousel caption to slide order before copy-ready. Smaller NOTES: s4 guess shows red x on the correct option; slide 3 caveat line orphaned. code_blocks empty. Status stays storyboarded."
+    },
+    {
+      "at": "2026-12-27T04:09:41+05:30",
+      "agent": "audience-panel",
+      "action": "final watch v4 (Angle A): VIEWER PASS",
+      "note": "Re-watch of the first v4 'Debug this' render. Mean overall 7.5, hook 7.7 (7/7/8), visual 7.7, catchiness 7.7, 3/3 stop, 3/3 finish, cover tapped 3/3. All three prior v3 blockers fixed by the Angle A rework (real 30-vs-5 contradiction, terms shown working, 6 terms not 15). All gates and pacing limits pass; distinct from qu-001/002/003/005. Below the 8.5 target: s4 is a dense two-zone scene with a confusing red x on the winning guess chip, and no voice track. Polish + Road to 9 in viewer.md. Status unchanged."
+    },
+    {
+      "at": "2026-12-27T04:18:46+05:30",
+      "agent": "scriptwriter",
+      "action": "polish pass (viewer v4 PASS wording + factcheck Stretch)",
+      "note": "Applied the latest viewer.md 'Final watch v4' Polish and the pre-checked factcheck Stretch items. No reel on_screen_text changed, so the passed beats stand. (1) s4 guess stamp: chosen 'Broken piece' chip now a green check (it is the correct answer to 'which scored highest?') not a bare red x; stamp[0].tone noMatch->match, text '✓'; the red '#1 - into the prompt' row tag still carries the bad outcome (viewer Polish + factcheck NOTE 8). (2) Stretch 2 belief-bust: added 'RAG reduces hallucination - bad retrieval brings it back' to carousel slide 2 and s2 narration ('RAG cuts hallucination, but bad retrieval brings it right back'); sourced by Anthropic reduce-hallucinations + glossary. (3) Stretch 1: added 'Or prepend context to each chunk (contextual retrieval)' to carousel slide 3; Anthropic contextual retrieval, same URL in sources[]. (4) factcheck NOTE 12: merged 'one embedding model, not a rule' into the slide-3 re-rank line (no longer orphaned). Left for visual-director/animator (not scripted here): s4 one-zone layout + larger rows, s5 tile hold 30-red-until-strike. Status storyboarded->scripted: carousel gained two new sourced claims and the stamp changed, so re-fact-check + re-render (reel + carousel) are needed. code_blocks still empty."
+    },
+    {
+      "at": "2026-12-27T04:24:02+05:30",
+      "agent": "fact-checker",
+      "action": "fact-checked polish pass: PASS",
+      "note": "VERDICT: PASS. Re-checked after the scriptwriter polish pass. Verified prior findings in the current file: NOTE 8 fixed (s4 stamp option 0 now tone match, text check mark — correct answer to 'which scored highest?'); NOTE 12 fixed ('one embedding model, not a rule' merged into slide-3 re-rank line). Two new carousel claims opened and confirmed: slide 2 'RAG reduces hallucination - bad retrieval brings it back' (Anthropic reduce-hallucinations + glossary) and slide 3 'Or prepend context to each chunk (contextual retrieval)' (anthropic.com/news/contextual-retrieval, verbatim). Reel s1-s7 on_screen_text, carousel 15-term definitions (numbered 1 to 15), captions.srt all accurate and unchanged. code_blocks empty. Loud NOTES (copy stage, do not FAIL): caption.md + youtube.md still v3 'Temperature 0 / 15 terms' and carousel caption numbers Token=1 vs slides Chunking=1 - copywriter must regenerate; linked render/cover/carousel predate the polish (red stamp, slide 2/3 missing new lines) so a re-render is needed. Status scripted -> fact-checked."
+    },
+    {
+      "at": "2026-12-27T04:32:43+05:30",
+      "agent": "visual-director",
+      "action": "storyboarded v5 (viewer v4 PASS polish + Road to 9)",
+      "note": "Applied all viewer.md 'Final watch v4' Blockers (none), all Polish items in visual-director scope, and two Road-to-9 ideas that need no new facts. (1) s4-rank rebuilt as one reading zone: removed guess overlay + stamp-with-option; added Score column with fact-checked values 0.917 (broken piece) and 0.886 (correct piece, bge-small-en-v1.5); score cells pulse active at 1.5 s via cells prop; lineAt [0.0, 3.0, 4.5] synced to step reveals; idle pulse. All s4 Polish items (one zone, enlarge rows, stamp confusion) resolved implicitly — removing the guess overlay gives rows the full anim box. (2) s5-fix tile: at 3.0 s → 1.5 s and strike:true removed; tile now rolls to '5 business days' (match) simultaneously with StrikeSwap swapAt:1.5 so red and green never co-exist on screen. (3) s8-callback inserted as the final scene (after EndCard s7-takeaway): 3 s StrikeSwap '30 days' → '5 business days', strikeAt 0.4, swapAt 1.0, stamp FIXED, transition:cut so the end-fade is skipped and the IG autoplay loop starts from s1's Comparison (the 30-vs-5 contradiction). target_duration_sec updated 35→38 s. No on_screen_text or narration facts changed. Music track (28/30 s) needs re-render by composer for the new 38 s length."
+    },
+    {
+      "at": "2026-12-27T04:40:06+05:30",
+      "agent": "produce",
+      "action": "build",
+      "note": "Rendered and uploaded v5; links updated."
+    },
+    {
+      "at": "2026-12-27T04:43:19+05:30",
+      "agent": "fact-checker",
+      "action": "v5 render re-check: PASS",
+      "note": "VERDICT: PASS on the rendered v5 reel, cover, 8 carousel slides and captions.srt. reel-v5.mp4 (38.1 s, H.264 1080x1920 30fps+AAC) frames pulled every 0.5 s: s1-s8 on_screen_text all true, on-source and match the fact-checked wording; s4 now a ranked table (Chunk content|Score 0.917/0.886) badged 'BGE-SMALL-EN-V1.5, ONE MODEL' with rank tags — the red-x guess confusion (prev NOTE 8) is gone; s5 tile all-green (no 30-vs-5 co-existence). cover-v5 = Angle A 'Bot said 30 days. Docs say 5.' illustrative. carousel-v5 8 slides: slide 2 carries the new belief-bust line, slide 3 the contextual-retrieval line + merged '(one embedding model, not a rule)', terms numbered continuous 1->15, engine-neutral. captions.srt (15 cues, 38 s) word-for-word s1-s8. code_blocks empty; s4/s5 bge scores stay needs_manual_check (fastembed download blocked) but are labelled 'one model'. LOUD NOTES (copy stage, do NOT block this stage): caption.md + youtube.md still v3 'Temperature 0 / 15 terms' and caption's carousel list numbers Token=1 vs slides Chunking=1 — copywriter must regenerate before copy-ready. Status stays storyboarded (past scripted; PASS leaves it as is)."
+    },
+    {
+      "at": "2026-12-27T04:48:43+05:30",
+      "agent": "audience-panel",
+      "action": "final watch v5 (Angle A, s4/s5/s8 polish): VIEWER PASS",
+      "note": "Re-watch of reel-v5.mp4 (38 s). Mean overall 7.8 (up from v4 7.5), hook 7.7 (8/7/8), visual 7.3, catchiness 7.7, clarity 7.7, payoff 8.0; 3/3 stop, 3/3 finish, cover 3/3. v4 Polish/Road-to-9 confirmed fixed: s4 red-x confusion gone (now a ranked table with 0.917 broken vs 0.886 correct, 'one model'), s5 red/green co-existence gone, s8 loop-back added. All gates + pacing pass; distinct from qu-001/002/003/005. Below 8.5 target: s4 table is small/bottom-weighted with a large dead upper half, and no voice track. Polish + Road to 9 in viewer.md. Status unchanged."
+    },
+    {
+      "at": "2026-12-27T04:58:04+05:30",
+      "agent": "scriptwriter",
+      "action": "polish pass (viewer v5 structure + factcheck Stretch 1/3)",
+      "note": "Applied the latest viewer.md 'Final watch v5' structure item and two pre-checked factcheck Stretch items. (1) s8-callback now loops on the OPEN contradiction, not the fix (viewer v5 Polish/Road-to-9 #3): StrikeSwap(30->5) replaced with the s1 'Bot says 30 / Docs say 5' Comparison cards + red not-equal, held ~1 s, transition cut, so the IG loop re-enters mid-mystery on s1; on_screen_text reuses s1's exact illustrative lines (no new claim). (2) Carousel slide 3: 'Or prepend context to each chunk (contextual retrieval cut failed lookups ~49%)' (Stretch 1, Anthropic contextual retrieval, same URL in sources[]) and 'Add an eval that reruns on every index rebuild' (Stretch 3, Anthropic develop-tests). s1-s7 reel on_screen_text unchanged, so the passed v5 beats stand. Status storyboarded->scripted: s8 component/on_screen_text changed and the carousel gained two sourced sub-claims, so re-fact-check + re-storyboard (s8) + re-render (reel + carousel) are needed. Left to others: s4 resize/centre and recorded narration (visual-director/composer). code_blocks still empty."
+    },
+    {
+      "at": "2026-12-27T05:02:53+05:30",
+      "agent": "fact-checker",
+      "action": "fact-checked scripted re-check (post v5 polish pass): PASS",
+      "note": "VERDICT: PASS. Re-checked after the 04:58 scriptwriter polish pass that reset the piece to scripted. Verified prior findings in the current file (NOTE 8/12 fixed, s5 red/green fixed). Two changes opened and confirmed: s8 now reuses s1's exact illustrative Comparison lines as the open-contradiction loop-back (no new claim); carousel slide 3 'contextual retrieval cut failed lookups ~49%' and 'prepend context to each chunk' verified verbatim against anthropic.com/news/contextual-retrieval ('prepending chunk-specific explanatory context to each chunk before embedding'; 'reduced the top-20-chunk retrieval failure rate by 49%'), and 'Add an eval that reruns on every index rebuild' supported by Anthropic develop-tests. OpenAI embeddings re-opened (same-model query embed + rank by cosine). All reel s1-s8 on_screen_text and the 15-term carousel (numbered 1->15, engine-neutral) accurate. code_blocks empty; bge scores stay needs_manual_check (fastembed download blocked). NOTE 6: s4 '0.886' is research's heading-split-chunk score shown on the bare P3 chunk — re-run fastembed to confirm or relabel; does not affect the 0.917-ranks-#1 claim. Loud NOTES (not this stage): caption.md + youtube.md still v3 'Temperature 0 / 15 terms', caption carousel numbers Token=1 vs slides Chunking=1; linked reel-v5/cover-v5/carousel-v5/captions.srt predate this polish pass (frame 74 shows old s8 StrikeSwap) and need re-storyboard/re-render. Status scripted -> fact-checked."
+    },
+    {
+      "at": "2026-12-27T05:07:50+05:30",
+      "agent": "visual-director",
+      "action": "storyboarded v6 (viewer v5 Blockers + Road to 9)",
+      "note": "Blockers: none (every gate passed in viewer v5). Applied all viewer v5 Polish and Road-to-9 items in visual-director scope. (1) s4-rank Road-to-9 #1 / Polish #1: removed the right-side tile prop so the RowHighlight table fills the full anim-box width and auto-scales to 1.35×. The 0.917>0.886 scores are now the frame's hero, not a corner element. The '#1 — into the prompt' noMatch row tag at 3.0 s carries the conclusion; the tile was redundant. lineAt unchanged [0.0, 3.0, 4.5]; idle pulse holds the frame to 6.0 s. (2) s8-callback Polish #3: startAt 0.3 → 0.8 (matches s1) so both Comparison cards are pre-built on frame 0 — the 'snap back' open-loop feel. ≠ stamp at 0.4 s, idle pulse, transition: cut unchanged. (3) s1 ≠ nudge: Comparison.stamp has no horizontal-offset prop; cannot implement without a new engine feature — noted but not done. No on-screen text changed, so the passed v5 beats stand. Pacing from engagement_stats.py: 55.3 evt/min, longest gap 2.8 s, max same-component 1 — all within playbook limits."
+    },
+    {
+      "at": "2026-12-27T05:12:40+05:30",
+      "agent": "produce",
+      "action": "build",
+      "note": "Rendered and uploaded v6; links updated."
+    },
+    {
+      "at": "2026-12-27T05:15:31+05:30",
+      "agent": "fact-checker",
+      "action": "v6 render re-check: PASS",
+      "note": "VERDICT: PASS on rendered v6 reel, cover, 8 carousel slides and captions.srt. reel-v6.mp4 (ffprobe 38.10 s, H.264 1080x1920 30fps+AAC, 3.66 MB) frames pulled every 0.5 s: s1-s8 on_screen_text all true, on-source and match the fact-checked wording; s3 signature beat (CHUNKS 3, broken piece 'processed within 30 days.  Card refunds:' lifted) correct; s4 full-width ranked table 0.917 broken > 0.886 correct, '#1 - into the prompt', 'one model' caveat (prev red-x NOTE 8 gone); s5 struck 30 greyed not co-red with green; s8 = s1 Comparison open-contradiction loop-back (not the fix). cover-v6 Angle A 'Bot said 30 days. Docs say 5.' DEBUG THIS, illustrative tags. carousel-v6 8 slides: slide 2 belief-bust line, slide 3 contextual-retrieval ~49% + eval-on-rebuild + merged 'one model', terms numbered continuous 1->15, engine-neutral. captions.srt 16 cues word-for-word s1-s8, windows aligned. code_blocks empty; bge 0.917/0.886 stay needs_manual_check (fastembed download blocked), labelled 'one model'. NOTES (do not FAIL): (6) 0.886 is research's merged heading-split chunk shown on the bare P3 row; (7) s4 no-score row tagged #2 above the 0.886 #3 row - swap tags. LOUD copy-stage NOTES: caption.md + youtube.md still v3 'Temperature 0 / 15 terms' and caption carousel numbers Token=1 vs slides Chunking=1 - copywriter must regenerate before copy-ready. Status stays storyboarded (past scripted; PASS leaves it as is)."
+    },
+    {
+      "at": "2026-12-27T05:19:00+05:30",
+      "agent": "audience-panel",
+      "action": "final watch v6 (Angle A): VIEWER PASS",
+      "note": "Re-watch of reel-v6.mp4 (38.1 s). Mean overall 7.8 (flat vs v5), hook 7.7 (8/7/8), visual 7.3, catchiness 7.7; 3/3 stop, 3/3 finish, cover 3/3. s8 loop-back now on the OPEN contradiction (s1 Comparison) not the s5 fix - the one real gain, removes the v5 0:34 'seen this'. s4 resize/centre (v5 Road-to-9 #1) did NOT land in the render: the ranked table is still small, left-parked, bottom, under ~45 percent dead navy despite the storyboard note claiming full-width 1.35x. All gates + pacing pass; distinct from qu-001/002/003/005. Below 8.5 target: s4 composition + no voice. Polish + Road to 9 in viewer.md. Status unchanged."
+    },
+    {
+      "at": "2026-12-27T05:36:23+05:30",
+      "agent": "orchestrator",
+      "action": "accuracy fix: s4 scores; legibility rebuild of s4-s6",
+      "note": "Accuracy fix: s4 showed 0.886 (a heading-split score) beside the every-2-lines scores. Recomputed with fastembed: broken split 0.917 / 0.717 / 0.672, heading split 0.886 / 0.829 / 0.779. s4, s5, s6 moved to the new ScoreCards component for phone legibility; 're-rank' wording removed (no re-ranker is used)."
+    },
+    {
+      "at": "2026-12-27T05:38:10+05:30",
+      "agent": "produce",
+      "action": "build",
+      "note": "Rendered and uploaded v7; links updated."
+    },
+    {
+      "at": "2026-12-27T05:39:52+05:30",
+      "agent": "produce",
+      "action": "build",
+      "note": "Rendered and uploaded v8; links updated."
+    },
+    {
+      "at": "2026-12-27T05:43:11+05:30",
+      "agent": "fact-checker",
+      "action": "v8 render re-check: PASS",
+      "note": "VERDICT: PASS on rendered v8 reel, cover, 8 carousel slides, captions.srt and the regenerated caption.md/youtube.md. reel-v8.mp4 (ffprobe 38.10 s, H.264 1080x1920 30fps+AAC, 3.89 MB) frames every 0.5 s: s1-s8 on_screen_text all true and on-source. NEW ScoreCards s4/s5/s6 verified against research.md: s4 every-2-lines split 0.917 (broken #1 'goes into the prompt') / 0.717 / 0.672 and s5 heading split 0.886 (card rule #1 green) / 0.829 / 0.779 MATCH research.md lines 39-41 exactly; s6 eval card (no scores) PASS. Prev v6 NOTE 6 (0.886 on bare P3) and NOTE 7 (unscored row ranked above scored) both FIXED; 're-rank' wording gone. caption.md + youtube.md FIXED (debug story, not v3 15-term tour; carousel numbered Chunking=1..Fine-tuning=15 matching slides). Carousel 1->15 continuous, engine-neutral; slide 3 ~49% + eval-on-rebuild lines present. captions.srt (14 cues) word-for-word. code_blocks empty; bge scores stay needs_manual_check (fastembed download blocked) but equal the recorded research values and are labelled 'one model'. NOTES (do not FAIL): N1 heading-split 0.829/0.779 chunk-to-score mapping unconfirmed; N2 scratch frames left in video/out. Status stays storyboarded (past scripted; PASS leaves it as is). Not committed."
+    },
+    {
+      "at": "2026-12-27T05:48:35+05:30",
+      "agent": "audience-panel",
+      "action": "final watch v8 (Angle A, s4/s5/s6 ScoreCards): VIEWER PASS",
+      "note": "Re-watch of reel-v8.mp4 (38.1 s). Mean overall 7.8 (flat vs v6), hook 7.7 (8/7/8), visual 7.7 (up from v6 7.3), catchiness 7.7, clarity 8.0, payoff 8.0; 3/3 stop, 3/3 finish, cover 3/3. v6 blocker FIXED: s4/s5 rebuilt as full-width ScoreCards so the 0.917>0.717>0.672 proof is finally the frame's hero (the Road-to-9 #1 lever named three times). New regression (Polish, not a gate): s4/s5/s6 are all ScoreCards = 3 same-component-in-a-row (over the <=2 section-1 limit; enumerated hard pacing gates still pass), and s6/s1 carry dead upper/mid bands; pacing scored 6.7. Still no voice. All enumerated gates + cover + distinctness pass. Below 8.5 target. Status unchanged."
+    },
+    {
+      "at": "2026-12-27T05:56:47+05:30",
+      "agent": "orchestrator",
+      "action": "s6 component change",
+      "note": "s6 moved from ScoreCards to Callout so no component runs three times in a row (playbook section 1)."
+    },
+    {
+      "at": "2026-12-27T05:57:58+05:30",
+      "agent": "produce",
+      "action": "build",
+      "note": "Rendered and uploaded v9; links updated."
+    },
+    {
+      "at": "2026-12-27T06:00:01+05:30",
+      "agent": "fact-checker",
+      "action": "v9 render re-check: PASS",
+      "note": "VERDICT: PASS on rendered v9 reel, cover, 8 carousel slides and captions.srt. Quick re-check per brief: only s6-lock changed since v8 (component ScoreCards -> Callout + card text, to break 3 ScoreCards in a row, playbook s1). s6 verified in frames 57/61: title zone 'Lock it with an eval / A repeatable test of the answer / It fails if the answer drifts' unchanged; card 'EVAL · RUN AFTER EVERY CHANGE', 'Card refund timing -> 5 business days', 'PASS ✓' — repeatable automated test (Anthropic develop-tests), no new claim. Confirmed unchanged by eye: s1-s5 (s4 0.917/0.717/0.672, s5 0.886/0.829/0.779), s7, s8 loop-back, captions.srt (14 cues, s6 window 27-31 s word-for-word), caption.md, youtube.md, carousel-v9 (slide 3 ~49% + eval-on-rebuild). Scores stay needs_manual_check (fastembed download blocked) but equal research.md and are labelled 'one model'. code_blocks empty. NOTE: s6 Callout resolves the v8 '3 same-component in a row' pacing regression. Status stays storyboarded (past scripted; PASS leaves it as is). Not committed."
+    },
+    {
+      "at": "2026-12-27T06:10:54+05:30",
+      "agent": "qa-reviewer",
+      "action": "qa-failed",
+      "note": "QA: FAIL. 1 blocker: peak audio -0.9 dBFS exceeds the -1 dBFS ceiling by 0.1 dB (measured ffmpeg volumedetect on reel-v9.mp4). 3 minors: s6 ~60% dead navy above Callout card (visual-director); reel watermark at ~1-2% from top inside IG top UI zone (visual-director); sfx:cues unverifiable in sandbox session (renderer advisory). All reel frames, cover, carousel 8 slides, captions.srt, caption.md and youtube.md are otherwise correct — wording exact, fact-checked scores 0.917/0.717/0.672 and 0.886/0.829/0.779 on screen, 15 terms numbered continuous 1-15 engine-neutral, loop-back s8 confirmed. Status unchanged."
+    },
+    {
+      "at": "2026-12-27T06:30:12+05:30",
+      "agent": "audience-panel",
+      "action": "final watch (re-watch v9): VIEWER FAIL",
+      "note": "Re-watch of reel-v9 (s6 changed). s6 ScoreCards->eval Callout FIXED the 3-same-component-in-a-row (now max 2) but introduced a hard pacing breach: longest static 3.2s and longest gap 3.73s both at s6-lock (0:27.6), over the 2.5s/3s reel caps, with creative.md recording 'Deliberate pacing exceptions: none'. Persona gates all pass (mean overall 7.8, visual 7.7, catchiness 7.7, 3/3 stop, 3/3 finish, 3/3 cover tap). Single blocker: keep the s6 eval card moving during its hold (owner visual-director/animator). High confidence an edit on s6 clears the FAIL. Status unchanged."
+    },
+    {
+      "at": "2026-12-27T06:38:17+05:30",
+      "agent": "orchestrator",
+      "action": "s6 pacing and audio peak fix",
+      "note": "s6 rebuilt as a FlowGraph so nothing sits still past 2.5 s (panel v9 FAIL). Loudness true-peak target lowered to -2 dB (QA v9 blocker: -0.9 dBFS)."
+    },
+    {
+      "at": "2026-12-27T06:39:27+05:30",
+      "agent": "produce",
+      "action": "build",
+      "note": "Rendered and uploaded v10; links updated."
+    },
+    {
+      "at": "2026-12-27T06:40:45+05:30",
+      "agent": "produce",
+      "action": "build",
+      "note": "Rendered and uploaded v11; links updated."
+    },
+    {
+      "at": "2026-12-27T06:43:28+05:30",
+      "agent": "fact-checker",
+      "action": "v11 render re-check: PASS",
+      "note": "VERDICT: PASS on rendered v11 reel, cover, 8 carousel slides and captions.srt. Per brief, only two changes since v9: (1) s6-lock Callout -> FlowGraph (new nodes 'Any change' -> 'Run the eval'/card refund timing -> '5 business days'/expected answer, packet change/next change, green PASS checkmark; title zone 'Lock it with an eval / A repeatable test of the answer / It fails if the answer drifts' UNCHANGED; no new claim, still an automated repeatable test per Anthropic develop-tests) verified in frames 56/59/61; (2) audio re-levelled, ffmpeg volumedetect max_volume -1.7 dB (QA v9 -0.9 dBFS clip gone; QA to confirm true-peak vs -2 dB target). Confirmed unchanged by eye: s1-s5 (s4 0.917/0.717/0.672, s5 0.886/0.829/0.779 match research.md), s7 EndCard, s8 loop-back 30!=5, captions.srt (14 cues), caption.md, youtube.md, cover-v11 Angle A, carousel-v11 (slide 3 ~49% + eval-on-rebuild, terms 1->15 engine-neutral). code_blocks empty; scores stay needs_manual_check (fastembed download blocked) but equal research values and are labelled 'one model'. Status stays storyboarded (past scripted; PASS leaves it). Not committed."
+    },
+    {
+      "at": "2026-12-27T06:50:49+05:30",
+      "agent": "qa-reviewer",
+      "action": "qa-passed",
+      "note": "QA: PASS, no blockers. Primary check: peak audio -1.7 dBFS (v9 blocker -0.9 dBFS resolved; ceiling -1 dBFS). s6-lock FlowGraph confirmed in stills: nodes Any change -> Run the eval (card refund timing) -> 5 business days (expected answer), two packet animations keep frame moving throughout (v9 pacing breach resolved). s1-s8 on_screen_text exact and fact-checked, no typos, brand colours/fonts only, illustrative tags present. s3 ChunkCutter broken piece correct, s4 0.917/#1 noMatch / 0.717 / 0.672, s5 0.886/#1 match / 0.829 / 0.779, one-model caveat on both. s7 EndCard and @queryunstuck handle present, s8 cut transition clean. 14 captions.srt cues word-for-word, caption.md debug story Chunking=1, youtube.md debug story. Cover and carousel-v11 (8 slides, terms 1-15 continuous engine-neutral) confirmed by fact-checker v11. Minors carried: watermark at ~1-2% from top inside IG top UI zone (visual-director); sfx:cues advisory (node blocked in sandbox, prior fact-checker confirms no stacked cues). Note: viewer.final still records v9 FAIL on pacing; audience-panel should re-watch v11 before copy stage."
+    },
+    {
+      "at": "2026-12-27T06:59:14+05:30",
+      "agent": "audience-panel",
+      "action": "final watch (re-watch v11): VIEWER PASS",
+      "note": "Re-watch of reel-v11.mp4 (38.0 s) after s6-lock was rebuilt from the static eval Callout into a moving FlowGraph. The v9 pacing FAIL is FIXED: measured longest static 2.2 s (was 3.2 s) and longest gap 2.8 s (was 3.73 s), both within the 2.5 s/3 s reel caps; max same-component-in-a-row 2; first motion 0.2 s; 56.8 events/min. s6 frames at 28.0/29.3/30.5 s each differ (two packets run Any change -> Run the eval -> 5 business days with a green PASS check), so the frame never sits still. Persona gates all pass: mean overall 7.8, hook 7.7 (8/7/8), visual 7.7, catchiness 7.7, pacing recovers 6.7->7.0, 3/3 stop, 3/3 finish, 3/3 cover tap. Distinct from qu-001/002/003/005. Below 8.5 target: s6/s1 dead navy bands and no voice track (Polish + Road to 9 in viewer.md). Status unchanged."
+    },
+    {
+      "at": "2026-12-27T07:04:28+05:30",
+      "agent": "orchestrator",
+      "action": "copy-ready",
+      "note": "caption.md and youtube.md rewritten for the debug story and covered by the v11 fact check. Cover is the existing designed option (no packaging.md for this rebuild). v11: VERDICT PASS, QA PASS, VIEWER PASS 7.8 (target 8.5 not reached)."
+    },
+    {
+      "at": "2026-12-28T20:30:16+05:30",
+      "agent": "orchestrator",
+      "action": "rescheduled",
+      "note": "2027-01-05 -> 2026-12-30. Re-plan: first reel of the 'Looks right. It's wrong.' test."
+    },
+    {
+      "at": "2026-12-28T20:34:27+05:30",
+      "agent": "orchestrator",
+      "action": "re-rendered",
+      "note": "reel-v12: added the fixed label 'Interview question · RAG' from frame 0 (title and diagrams moved down 72 px). Text, timing and claims unchanged. Stills of all 8 scenes and frame 0 checked; audio -14.2 LUFS, peak -1.7 dBFS. Fact-check, QA and viewer verdicts are from v11 and were not re-run."
+    },
+    {
+      "at": "2026-12-28T20:35:00+05:30",
+      "agent": "orchestrator",
+      "action": "sent for review",
+      "note": "Updated PR #13 with the rebuilt reel (v12)."
     }
   ],
   "sources": [
@@ -220,288 +574,604 @@
       "url": "https://scikit-learn.org/stable/modules/metrics.html",
       "type": "primary",
       "accessed": "2026-10-17"
+    },
+    {
+      "claim": "\"To perform a code search, we embed the query in natural language using the same model.\" (OpenAI embeddings guide; the same-model statement is in the code-search example)",
+      "url": "https://developers.openai.com/api/docs/guides/embeddings",
+      "type": "primary",
+      "accessed": "2026-10-22"
+    },
+    {
+      "claim": "\"To retrieve the most relevant documents we use the cosine similarity between the embedding vectors of the query and each document, and return the highest scored documents.\" (OpenAI embeddings guide)",
+      "url": "https://developers.openai.com/api/docs/guides/embeddings",
+      "type": "primary",
+      "accessed": "2026-10-22"
+    },
+    {
+      "claim": "\"Next, convert it into an embedding and conduct a nearest neighbor search to find the most relevant document based on the distance in the embedding space.\" (Anthropic embeddings docs; example embeds docs and query with the same model, voyage-4, using input_type document vs query)",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/embeddings",
+      "type": "primary",
+      "accessed": "2026-10-22"
+    },
+    {
+      "claim": "\"A temperature of 0 means that the highest probability tokens are always selected. In this case, responses for a given prompt are mostly deterministic, but a small amount of variation is still possible.\" (Google Cloud Vertex AI, content generation parameters)",
+      "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/multimodal/content-generation-parameters",
+      "type": "primary",
+      "accessed": "2026-10-22"
+    },
+    {
+      "claim": "Caveat for N5: Voyage 4 models \"produce compatible embeddings, meaning embeddings generated from different models can be used interchangeably\" (asymmetric retrieval), so same-model query embedding is the usual pattern, not a universal rule",
+      "url": "https://blog.voyageai.com/2026/01/15/voyage-4/",
+      "type": "primary",
+      "accessed": "2026-10-22"
+    },
+    {
+      "claim": "Embeddings: distance between vectors measures relatedness; small distances suggest high relatedness",
+      "url": "https://developers.openai.com/api/docs/guides/embeddings",
+      "type": "primary",
+      "accessed": "2026-12-27"
+    },
+    {
+      "claim": "\"The choice of chunk size, chunk boundary, and chunk overlap can affect retrieval performance.\" (Anthropic contextual retrieval — specific sub-claim for Angle A)",
+      "url": "https://www.anthropic.com/news/contextual-retrieval",
+      "type": "primary",
+      "accessed": "2026-12-27"
+    },
+    {
+      "claim": "MarkdownHeaderTextSplitter splits markdown on specified headers, keeping content under each header in the same chunk: \"structural boundaries keep related content together\" (LangChain chunking guide)",
+      "url": "https://docs.langchain.com/oss/python/langchain/chunking",
+      "type": "secondary",
+      "accessed": "2026-12-27"
+    },
+    {
+      "claim": "BAAI/bge-small-en-v1.5: open-source English embedding model, 384 dimensions, cosine similarity for retrieval; v1.5 gives more reasonable similarity distribution; tested for qu-004 Angle A sample (bge cosine sim 0.917 on the bad chunk vs 0.886 on the correct chunk — one model's scores, not a rule)",
+      "url": "https://huggingface.co/BAAI/bge-small-en-v1.5",
+      "type": "primary",
+      "accessed": "2026-12-27"
+    },
+    {
+      "claim": "sentence-transformers/all-MiniLM-L6-v2: open-source sentence embedding model; tested for qu-004 Angle A sample (MiniLM cosine sim 0.817 on bad chunk vs 0.921 on correct chunk — one model's scores, not a rule)",
+      "url": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2",
+      "type": "primary",
+      "accessed": "2026-12-27"
     }
   ],
   "scenes": [
     {
-      "id": "s1-title",
-      "duration_sec": 2.5,
-      "beat": "Hook: payoff in first 1.5 s; 15 terms on one screen",
+      "id": "s1-hook",
+      "duration_sec": 4.0,
+      "beat": "Hook (frame 0 = cover). A support-chat bubble 'Refunds take 30 days' sits above the refund-policy doc with 'Card refunds … 5 business days' lit. At 0.4 a red link snaps between the two numbers; 'Same question. Wrong number.' stamps in at 1.2. The 30 and 5 are the largest things on screen. All values are illustrative sample data.",
       "on_screen_text": [
-        "15 AI/LLM terms",
-        "for data engineers",
-        "Three cards. Screenshot them."
+        "The bot said: refunds take 30 days.",
+        "The docs say: 5 business days.",
+        "Same question. Wrong number."
       ],
-      "component": "TitleCard",
+      "narration": "Your RAG bot says refunds take thirty days. Your docs say five. Same question, wrong number — so what broke?",
+      "component": "Comparison",
       "props": {
-        "title": "15 AI/LLM terms",
-        "subtitle": "for data engineers",
-        "kicker": "Three cards. Screenshot them.",
-        "highlight": [
-          "AI/LLM"
+        "left": {
+          "title": "Bot says",
+          "subtitle": "Card refunds?",
+          "points": [],
+          "tone": "noMatch",
+          "tag": "illustrative",
+          "big": "30",
+          "unit": "days"
+        },
+        "right": {
+          "title": "Docs say",
+          "subtitle": "Card refunds?",
+          "points": [],
+          "tone": "match",
+          "tag": "illustrative",
+          "big": "5",
+          "unit": "business days"
+        },
+        "stamp": {
+          "text": "≠",
+          "at": 1.2,
+          "tone": "noMatch"
+        },
+        "idle": "pulse",
+        "startAt": 0.8,
+        "lineAt": [
+          0.0,
+          1.5
         ]
       }
     },
     {
-      "id": "s2-model",
-      "duration_sec": 7,
-      "beat": "Group 1: talking to the model (items 1-5, reveal one by one, then hold)",
+      "id": "s2-open",
+      "duration_sec": 5.0,
+      "beat": "First guess is the model hallucinated: the bubble flips to 'hallucination?' at 0.3. At 1.6 the retrieved chunk opens under it and the words '…within 30 days.' highlight — the 30 was already in what the search returned. It didn't invent it; it retrieved it. (Do not claim 'this is not a hallucination'.)",
       "on_screen_text": [
-        "Talking to the model",
-        "1. Token: a chunk of text the model reads",
-        "2. Context window: max tokens per request, output included",
-        "3. Prompt: the instructions and data you send",
-        "4. Temperature: controls randomness; 0 can still vary",
-        "5. Tool calling: model emits a call; app or API runs it"
+        "First guess: the model hallucinated.",
+        "But '30 days' was in the retrieved text.",
+        "It didn't invent it. It retrieved it."
       ],
-      "component": "FlowGraph",
+      "narration": "First guess: it hallucinated. But open the chunk the search handed over — thirty days is right there. The model didn't invent it. It retrieved it. RAG cuts hallucination, but bad retrieval brings it right back.",
+      "component": "Callout",
       "props": {
-        "nodes": [
-          {
-            "id": "n0",
-            "label": "Token",
-            "x": 0,
-            "y": 0.1
-          },
-          {
-            "id": "n1",
-            "label": "Context window",
-            "x": 0.9,
-            "y": 0.1
-          },
-          {
-            "id": "n2",
-            "label": "Prompt",
-            "x": 0,
-            "y": 0.5
-          },
-          {
-            "id": "n3",
-            "label": "Temperature",
-            "x": 0.9,
-            "y": 0.5,
-            "sublabel": "controls randomness; 0 can still vary"
-          },
-          {
-            "id": "n4",
-            "label": "Tool calling",
-            "x": 0.45,
-            "y": 0.9,
-            "sublabel": "model emits a call; app or API runs it"
-          }
-        ],
-        "edges": []
+        "text": "Hallucinated?",
+        "tone": "warning",
+        "label": "First guess",
+        "strike": {
+          "at": 0.8,
+          "correction": "It retrieved it.",
+          "detail": "Retrieved: \"…processed within 30 days. Card refunds:\""
+        },
+        "lineAt": [
+          1.5,
+          2.5
+        ]
       }
     },
     {
-      "id": "s3-data",
-      "duration_sec": 7,
-      "beat": "Group 2: finding the right data (items 6-10)",
+      "id": "s3-cut",
+      "duration_sec": 6.0,
+      "beat": "Why was it in there? The doc got chunked — split into retrievable pieces. The 5-line policy doc appears; at 1.0 dashed cut lines drop every 2 lines. At 2.6 the SIGNATURE beat: a cut falls between '…within 30 days.' and 'Card refunds:', and the broken piece lifts out alone: 'processed within 30 days.  Card refunds:'. The heading is now stuck to the wrong rule.",
       "on_screen_text": [
-        "Finding the right data",
-        "6. Chunking: split docs into retrievable pieces",
-        "7. Embedding: a vector of numbers for meaning",
-        "8. Cosine similarity: how closely two vectors align",
-        "9. Vector index: structure for fast similarity search",
-        "10. ANN search: approximate; trades recall for speed"
+        "Chunking: split docs into retrievable pieces",
+        "The splitter cut every 2 lines.",
+        "A heading got split from its rule."
       ],
+      "narration": "Why was it in there? The doc got chunked — split into pieces. The splitter cut every two lines, and one cut landed between a heading and its rule.",
+      "component": "ChunkCutter",
+      "props": {
+        "title": "refund-policy.md",
+        "lines": [
+          "Refund policy",
+          "Bank transfer refunds:",
+          "processed within 30 days.",
+          "Card refunds:",
+          "processed within 5 business days."
+        ],
+        "cuts": [
+          {
+            "after": 1,
+            "at": 1.0
+          },
+          {
+            "after": 3,
+            "at": 1.5
+          }
+        ],
+        "highlight": {
+          "lines": [
+            2,
+            3
+          ],
+          "at": 2.6,
+          "tone": "noMatch"
+        },
+        "lift": {
+          "lines": [
+            2,
+            3
+          ],
+          "at": 3.2,
+          "label": "processed within 30 days.\nCard refunds:"
+        },
+        "lineAt": [
+          1.0,
+          2.6
+        ]
+      }
+    },
+    {
+      "id": "s4-rank",
+      "duration_sec": 6.0,
+      "beat": "Three large cards = the three pieces of the every-2-lines split, with their real scores against the question. 0.917 turns red, #1, 'goes into the prompt'; the card refund rule sits last at 0.672.",
+      "on_screen_text": [
+        "Search ranks each piece by similarity",
+        "The broken piece scores highest"
+      ],
+      "narration": "The search scores every piece against the question. The broken one scores highest, so it goes into the prompt.",
+      "component": "ScoreCards",
+      "props": {
+        "title": "Q: How long do card refunds take?",
+        "note": "bge-small-en-v1.5 · one model, not a rule",
+        "valuesAt": 1.0,
+        "cards": [
+          {
+            "text": "processed within\n30 days.\nCard refunds:",
+            "value": "0.917"
+          },
+          {
+            "text": "Refund policy\nBank transfer\nrefunds:",
+            "value": "0.717"
+          },
+          {
+            "text": "processed within\n5 business days.",
+            "value": "0.672"
+          }
+        ],
+        "marks": [
+          {
+            "at": 2.2,
+            "card": 0,
+            "tone": "noMatch",
+            "rank": 1,
+            "tag": "goes into the prompt"
+          },
+          {
+            "at": 3.0,
+            "card": 1,
+            "tone": "pending",
+            "rank": 2
+          },
+          {
+            "at": 3.6,
+            "card": 2,
+            "tone": "pending",
+            "rank": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "s5-fix",
+      "duration_sec": 6.0,
+      "beat": "Same three-card layout, now split on headings, so the change reads at a glance: the whole card-refund rule is #1 at 0.886, green, 'bot answers: 5 business days'.",
+      "on_screen_text": [
+        "Fix: split on headings",
+        "Now the right piece ranks first"
+      ],
+      "narration": "Cut at the headings instead. The card rule stays whole, ranks first, and the bot can answer five business days.",
+      "component": "ScoreCards",
+      "props": {
+        "title": "Same question, new pieces",
+        "note": "bge-small-en-v1.5 · one model, not a rule",
+        "valuesAt": 1.0,
+        "cards": [
+          {
+            "text": "Card refunds:\nprocessed within\n5 business days.",
+            "value": "0.886"
+          },
+          {
+            "text": "Bank transfer\nrefunds: processed\nwithin 30 days.",
+            "value": "0.829"
+          },
+          {
+            "text": "Refund policy",
+            "value": "0.779"
+          }
+        ],
+        "marks": [
+          {
+            "at": 2.2,
+            "card": 0,
+            "tone": "match",
+            "rank": 1,
+            "tag": "bot: 5 business days"
+          },
+          {
+            "at": 3.0,
+            "card": 1,
+            "tone": "pending",
+            "rank": 2
+          },
+          {
+            "at": 3.6,
+            "card": 2,
+            "tone": "pending",
+            "rank": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6-lock",
+      "duration_sec": 4.0,
+      "beat": "A change runs through the eval to the expected answer and passes; a second change runs the same path, so the frame keeps moving.",
+      "on_screen_text": [
+        "Lock it with an eval",
+        "A repeatable test of the answer",
+        "It fails if the answer drifts"
+      ],
+      "narration": "Then lock it with an eval — a repeatable test that fails the moment that answer drifts again.",
       "component": "FlowGraph",
       "props": {
+        "reveal": false,
         "nodes": [
           {
-            "id": "n0",
-            "label": "Chunking",
-            "x": 0,
-            "y": 0.1
+            "id": "c",
+            "label": "Any change",
+            "x": 0.5,
+            "y": 0.14,
+            "icon": "chunks"
           },
           {
-            "id": "n1",
-            "label": "Embedding",
-            "x": 0.9,
-            "y": 0.3
-          },
-          {
-            "id": "n2",
-            "label": "Vector index",
-            "x": 0,
+            "id": "e",
+            "label": "Run the eval",
+            "sublabel": "card refund timing",
+            "x": 0.5,
             "y": 0.5,
-            "sublabel": "structure for fast similarity search"
+            "icon": "test"
           },
           {
-            "id": "n3",
-            "label": "ANN search",
-            "x": 0.9,
-            "y": 0.7,
-            "sublabel": "approximate; trades recall for speed"
-          },
-          {
-            "id": "n4",
-            "label": "Cosine similarity",
-            "x": 0.9,
-            "y": 0.9
+            "id": "a",
+            "label": "5 business days",
+            "sublabel": "expected answer",
+            "x": 0.5,
+            "y": 0.86,
+            "icon": "answer"
           }
         ],
         "edges": [
           {
-            "from": "n0",
-            "to": "n1",
-            "dots": 1
+            "from": "c",
+            "to": "e"
           },
           {
-            "from": "n1",
-            "to": "n2",
-            "dots": 1
+            "from": "e",
+            "to": "a"
+          }
+        ],
+        "steps": [
+          {
+            "at": 0.2,
+            "packet": {
+              "label": "change",
+              "path": [
+                "c",
+                "e",
+                "a"
+              ]
+            }
           },
           {
-            "from": "n2",
-            "to": "n3",
-            "dots": 1
+            "at": 1.7,
+            "tone": {
+              "a": "match"
+            }
+          },
+          {
+            "at": 2.1,
+            "packet": {
+              "label": "next change",
+              "path": [
+                "c",
+                "e",
+                "a"
+              ]
+            }
+          },
+          {
+            "at": 3.5,
+            "light": [
+              "a"
+            ]
+          }
+        ],
+        "badges": [
+          {
+            "target": "a",
+            "text": "PASS ✓",
+            "tone": "match",
+            "at": 1.7
           }
         ]
       }
     },
     {
-      "id": "s4-reliable",
-      "duration_sec": 7,
-      "beat": "Group 3: making answers reliable (items 11-15)",
+      "id": "s7-takeaway",
+      "duration_sec": 4.0,
+      "beat": "Takeaway. The line stamps centre at 0.3 over the moved-cut picture; the handle/watermark holds. Last frame is this card.",
       "on_screen_text": [
-        "Making answers reliable",
-        "11. RAG: retrieve relevant data, then generate",
-        "12. Fine-tuning: further train a model on your own data",
-        "13. Hallucination: output that is false or unsupported",
-        "14. Evals: repeatable tests of output quality",
-        "15. Guardrails: checks on inputs and outputs"
+        "Check the chunk before you blame the model.",
+        "Bad retrieval looks exactly like a bad model.",
+        "Save this for your next interview"
       ],
-      "component": "FlowGraph",
+      "narration": "Check the chunk before you blame the model. Bad retrieval looks exactly like a bad one. Save this for your next interview.",
+      "component": "EndCard",
       "props": {
-        "nodes": [
-          {
-            "id": "n0",
-            "label": "RAG",
-            "x": 0,
-            "y": 0.1
-          },
-          {
-            "id": "n1",
-            "label": "Fine-tuning",
-            "x": 0.9,
-            "y": 0.1
-          },
-          {
-            "id": "n2",
-            "label": "Hallucination",
-            "x": 0,
-            "y": 0.5,
-            "tone": "noMatch"
-          },
-          {
-            "id": "n3",
-            "label": "Evals",
-            "x": 0.9,
-            "y": 0.5,
-            "sublabel": "repeatable tests of output quality",
-            "tone": "active"
-          },
-          {
-            "id": "n4",
-            "label": "Guardrails",
-            "x": 0.45,
-            "y": 0.9,
-            "sublabel": "checks on inputs and outputs",
-            "tone": "match"
-          }
+        "headline": "Check the chunk before you blame the model.",
+        "cta": "Save this for your next interview",
+        "variant": "recap",
+        "steps": [
+          "CHUNKED WRONG",
+          "SPLIT ON HEADINGS",
+          "EVAL PASSED"
         ],
-        "edges": []
+        "markStep": {
+          "index": 2,
+          "tone": "match"
+        }
       }
     },
     {
-      "id": "s5-end",
-      "duration_sec": 3.5,
-      "beat": "One-line takeaway + save CTA",
+      "id": "s8-callback",
+      "duration_sec": 3.0,
+      "beat": "Road to 9 / Polish loop-back. The reel re-enters on the OPEN contradiction. startAt 0.8 (matching s1) pre-builds both cards by frame 0 so they snap back instantly — the viewer does not watch them draw. The red ≠ drops at 0.4 s of screen time, the cards hold on idle pulse. transition: cut skips the end-fade so the IG autoplay loop restarts mid-mystery on s1 — the open loop, not a second copy of the s5 fix. All values illustrative sample data.",
       "on_screen_text": [
-        "RAG answers depend on what you retrieve.",
-        "Save this for your next interview"
+        "The bot said: refunds take 30 days.",
+        "The docs say: 5 business days.",
+        "Same question. Wrong number."
       ],
-      "component": "EndCard",
+      "narration": "",
+      "component": "Comparison",
       "props": {
-        "headline": "RAG answers depend on what you retrieve.",
-        "cta": "Save this for your next interview"
+        "left": {
+          "title": "Bot says",
+          "subtitle": "Card refunds?",
+          "points": [],
+          "tone": "noMatch",
+          "tag": "illustrative",
+          "big": "30",
+          "unit": "days"
+        },
+        "right": {
+          "title": "Docs say",
+          "subtitle": "Card refunds?",
+          "points": [],
+          "tone": "match",
+          "tag": "illustrative",
+          "big": "5",
+          "unit": "business days"
+        },
+        "stamp": {
+          "text": "≠",
+          "at": 0.4,
+          "tone": "noMatch"
+        },
+        "idle": "pulse",
+        "startAt": 0.8,
+        "lineAt": [
+          0.0,
+          1.0
+        ],
+        "transition": "cut"
       }
     }
   ],
+  "needs_new_component": "ChunkCutter — required for s3-cut (the SIGNATURE VISUAL; cannot be approximated). Props: `lines: string[]` (each policy line as a row); `cuts: [{after: number, at: number}]` (animated dashed horizontal cut line drawn after line index `after` at scene time `at`, each with a swoosh); `highlight: {lines: number[], at: number, tone: SemanticState}` (colour-fills that contiguous line range); `lift: {lines: number[], at: number}` (at `at` s, the highlighted block separates from the rest with a vertical gap, scales 1.0→1.08, and shows its content concatenated as a single text label — this is the signature beat for s3-cut). For s4-rank / s5-fix (future v2 enhancement): add `chunks: [{lines, scoreLabel?, tone?}]` with `revealScores: {at}` (cosine-similarity score bars animate left of each chunk at `at`) and `liftTop: {at, destLabel}` (top-ranked chunk glides to a destination slot labelled destLabel). s3 uses: 5 policy lines, cuts after line 1 at 1.0 s and after line 3 at 1.5 s, highlight lines 2-3 (noMatch) at 2.6 s, lift at 3.2 s.",
   "code_blocks": [],
   "carousel": {
     "slides": [
       {
         "kind": "cover",
-        "title": "15 AI/LLM terms",
-        "subtitle": "for data engineers"
+        "title": "Why your RAG bot gave the wrong answer",
+        "subtitle": "The bot said 30 days. The docs say 5."
       },
       {
         "kind": "list",
-        "title": "Talking to the model",
+        "title": "The bug isn't the model",
         "lines": [
-          "Token: a chunk of text the model reads",
-          "Context window: max tokens per request, output included",
-          "Prompt: the instructions and data you send",
-          "Temperature: controls randomness; 0 can still vary",
-          "Tool calling: model emits a call; app or API runs it"
+          "It didn't invent the 30 — the search retrieved it",
+          "RAG reduces hallucination — bad retrieval brings it back",
+          "A splitter cut the doc every 2 lines",
+          "A heading got split from its rule",
+          "Bad retrieval looks exactly like a bad model"
+        ]
+      },
+      {
+        "kind": "list",
+        "title": "The fix",
+        "lines": [
+          "Split on structure (headings), not every N lines",
+          "Keep each rule under its heading",
+          "The right piece then ranks first (one embedding model, not a rule)",
+          "Or prepend context to each chunk (cut failed lookups ~49% in Anthropic's tests)",
+          "Add an eval that reruns on every index rebuild"
+        ]
+      },
+      {
+        "kind": "list",
+        "title": "Before anyone asks",
+        "lines": [
+          "Chunking: split docs into retrievable pieces",
+          "Embedding: a vector of numbers for meaning",
+          "Vector index: structure for fast similarity search"
         ],
         "start": 1
       },
       {
         "kind": "list",
-        "title": "Finding the right data",
+        "title": "Retrieve and build the prompt",
         "lines": [
-          "Chunking: split docs into retrievable pieces",
-          "Embedding: a vector of numbers for meaning",
+          "ANN search: approximate; trades recall for speed",
           "Cosine similarity: how closely two vectors align",
-          "Vector index: structure for fast similarity search",
-          "ANN search: approximate; trades recall for speed"
+          "Prompt: the instructions and data you send",
+          "Token: a chunk of text the model reads",
+          "Context window: max tokens per request, output included"
         ],
-        "start": 6
+        "start": 4
       },
       {
         "kind": "list",
-        "title": "Making answers reliable",
+        "title": "Generate and check",
+        "lines": [
+          "Temperature: controls randomness; 0 can still vary",
+          "Hallucination: output that is false or unsupported",
+          "Guardrails: checks on inputs and outputs",
+          "Evals: repeatable tests of output quality"
+        ],
+        "start": 9
+      },
+      {
+        "kind": "list",
+        "title": "The pattern + off this path",
         "lines": [
           "RAG: retrieve relevant data, then generate",
-          "Fine-tuning: further train a model on your own data",
-          "Hallucination: output that is false or unsupported",
-          "Evals: repeatable tests of output quality",
-          "Guardrails: checks on inputs and outputs"
+          "Tool calling: model emits a call; app or API runs it",
+          "Fine-tuning: further train a model on your own data"
         ],
-        "start": 11
+        "start": 13
       },
       {
         "kind": "takeaway",
-        "title": "RAG answers depend on what you retrieve.",
+        "title": "Check the chunk before you blame the model.",
         "subtitle": "Save this for your next interview"
       }
     ],
     "urls": [
-      "https://media.queryunstuck.in/qu-004/carousel/slide-01.jpg",
-      "https://media.queryunstuck.in/qu-004/carousel/slide-02.jpg",
-      "https://media.queryunstuck.in/qu-004/carousel/slide-03.jpg",
-      "https://media.queryunstuck.in/qu-004/carousel/slide-04.jpg",
-      "https://media.queryunstuck.in/qu-004/carousel/slide-05.jpg"
+      "https://media.queryunstuck.in/qu-004/carousel-v11/slide-01.jpg",
+      "https://media.queryunstuck.in/qu-004/carousel-v11/slide-02.jpg",
+      "https://media.queryunstuck.in/qu-004/carousel-v11/slide-03.jpg",
+      "https://media.queryunstuck.in/qu-004/carousel-v11/slide-04.jpg",
+      "https://media.queryunstuck.in/qu-004/carousel-v11/slide-05.jpg",
+      "https://media.queryunstuck.in/qu-004/carousel-v11/slide-06.jpg",
+      "https://media.queryunstuck.in/qu-004/carousel-v11/slide-07.jpg",
+      "https://media.queryunstuck.in/qu-004/carousel-v11/slide-08.jpg"
     ]
   },
   "music": {
-    "bed": "drift",
-    "gain_db": -11,
+    "bed": "pulse",
+    "gain_db": -12,
     "duck_db": 4,
-    "sync": true,
-    "rationale": "Concept list with ~45 cues/min after sync: dense, so a soft drumless ambient bed. Drift (60 BPM) keeps 28 s with no stretch and places node pops on an even 0.5 s grid; rain's noise and study's arpeggios compete more with pops. Just audible at -11 dB.",
+    "sync": false,
+    "rationale": "Fast RAG-path list (118 cues/min) following one question: pulse is a drumless 120 BPM pluck ostinato, steady like a pipeline and energetic without fighting the SFX. sync off so the ≠ stamp, scene cuts (s4 11.0, s5 15.4) and spotlights stay at their authored times. -12 dB for density.",
     "track": "pieces/qu-004.wav"
   },
   "render": {
-    "reel_url": "https://media.queryunstuck.in/qu-004/reel.mp4",
-    "duration_sec": 28.011,
+    "reel_url": "https://media.queryunstuck.in/qu-004/reel-v12.mp4",
+    "duration_sec": 38.1,
     "srt_path": "captions.srt"
   },
   "thumbnail": {
     "frame": 45,
-    "url": "https://media.queryunstuck.in/qu-004/thumbnail.png"
+    "url": "https://media.queryunstuck.in/qu-004/cover-v11.jpg",
+    "options": [
+      {
+        "text": "Bot said 30 days. Docs say 5.",
+        "accent": "30 days",
+        "badge": "DEBUG THIS",
+        "frame_sec": 0,
+        "focus": 0.45,
+        "why": "Angle A hook: two numbers that plainly disagree, no vocabulary needed. Frame 0 is the cover (chat bubble over the policy doc)."
+      },
+      {
+        "text": "Blame the model? Check the chunk.",
+        "accent": "the chunk",
+        "badge": "RAG DEBUG",
+        "frame_sec": 32,
+        "focus": 0.5,
+        "why": "Takeaway-led alt: names the fix (data prep, not the model)."
+      }
+    ],
+    "cover_url": "https://media.queryunstuck.in/qu-004/cover-v11.jpg"
+  },
+  "viewer": {
+    "final": {
+      "at": "2026-12-27T06:59:14+05:30",
+      "verdict": "PASS",
+      "overall": 7.8,
+      "hook": 7.7,
+      "pacing": 7.0,
+      "novelty": 7.3,
+      "clarity": 8.0,
+      "payoff": 8.0,
+      "shareability": 7.0,
+      "visual": 7.7,
+      "catchiness": 7.7,
+      "would_finish": "3/3",
+      "longest_static_sec": 2.2,
+      "drop_offs": [
+        "00:27-00:31 s6-lock still has a band of empty navy above the first flow node; frame reads a little lower-weighted before the takeaway (Polish, not a gate)",
+        "00:00-00:04 s1 dead middle band between the title and the two 30/5 cards (Polish)",
+        "no voice track: the reel is read, not watched"
+      ]
+    }
   }
 }

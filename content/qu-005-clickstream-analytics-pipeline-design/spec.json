@@ -1,0 +1,6691 @@
+{
+  "id": "qu-005",
+  "slug": "clickstream-analytics-pipeline-design",
+  "title": "Designing a Clickstream Analytics Pipeline, End to End",
+  "format": "longform",
+  "pillar": "data-system-design",
+  "status": "storyboarded",
+  "audience_level": "intermediate",
+  "hook": "Your dashboard says 4 clicks. There were 3.",
+  "hook_options": [
+    "Your dashboard says 4 clicks. There were 3.",
+    "17:40 late by the clock. 2:40 in event time.",
+    "9 rows. 6 problems. One pipeline fixes them."
+  ],
+  "target_duration_sec": 540,
+  "scheduled_for": "2026-10-24T11:00:00+05:30",
+  "history": [
+    {
+      "at": "2026-10-17T10:00:00+05:30",
+      "agent": "content-strategist",
+      "action": "created idea",
+      "note": "No analytics reports exist yet (analytics/ is empty); planned from backlog/topics.yaml only. Topic 'Designing a clickstream analytics pipeline' (data-system-design, longform). Chosen over 'Data Engineering was HARD until I learned these 20 concepts' because the rule is to bundle 4-6 reel-sized concepts. Planned chapters (each cuttable into a reel later, all existing backlog topics left unused for future reels): 1) Kafka topics, partitions and consumer groups; 2) Batch vs streaming; 3) Late-arriving data and watermarks; 4) Idempotent pipelines; 5) Medallion architecture (bronze/silver/gold); 6) Partition pruning. Uses FlowGraph, PartitionGrid, Timeline, Comparison. Sat longform slot."
+    },
+    {
+      "at": "2026-10-17T12:00:00+05:30",
+      "agent": "researcher",
+      "action": "researched",
+      "note": "research.md 559 words. Runnable SQL (DuckDB 1.5.6): ON CONFLICT dedupe (tested), ROW_NUMBER dedupe, bronze/silver/gold GROUP BY, COPY PARTITION_BY + filtered query. Conceptual only: Kafka partitions/consumer groups, batch vs streaming, watermark behaviour. Iceberg partitioning page unreadable via fetch so cut; Flink cut."
+    },
+    {
+      "at": "2026-10-17T14:00:00+05:30",
+      "agent": "scriptwriter",
+      "action": "scripted",
+      "note": "script.md + 42 scenes (940s, 1868 narration words) across cold open, intro, 6 chapters, recap, CTA to queryunstuck.in (no newsletter promise). Each chapter opens with its own hook and ends with a takeaway so it can be cut into a reel. 8 DuckDB SQL blocks on the shared 9-row events table; block 2 (watermark arithmetic) is labelled illustration, not engine behaviour; block 7 (partition filter) is needs_manual_check because pruning only happens on partitioned storage, the in-memory run just proves the query. No COPY/PARTITION_BY (writes files). Batch vs streaming kept to definitions, event time and replayable sources; no latency/cost claims. Iceberg, Flink, throughput numbers and company usage left out."
+    },
+    {
+      "at": "2026-10-17T15:00:20+05:30",
+      "agent": "fact-checker",
+      "action": "fact-check FAIL",
+      "note": "VERDICT: FAIL. 8/8 DuckDB blocks verified (block 7 needs_manual_check correct; no block writes files). Watermark: script correct (2m40s behind max event time 09:06:40: 10-min guaranteed, 2-min best effort); research.md section 3 erratum noted. 9 required fixes: s01 append-only framing; s12 Spark-scope; s19 watermark sentence wrong for 2-min case; s21 'will run twice/retries guarantee'; s24 key-based dedupe scoped to DuckDB (BigQuery keys unenforced); s25 exactly-once scoped to Spark; s26 dropDuplicates with watermark must include event_time or use dropDuplicatesWithinWatermark; s38 'Nothing skipped' -> 'No partition skipped'; s40 recap says gold partitioned, chapter 6 partitions silver. Status left scripted."
+    },
+    {
+      "at": "2026-10-17T15:03:21+05:30",
+      "agent": "scriptwriter",
+      "action": "fixed fact-check failures (loop 1)",
+      "note": "Applied all 9 required fixes (s01 append-only framing, s12 Spark scope, s19 watermark sentence, s21 'assume runs twice', s24 DuckDB enforced key, s25 Spark exactly-once scope, s26 dedupe on event_id + event_time / dropDuplicatesWithinWatermark, s38 'No partition skipped', s40 silver partitioned by event_date) plus optional s00, s14, s35 wording and ORDER BY ingest_time in block 3 (output unchanged: 8 | 8). Mirrored in script.md. sources[] and verified flags untouched. Total 943 s."
+    },
+    {
+      "at": "2026-10-17T15:04:18+05:30",
+      "agent": "fact-checker",
+      "action": "fact-check FAIL (loop 2)",
+      "note": "VERDICT: FAIL. All 9 loop-1 fixes confirmed (spec + script.md); research.md watermark erratum confirmed fixed. Re-ran snippets: 8/8 verified incl. changed block 3 (8|8); block 7 needs_manual_check retained; no disk writes; on-screen numbers unchanged at 943 s. New s25/s26/s00/s14 wording supported (dropDuplicatesWithinWatermark is on the cited Spark APIs page). One blocking issue: s35 'Partition pruning isn't automatic' contradicts DuckDB/BigQuery docs (pruning is automatic given a qualifying filter). Fix: on-screen 'Pruning needs a filter on the partition column.' / 'Miss it, and no partition is skipped.'; narration 'Partition pruning only kicks in when your query filters on the partition column.' Status left scripted."
+    },
+    {
+      "at": "2026-10-17T15:05:24+05:30",
+      "agent": "scriptwriter",
+      "action": "fixed fact-check failure (loop 2)",
+      "note": "s35 hook reworded so it no longer implies pruning isn't automatic: on-screen 'Pruning needs a filter on the partition column.' / 'Miss it, and no partition is skipped.'; narration 'Partition pruning only kicks in when your query filters on the partition column.' Duration kept at 10 s; nothing else changed. Mirrored in script.md."
+    },
+    {
+      "at": "2026-10-17T15:06:07+05:30",
+      "agent": "fact-checker",
+      "action": "fact-checked (PASS, loop 3)",
+      "note": "VERDICT: PASS after 2 fix loops. s35 loop-2 fix confirmed in spec.json and script.md; diff vs original scripted spec shows only the loop-1/loop-2 fixes, duration tweaks (943 s) and block 3 ORDER BY. Re-ran snippets: 8/8 OK and verified; block 7 needs_manual_check retained (in-memory table cannot show pruning); no disk writes; on-screen numbers match outputs. Watermark ruling: script correct (2m40s behind 09:06:40: 10-min guaranteed, 2-min best effort); research.md corrected. Non-blocking: don't present bytes-scanned bar as measured; don't reintroduce removed wording in copy."
+    },
+    {
+      "at": "2026-10-21T13:00:54+05:30",
+      "agent": "visual-director",
+      "action": "storyboarded",
+      "note": "All 42 scenes given component + props; shared 9-row events table, numbers match verified blocks. s26 Spark dedupe shown as Callout (no unverified code). s37 FlowGraph shows skipped partitions, no bytes-scanned bar."
+    },
+    {
+      "at": "2026-10-21T13:14:25+05:30",
+      "agent": "visual-director",
+      "action": "storyboard revision",
+      "note": "s36: removed unverified filler rows (only e1-e8 move into 10-19). s40: ListCard overlapped watermark and overflowed with a title, so switched to Timeline of the 6 recap lines (no overlap). Takeaway callout text capitalised."
+    },
+    {
+      "at": "2026-10-21T13:15:49+05:30",
+      "agent": "composer",
+      "action": "scored",
+      "note": "Scored: drift bed, 60 BPM, gain -13 dB, duck 4 dB, sync on. 193 cues / 15.72 min = 12.3 cues/min (sparse) but narration-led longform, so a quiet drumless ambient bed was chosen over pulse beds. Compared study/calm/drift/rain/night/focus/flow: calm stretched 3 scenes (+37.9 s); drift and rain keep all 42 scene lengths unchanged (total 943 s), with only pop/tick/sparkle off-beat; drift picked over rain so no rain noise sits under voice-over. Track pieces/qu-005.wav rendered at 943.000 s, resolving at 940 s. Status unchanged."
+    },
+    {
+      "at": "2026-10-21T13:38:24+05:30",
+      "agent": "renderer",
+      "action": "rendered",
+      "note": "Landscape longform (1920x1080 30fps, 943s, 28290 frames). Render time: 13 min 36 sec. File: 81.4 MB. Music: drift bed (943.000s, -13 dB, sync). H.264 + AAC. Audio: peak -10.5 dB, mean -32.6 dB. Captions: 70 cues, 120 lines verified. Thumbnail frame 60 (2s cold-open hook, title fully drawn). All files uploaded to R2."
+    },
+    {
+      "at": "2026-10-21T13:45:55+05:30",
+      "agent": "qa-reviewer",
+      "action": "qa-failed",
+      "note": "QA FAIL (3 blockers). s05 and s36: PartitionGrid start state stacks all events inside a labelled partition (user 102 / 10-17) for ~4 s, showing wrong placement. s25: sink -> source 'replay' arrow unsupported by sources. Everything else passed: 120/120 on-screen lines exact, captions 70 cues in order and public = local, numbers match factcheck, other FlowGraph arrows supported, audio peak -10.5 dBFS with steady bed, public video size = local. Minor issues in qa.md. Status stays rendered."
+    },
+    {
+      "at": "2026-10-21T13:46:57+05:30",
+      "agent": "visual-director",
+      "action": "storyboard revision (QA loop 1)",
+      "note": "s04/s05/s36 items appear directly in their partition (from=to); s25 replay edge removed; s33 gold 'rebuilt' label removed; code panel titles set to 'DuckDB SQL'."
+    },
+    {
+      "at": "2026-10-21T14:00:58+05:30",
+      "agent": "renderer",
+      "action": "rendered (QA loop 1)",
+      "note": "Longform landscape (1920x1080 30fps, 943s, 28290 frames). Render time: 30 min. File: 78 MB local, 81.4 MB uploaded. Music: drift bed (943.000s, -13 dB, sync). H.264 + AAC. Audio: peak -10.5 dB, mean -32.6 dB. Captions: 70 cues, 120 lines verified. Thumbnail frame 60 (title fully drawn). All files uploaded to R2."
+    },
+    {
+      "at": "2026-10-21T14:04:53+05:30",
+      "agent": "renderer",
+      "action": "re-uploaded corrected render (QA loop 1)",
+      "note": "Correction: the previous entry verified and uploaded the 13:30 file, which was rendered before the loop-1 fixes. The post-fix render (started 13:49, finished 14:03) is now uploaded: 943.0 s, 80,501,306 bytes, peak -10.5 dB, mean -32.6 dB. Checked frames: s05 starts with events in their correct partitions; s25 shows source -> Spark job -> sink with no replay arrow. Thumbnail (frame 60) and captions (70 cues, 120/120 lines) were regenerated and re-uploaded; public sizes match local."
+    },
+    {
+      "at": "2026-10-21T14:06:54+05:30",
+      "agent": "qa-reviewer",
+      "action": "qa-passed",
+      "note": "QA loop 2 PASS on the 14:03 render (80,501,306 bytes = public, 943.0 s). Loop-1 blockers fixed: s05 and s36 PartitionGrid items now start in their own partitions, s25 replay arrow removed (source -> job -> sink). Regression pass clean: 120/120 on-screen lines, 70 captions in order (public = local), numbers match factcheck, all FlowGraph arrows supported, title zones no longer collide, audio peak -10.5 dBFS with steady bed. Minor only: s25 short edges crowd read/write labels, s37 stacked nodes tight, small code/table text. See qa.md."
+    },
+    {
+      "at": "2026-10-21T14:08:00+05:30",
+      "agent": "copywriter",
+      "action": "copy-ready",
+      "note": "youtube.md (3 titles, 8 chapters from landscape timeline, sources) and optional promo caption.md written; wording matches fact-checked on-screen lines. Newsletter/Discord links are TBD placeholders in brand.json."
+    },
+    {
+      "at": "2026-10-21T14:08:46+05:30",
+      "agent": "orchestrator",
+      "action": "in-review",
+      "note": "youtube.md: removed the TBD newsletter/Discord placeholder lines (no links yet). Opening PR content/qu-005."
+    },
+    {
+      "at": "2026-10-22T01:09:21+05:30",
+      "agent": "audience-panel",
+      "action": "viewer-final",
+      "note": "Final watch of the 943 s longform (contact sheets fps=1/3, hook and chapter frames). VIEWER: FAIL: mean overall 3.3, hook 4.0, 0/3 would finish; longest still 26.4 s vs 5 s limit, 10.9 events/min vs 20; no voice. Top fixes: voice track, open on the 4-vs-3 clicks stakes, kill held stills, pause-and-guess interview beats, cut to about 10 min. Status unchanged."
+    },
+    {
+      "at": "2026-10-22T01:46:01+05:30",
+      "agent": "creative-director",
+      "action": "concept-v2",
+      "note": "creative.md: v2 concept and rework plan after VIEWER: FAIL. Hook 'Your dashboard says 4 clicks. There were 3.' on the 9-row table at frame 0; 6 problems, one per chapter, each chapter a different shape (myth-bust, race, failure replay, guess-the-output, build-it-live, debug-this) + lightning round; 15:43 -> 9:00, 46 scenes, no-voice pacing. Signature: TimeAxis 17:40 -> 2:40. 11 NEW LINES for fact-check; capabilities Q5-1..Q5-7 plus reuse of qu-001..004 specs. Status unchanged."
+    },
+    {
+      "at": "2026-10-22T01:53:51+05:30",
+      "agent": "scriptwriter",
+      "action": "scripted",
+      "note": "v2 script per creative.md: hook rank 1 'Your dashboard says 4 clicks. There were 3.'; 46 scenes (v01-v46), 540 s (9:00), 9 chapters with the creative's shapes and timings; badge 'ONE TABLE'. scenes[] replaced (component/props left for the visual-director); narration kept for every scene; 8 code_blocks unchanged (linked: v14->1, v19->2, v22/v23->3, v27->4, v29->5, v30->6, v36->7; block 0 backs the table rows on v01/v03/boards). Wording deviations from creative.md, all for length (60-char limit) or scoping: v13 split into two lines; v16 'ask how fresh first' instead of 'freshness picks the mode' (loop-1 heuristic fix); v20 line 2 scoped 'Spark: lateness in event time, not wall-clock delay'; v25 line 2 drops '(with watermark)' into a chip; v46 headline split over two lines. Lightning-round guesses use options 'true · false'. Earlier render/thumbnail/music/viewer fields are v1 and stale. v1 script kept under '## v1 (superseded)' in script.md."
+    },
+    {
+      "at": "2026-10-22T11:02:32+05:30",
+      "agent": "fact-checker",
+      "action": "fact-check-v2",
+      "note": "v2 script (46 scenes, 540 s) checked; factcheck.md rewritten for v2, v1 kept under '## v1 (superseded)'. VERDICT: FAIL. All 8 code blocks re-run (DuckDB 1.5.6), all match, verified true (block 7 needs_manual_check). Watermark arithmetic, v13 buckets, v22/v31 counts and v43-v44 'only' all confirmed against sources. Required: (1) v03 tag 6 'grows every day' -> 'not partitioned yet' (table holds one date); (2) v21 -> '✓ Spark: watermark = max event time − threshold' (rule 7); (3) v45 pipeline: remove the event_id-keyed sink in front of bronze (it would make bronze 8 rows, contradicting click 4); silver sublabel 'deduped on event_id, by event_date'. Added source: BigQuery querying-partitioned-tables. Status stays scripted."
+    },
+    {
+      "at": "2026-10-22T11:03:15+05:30",
+      "agent": "orchestrator",
+      "action": "fact-check fixes applied (v2 pass 1)",
+      "note": "Applied factcheck.md v2 rewordings verbatim: v03 tag 6 'not partitioned yet'; v21 'Spark: watermark = …' + narration; v45 flow Kafka → stream → bronze → silver → gold → tile with new sublabels and narration. Optional tag 3 'arrives 17 min 40 s late' taken. v20 beat now carries the no-drop constraint for the visual-director/QA. Status stays scripted until pass 2."
+    },
+    {
+      "at": "2026-10-22T11:04:27+05:30",
+      "agent": "fact-checker",
+      "action": "fact-check-v2-pass2",
+      "note": "Pass 2 VERDICT: FAIL. Pass 1 fixes verified in both files (v03 tags 3 and 6, v21, v45). on_screen_text and narration identical in spec.json and script.md for all 46 scenes; all 8 code blocks re-run and match. Remaining: (1) v34 narration was changed without a request and is missing a verb ('Silver not partitioned yet, ...') -> 'Debug this. Silver isn't partitioned yet, so this query reads every day. It filters on user_id. Which filter lets the engine skip days? Pause. The one on event_date.' in both files; (2) the v20 beat FACT-CHECK CONSTRAINT is in spec.json but missing from script.md. Status stays scripted."
+    },
+    {
+      "at": "2026-10-22T11:05:17+05:30",
+      "agent": "fact-checker",
+      "action": "fact-checked",
+      "note": "v2 pass 3 VERDICT: PASS. v34 narration and v20 script.md beat fixed; spec.json and script.md v2 identical on on_screen_text, narration and beat for all 46 scenes; no other changes since pass 2; all 8 code blocks re-run and match. Constraint for visual-director/QA: in the 2-min case event 6 is 'best effort', never shown dropped or struck."
+    },
+    {
+      "at": "2026-10-22T18:47:44+05:30",
+      "agent": "visual-director",
+      "action": "storyboarded-v2",
+      "note": "All 46 scenes have component + props (FromSpecLandscape). Badge ONE TABLE + counter n/6, persistent clicks tile (4 -> 3 at v30 flip), GuessTimer/guess on every interview beat, TimeAxis v02/v12/v13/v17/v18/v20 (v20 range 08:55-09:22, watermark 08:56:40 and 09:04:40, event 6 never struck), problem board on v03/v09/v16/v21/v26/v33/v38, EndCard series. engagement_stats: 45.7 events/min, max same-in-a-row 2, longest storyboard gap 8.0 s (v46 EndCard), otherwise <= 6.5 s. Music block untouched (composer to re-score)."
+    },
+    {
+      "at": "2026-10-22T18:53:42+05:30",
+      "agent": "composer",
+      "action": "v2 re-score: new bed steady (120 BPM), sync off; status unchanged (storyboarded)",
+      "note": "v2 re-score: new bed steady (gen_music.py; original synthesis, A minor/C major, 120 BPM, 128 s seamless loop in 4 sections pulse/broken chords/breath/countermelody, no drums, phone_share 0.84), gain -10 (no voice, was -13), duck 4, sync off. 458 cues / 570 s = 48 cues/min. Total 570 s (was 564 with sync). Stretched: v15 13->19.5, v24 16->24, v25 17->25.5 (already stretched before) and v28 14->21 (NEW: the 0.5 s grid had spaced its reveal swooshes; unsynced they fall ~0.3 s apart). Longest gaps: 10.6 s v28 (stretch hold), 8.0 s v46, 6.5 s v24, 5.5 s v19/v13. Visual-director: re-time v28 (reveal 'steps' or space reveal/packet hops >= 0.45 s), set v15/v24/v25 duration_sec to cover their authored steps (15.0/17.5/21.0 s) and space intro swooshes; optional: v17 countdown ticks at x.3 s, shift by 0.2 s to land on beats."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "Topics are partitioned across brokers; same key goes to same partition; consumers read a topic-partition in written order (ordering is per partition)",
+      "url": "https://kafka.apache.org/43/getting-started/introduction/",
+      "type": "primary",
+      "accessed": "2026-10-17"
+    },
+    {
+      "claim": "Each partition is consumed by exactly one consumer within a subscribing consumer group; consumer position is one offset per partition",
+      "url": "https://kafka.apache.org/43/design/design/",
+      "type": "primary",
+      "accessed": "2026-10-17"
+    },
+    {
+      "claim": "Kafka idempotent producer: broker dedupes resends using producer ID and sequence number",
+      "url": "https://kafka.apache.org/43/design/design/",
+      "type": "primary",
+      "accessed": "2026-10-17"
+    },
+    {
+      "claim": "Event time is the time embedded in the data; Structured Streaming end-to-end exactly-once needs replayable sources (offsets, checkpoints) and idempotent sinks",
+      "url": "https://spark.apache.org/docs/latest/streaming/getting-started.html",
+      "type": "primary",
+      "accessed": "2026-10-17"
+    },
+    {
+      "claim": "Watermark = max event time seen minus late threshold; data under the threshold is never dropped (strict), later data best effort; dropDuplicates with watermark",
+      "url": "https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html",
+      "type": "primary",
+      "accessed": "2026-10-17"
+    },
+    {
+      "claim": "Bronze = raw unvalidated data; silver = cleaned, validated, deduplicated; gold = aggregated data for analytics and reporting",
+      "url": "https://docs.databricks.com/aws/en/lakehouse/medallion",
+      "type": "primary",
+      "accessed": "2026-10-17"
+    },
+    {
+      "claim": "BigQuery partition pruning: a qualifying filter on the partitioning column scans matching partitions and skips the rest, reducing bytes processed",
+      "url": "https://docs.cloud.google.com/bigquery/docs/partitioned-tables",
+      "type": "primary",
+      "accessed": "2026-10-17"
+    },
+    {
+      "claim": "DuckDB pushes filters on Hive partition keys down into files (pruning)",
+      "url": "https://duckdb.org/docs/current/data/partitioning/hive_partitioning.html",
+      "type": "primary",
+      "accessed": "2026-10-17"
+    },
+    {
+      "claim": "DuckDB INSERT ... ON CONFLICT DO NOTHING/DO UPDATE requires UNIQUE or PRIMARY KEY constraint",
+      "url": "https://duckdb.org/docs/current/sql/statements/insert.html",
+      "type": "primary",
+      "accessed": "2026-10-17"
+    },
+    {
+      "claim": "BigQuery prunes only with a filter on the partitioning column (constant expression); dynamic values or OR with other columns prevent pruning; pruned partitions are not counted in bytes scanned",
+      "url": "https://docs.cloud.google.com/bigquery/docs/querying-partitioned-tables",
+      "type": "primary",
+      "accessed": "2026-10-22"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "v01-four-clicks",
+      "chapter": "Cold open: 4 clicks, there were 3",
+      "duration_sec": 10,
+      "beat": "Frame 0: the 9-row events table in arrival order (block 0) on the left, a dashboard tile 'clicks' reading 4 on the right, the title and the badge 'ONE TABLE' already drawn. 0.3/0.6/0.9/1.2 s: the click rows (event 3, event 4, the event 3 copy, event 7) light one by one with count chips 1-4 (tick each). 3.0 s: guess bar 'Which click is counted twice?' [event 3 · event 4 · event 7], 3 s ring. 6.2 s: stamp on 'event 3'. 6.5 s: both event 3 rows tagged 'same event, 44 s apart', the copy struck (noMatch). 8.0 s: tile note 'event 3 counted twice'. Idle pulse to the end. No answer text before 6.2 s.",
+      "on_screen_text": [
+        "Your dashboard says 4 clicks. There were 3.",
+        "Which click is counted twice?",
+        "event 3 · event 4 · event 7"
+      ],
+      "narration": "Your dashboard says four clicks. There were three. Pause: which click is counted twice? Event 3. Same event, arriving twice, 44 seconds apart.",
+      "component": "RowHighlight",
+      "props": {
+        "badge": "ONE TABLE",
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4
+            },
+            {
+              "at": 8.0,
+              "value": 4,
+              "note": "event 3 counted twice"
+            }
+          ]
+        },
+        "guess": {
+          "at": 3.0,
+          "seconds": 3,
+          "prompt": "Which click is counted twice?",
+          "options": [
+            "event 3",
+            "event 4",
+            "event 7"
+          ]
+        },
+        "stamp": [
+          {
+            "at": 6.2,
+            "option": 0,
+            "text": "✓",
+            "tone": "match"
+          },
+          {
+            "at": 6.5,
+            "option": 1,
+            "strike": true
+          },
+          {
+            "at": 6.8,
+            "option": 2,
+            "strike": true
+          }
+        ],
+        "title": "events",
+        "columns": [
+          "event_id",
+          "user_id",
+          "event_type",
+          "event_at",
+          "arrived_at"
+        ],
+        "rows": [
+          [
+            1,
+            101,
+            "page_view",
+            "09:00:05",
+            "09:00:06"
+          ],
+          [
+            2,
+            102,
+            "page_view",
+            "09:01:10",
+            "09:01:11"
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            "09:02:01"
+          ],
+          [
+            4,
+            101,
+            "click",
+            "09:02:30",
+            "09:02:31"
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            "09:02:45"
+          ],
+          [
+            5,
+            103,
+            "page_view",
+            "09:03:15",
+            "09:03:16"
+          ],
+          [
+            7,
+            103,
+            "click",
+            "09:05:20",
+            "09:05:21"
+          ],
+          [
+            8,
+            102,
+            "purchase",
+            "09:06:40",
+            "09:06:41"
+          ],
+          [
+            6,
+            101,
+            "purchase",
+            "09:04:00",
+            "09:21:40"
+          ]
+        ],
+        "idle": "pulse",
+        "steps": [
+          {
+            "at": 0.3,
+            "rows": [
+              2
+            ],
+            "state": "active",
+            "label": "click 1"
+          },
+          {
+            "at": 0.6,
+            "rows": [
+              3
+            ],
+            "state": "active",
+            "label": "click 2"
+          },
+          {
+            "at": 0.9,
+            "rows": [
+              4
+            ],
+            "state": "active",
+            "label": "click 3"
+          },
+          {
+            "at": 1.2,
+            "rows": [
+              6
+            ],
+            "state": "active",
+            "label": "click 4"
+          },
+          {
+            "at": 6.5,
+            "rows": [
+              2,
+              4
+            ],
+            "state": "active",
+            "label": "same event, 44 s apart",
+            "tags": [
+              {
+                "id": "dup",
+                "row": 4,
+                "text": "same event, 44 s apart",
+                "tone": "warning"
+              }
+            ]
+          },
+          {
+            "at": 7.2,
+            "rows": [
+              4
+            ],
+            "state": "noMatch"
+          }
+        ]
+      }
+    },
+    {
+      "id": "v02-two-clocks",
+      "chapter": "Cold open: 4 clicks, there were 3",
+      "duration_sec": 9,
+      "beat": "TimeAxis 09:00 → 09:22 with two lanes: 'event_time: when it happened' and 'ingest_time: when it reached us'. The 9 markers drop on both lanes in pairs, one pair every 0.3 s (pop, rising notes); the 1 s gaps draw as tiny spans. 5.0 s: event 6's span draws 09:04:00 → 09:21:40 and its label counts up to '17 min 40 s' (computed). 7.0 s: badge on event 6 'counted? dropped? wrong minute?'.",
+      "on_screen_text": [
+        "And one purchase arrives 17 min 40 s late."
+      ],
+      "narration": "Every row has two clocks: when it happened, and when it reached us. And one purchase arrives seventeen minutes forty seconds late.",
+      "component": "TimeAxis",
+      "props": {
+        "badge": "ONE TABLE",
+        "guess": null,
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            }
+          ]
+        },
+        "range": {
+          "from": "09:00:00",
+          "to": "09:22:00"
+        },
+        "lanes": [
+          {
+            "id": "event",
+            "label": "event_time: when it happened"
+          },
+          {
+            "id": "ingest",
+            "label": "ingest_time: when it reached us"
+          }
+        ],
+        "markers": [
+          {
+            "id": "ev0",
+            "t": "09:00:05",
+            "lane": "event",
+            "label": "1",
+            "arrive": "09:00:06"
+          },
+          {
+            "id": "in0",
+            "t": "09:00:06",
+            "lane": "ingest",
+            "label": "1",
+            "arrive": "09:00:06"
+          },
+          {
+            "id": "ev1",
+            "t": "09:01:10",
+            "lane": "event",
+            "label": "2",
+            "arrive": "09:01:11"
+          },
+          {
+            "id": "in1",
+            "t": "09:01:11",
+            "lane": "ingest",
+            "label": "2",
+            "arrive": "09:01:11"
+          },
+          {
+            "id": "ev2",
+            "t": "09:02:00",
+            "lane": "event",
+            "label": "3",
+            "arrive": "09:02:01"
+          },
+          {
+            "id": "in2",
+            "t": "09:02:01",
+            "lane": "ingest",
+            "label": "3",
+            "arrive": "09:02:01"
+          },
+          {
+            "id": "ev3",
+            "t": "09:02:30",
+            "lane": "event",
+            "label": "4",
+            "arrive": "09:02:31"
+          },
+          {
+            "id": "in3",
+            "t": "09:02:31",
+            "lane": "ingest",
+            "label": "4",
+            "arrive": "09:02:31"
+          },
+          {
+            "id": "ev4",
+            "t": "09:02:00",
+            "lane": "event",
+            "label": "",
+            "arrive": "09:02:45"
+          },
+          {
+            "id": "in4",
+            "t": "09:02:45",
+            "lane": "ingest",
+            "label": "3",
+            "arrive": "09:02:45"
+          },
+          {
+            "id": "ev5",
+            "t": "09:03:15",
+            "lane": "event",
+            "label": "5",
+            "arrive": "09:03:16"
+          },
+          {
+            "id": "in5",
+            "t": "09:03:16",
+            "lane": "ingest",
+            "label": "5",
+            "arrive": "09:03:16"
+          },
+          {
+            "id": "ev6",
+            "t": "09:05:20",
+            "lane": "event",
+            "label": "7",
+            "arrive": "09:05:21"
+          },
+          {
+            "id": "in6",
+            "t": "09:05:21",
+            "lane": "ingest",
+            "label": "7",
+            "arrive": "09:05:21"
+          },
+          {
+            "id": "ev7",
+            "t": "09:06:40",
+            "lane": "event",
+            "label": "8",
+            "arrive": "09:06:41"
+          },
+          {
+            "id": "in7",
+            "t": "09:06:41",
+            "lane": "ingest",
+            "label": "8",
+            "arrive": "09:06:41"
+          },
+          {
+            "id": "ev8",
+            "t": "09:04:00",
+            "lane": "event",
+            "label": "6",
+            "arrive": "09:21:40"
+          },
+          {
+            "id": "in8",
+            "t": "09:21:40",
+            "lane": "ingest",
+            "label": "6",
+            "arrive": "09:21:40"
+          }
+        ],
+        "clock": {
+          "from": "09:00:00",
+          "to": "09:22:00",
+          "start": 0.4,
+          "end": 5.4,
+          "mode": "chip"
+        },
+        "spans": [
+          {
+            "id": "late",
+            "lane": "ingest",
+            "from": "09:04:00",
+            "to": "09:21:40",
+            "at": 5.5
+          }
+        ],
+        "badges": [
+          {
+            "target": "in8",
+            "text": "counted? dropped? wrong minute?",
+            "at": 7.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "v03-problem-board",
+      "chapter": "Cold open: 4 clicks, there were 3",
+      "duration_sec": 9,
+      "beat": "Camera pulls back (0-0.6 s) to the compact table; tile 'clicks 4' stays; badge 'ONE TABLE' and counter 'fixed 0/6' top-left. Tags ① to ⑥ pop 1.2 s apart (pop, rising): ① on the user_id header '3 users, 1 stream: whose order?'; ② on the two time headers 'two clocks: which one counts?'; ③ on event 6 'arrives 17 min 40 s late'; ④ on the event 3 copy 'a retry: same event twice'; ⑤ on the tile 'dashboard says 4'; ⑥ on the table title 'not partitioned yet'.",
+      "on_screen_text": [
+        "9 rows, 6 problems. Each chapter fixes one."
+      ],
+      "narration": "Nine rows, six problems. Each chapter fixes one, and the counter keeps score.",
+      "component": "RowHighlight",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 0,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            }
+          ]
+        },
+        "title": "events",
+        "columns": [
+          "event_id",
+          "user_id",
+          "event_type",
+          "event_at",
+          "arrived_at"
+        ],
+        "rows": [
+          [
+            1,
+            101,
+            "page_view",
+            "09:00:05",
+            "09:00:06"
+          ],
+          [
+            2,
+            102,
+            "page_view",
+            "09:01:10",
+            "09:01:11"
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            "09:02:01"
+          ],
+          [
+            4,
+            101,
+            "click",
+            "09:02:30",
+            "09:02:31"
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            "09:02:45"
+          ],
+          [
+            5,
+            103,
+            "page_view",
+            "09:03:15",
+            "09:03:16"
+          ],
+          [
+            7,
+            103,
+            "click",
+            "09:05:20",
+            "09:05:21"
+          ],
+          [
+            8,
+            102,
+            "purchase",
+            "09:06:40",
+            "09:06:41"
+          ],
+          [
+            6,
+            101,
+            "purchase",
+            "09:04:00",
+            "09:21:40"
+          ]
+        ],
+        "compact": true,
+        "idle": "pulse",
+        "steps": [
+          {
+            "at": 0.6,
+            "tags": [
+              {
+                "id": "p1",
+                "text": "3 users, 1 stream: whose order?",
+                "tone": "warning",
+                "badge": "1",
+                "row": 0
+              }
+            ]
+          },
+          {
+            "at": 1.8,
+            "tags": [
+              {
+                "id": "p2",
+                "text": "two clocks: which one counts?",
+                "tone": "warning",
+                "badge": "2",
+                "row": 2
+              }
+            ]
+          },
+          {
+            "at": 3.0,
+            "tags": [
+              {
+                "id": "p3",
+                "text": "arrives 17 min 40 s late",
+                "tone": "warning",
+                "badge": "3",
+                "row": 8
+              }
+            ],
+            "cells": [
+              {
+                "row": 8,
+                "col": "arrived_at",
+                "state": "noMatch",
+                "pulse": true
+              }
+            ]
+          },
+          {
+            "at": 4.2,
+            "tags": [
+              {
+                "id": "p4",
+                "text": "a retry: same event twice",
+                "tone": "warning",
+                "badge": "4",
+                "row": 4
+              }
+            ],
+            "rows": [
+              4
+            ],
+            "state": "active"
+          },
+          {
+            "at": 5.4,
+            "tags": [
+              {
+                "id": "p5",
+                "text": "dashboard says 4 clicks",
+                "tone": "warning",
+                "badge": "5",
+                "row": 6
+              }
+            ],
+            "rows": [
+              2,
+              3,
+              6
+            ],
+            "state": "active"
+          },
+          {
+            "at": 6.6,
+            "tags": [
+              {
+                "id": "p6",
+                "text": "not partitioned yet",
+                "tone": "warning",
+                "badge": "6",
+                "row": "title"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "v04-kafka-myth",
+      "chapter": "1. Kafka: whose order?",
+      "duration_sec": 7,
+      "beat": "StrikeSwap. from 'Kafka orders your topic.' → to 'Kafka orders each partition.'. Strike at 0.4 s (thud), swap at 1.0 s, stamp 'MYTH' at 1.4 s, note 'Problem ① of 6' at 1.8 s, then the `to` line breathes.",
+      "on_screen_text": [
+        "Kafka orders your topic.",
+        "Kafka orders each partition.",
+        "MYTH",
+        "Problem ① of 6"
+      ],
+      "narration": "Problem one. Kafka does not keep your whole topic in order. It keeps each partition in order.",
+      "component": "StrikeSwap",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 0,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            }
+          ]
+        },
+        "from": "Kafka orders your topic.",
+        "to": "Kafka orders each partition.",
+        "stamp": "MYTH",
+        "stampTone": "active",
+        "note": "Problem ① of 6",
+        "strikeAt": 0.4,
+        "swapAt": 1.0,
+        "idle": "pulse",
+        "lineAt": [
+          1.0,
+          1.4,
+          1.8
+        ]
+      }
+    },
+    {
+      "id": "v05-kafka-partitions",
+      "chapter": "1. Kafka: whose order?",
+      "duration_sec": 20,
+      "beat": "PartitionGrid: topic 'clicks' → 3 partitions on 3 brokers. The 8 events cross into the lanes (swoosh, staggered over 0-9 s). 10 s: pulse on one lane's stack, chip 'in order'. 14 s: a link across two lanes with a '?' chip (no order promised). Idle pulse.",
+      "on_screen_text": [
+        "A topic is split into partitions across brokers",
+        "Inside one partition: read in the order written",
+        "Across partitions: no order promised"
+      ],
+      "narration": "Our clicks land in a topic called clicks. A topic is split into partitions, spread across the brokers. Inside one partition, a consumer reads events in the order they were written. Across partitions, there's no such promise.",
+      "component": "PartitionGrid",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 0,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            }
+          ]
+        },
+        "partitions": [
+          "P0 · broker 1",
+          "P1 · broker 2",
+          "P2 · broker 3"
+        ],
+        "items": [
+          {
+            "label": "e1 view",
+            "from": 0,
+            "to": 0,
+            "key": "L0"
+          },
+          {
+            "label": "e2 view",
+            "from": 1,
+            "to": 1,
+            "key": "x"
+          },
+          {
+            "label": "e3 click",
+            "from": 2,
+            "to": 2,
+            "key": "x"
+          },
+          {
+            "label": "e4 click",
+            "from": 0,
+            "to": 0,
+            "key": "L0"
+          },
+          {
+            "label": "e5 view",
+            "from": 0,
+            "to": 0,
+            "key": "L0"
+          },
+          {
+            "label": "e6 purchase",
+            "from": 2,
+            "to": 2,
+            "key": "L2"
+          },
+          {
+            "label": "e7 click",
+            "from": 1,
+            "to": 1,
+            "key": "L1"
+          },
+          {
+            "label": "e8 purchase",
+            "from": 1,
+            "to": 1,
+            "key": "x"
+          }
+        ],
+        "beforeLabel": "topic: clicks · 3 partitions",
+        "moveAt": -1,
+        "maxInFlight": 2,
+        "fit": "content",
+        "idle": "jitter",
+        "pulse": [
+          {
+            "key": "L1",
+            "at": 8,
+            "until": 9.5
+          },
+          {
+            "key": "L1",
+            "at": 3,
+            "until": 5
+          },
+          {
+            "key": "L2",
+            "at": 5.5,
+            "until": 7.5
+          },
+          {
+            "key": "L0",
+            "at": 10,
+            "until": 13
+          },
+          {
+            "key": "x",
+            "at": 16.5,
+            "until": 18.5
+          }
+        ],
+        "links": [
+          {
+            "key": "x",
+            "at": 14
+          }
+        ]
+      }
+    },
+    {
+      "id": "v06-guess-order",
+      "chapter": "1. Kafka: whose order?",
+      "duration_sec": 4,
+      "beat": "GuessTimer, 3 s ring, numerals 3 → 2 → 1 pop (tick each), '?' at 3 s. Interview Q freeze. No answer on screen.",
+      "on_screen_text": [
+        "How do you keep one user's events in order?"
+      ],
+      "narration": "Interview question. How do you keep one user's events in order?",
+      "component": "GuessTimer",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 0,
+          "total": 6
+        },
+        "options": [],
+        "seconds": 3,
+        "label": "PAUSE AND GUESS",
+        "fill": "surfaceAlt",
+        "speaker": "Interviewer"
+      }
+    },
+    {
+      "id": "v07-kafka-keys",
+      "chapter": "1. Kafka: whose order?",
+      "duration_sec": 16,
+      "beat": "PartitionGrid, items coloured by user_id. Line 1 pops at 0.3 s (lineAt), after the v06 guess. Events re-route by key (swoosh each). 9 s: pulse user 101's stack. 12 s: links through view → click → purchase (events 1, 4, 6).",
+      "on_screen_text": [
+        "Key by user_id: same key, same partition",
+        "User 101: view → click → purchase, in order"
+      ],
+      "narration": "With the key. Same key, same partition. Key by user_id, and user 101's page view, click and purchase land in one partition, read in the order they were written.",
+      "component": "PartitionGrid",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 0,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            }
+          ]
+        },
+        "partitions": [
+          "P0 · user 101",
+          "P1 · user 102",
+          "P2 · user 103"
+        ],
+        "items": [
+          {
+            "label": "e1 view",
+            "from": 0,
+            "to": 0,
+            "key": "u101"
+          },
+          {
+            "label": "e2 view",
+            "from": 1,
+            "to": 1,
+            "key": "u102"
+          },
+          {
+            "label": "e3 click",
+            "from": 2,
+            "to": 1,
+            "key": "u102"
+          },
+          {
+            "label": "e4 click",
+            "from": 0,
+            "to": 0,
+            "key": "u101"
+          },
+          {
+            "label": "e5 view",
+            "from": 0,
+            "to": 2,
+            "key": "u103"
+          },
+          {
+            "label": "e6 purchase",
+            "from": 2,
+            "to": 0,
+            "key": "u101"
+          },
+          {
+            "label": "e7 click",
+            "from": 1,
+            "to": 2,
+            "key": "u103"
+          },
+          {
+            "label": "e8 purchase",
+            "from": 1,
+            "to": 1,
+            "key": "u102"
+          }
+        ],
+        "beforeLabel": "no key: any lane",
+        "afterLabel": "key = user_id",
+        "moveAt": 0.8,
+        "moveSpan": 0.4,
+        "maxInFlight": 2,
+        "fit": "content",
+        "idle": "jitter",
+        "pulse": [
+          {
+            "key": "u101",
+            "at": 9,
+            "until": 11.5
+          }
+        ],
+        "links": [
+          {
+            "key": "u101",
+            "at": 12
+          }
+        ],
+        "lineAt": [
+          0.3,
+          9.0
+        ]
+      }
+    },
+    {
+      "id": "v08-consumer-group",
+      "chapter": "1. Kafka: whose order?",
+      "duration_sec": 22,
+      "beat": "FlowGraph: 3 partitions → 3 consumers in one group. Dots flow (kept from v1). Offset values tick on each partition node every ~2 s (illustrative, label 'offsets'). 12 s: focus on one partition → one consumer. 16 s: badge 'replay starts here (ch 4)'.",
+      "on_screen_text": [
+        "Consumer group: one consumer per partition",
+        "Position: one offset per partition"
+      ],
+      "narration": "Consumers read as a consumer group. Within the group, each partition is consumed by exactly one consumer, which is why per-partition order survives. The group's position is small: one offset per partition. That offset is what makes replay possible in chapter four.",
+      "component": "FlowGraph",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 0,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            }
+          ]
+        },
+        "reveal": true,
+        "nodes": [
+          {
+            "id": "P0",
+            "label": "P0",
+            "sublabel": "offsets",
+            "icon": "disk",
+            "x": 0.1,
+            "y": 0.1,
+            "value": "offset 3"
+          },
+          {
+            "id": "P1",
+            "label": "P1",
+            "sublabel": "offsets",
+            "icon": "disk",
+            "x": 0.1,
+            "y": 0.5,
+            "value": "offset 2"
+          },
+          {
+            "id": "P2",
+            "label": "P2",
+            "sublabel": "offsets",
+            "icon": "disk",
+            "x": 0.1,
+            "y": 0.9,
+            "value": "offset 2"
+          },
+          {
+            "id": "C0",
+            "label": "consumer A",
+            "icon": "task",
+            "x": 0.85,
+            "y": 0.1
+          },
+          {
+            "id": "C1",
+            "label": "consumer B",
+            "icon": "task",
+            "x": 0.85,
+            "y": 0.5
+          },
+          {
+            "id": "C2",
+            "label": "consumer C",
+            "icon": "task",
+            "x": 0.85,
+            "y": 0.9
+          }
+        ],
+        "edges": [
+          {
+            "from": "P0",
+            "to": "C0",
+            "dots": 2
+          },
+          {
+            "from": "P1",
+            "to": "C1",
+            "dots": 2,
+            "colorIndex": 1
+          },
+          {
+            "from": "P2",
+            "to": "C2",
+            "dots": 2,
+            "colorIndex": 2
+          }
+        ],
+        "steps": [
+          {
+            "at": 0.8,
+            "bracket": {
+              "nodes": [
+                "C0",
+                "C1",
+                "C2"
+              ],
+              "label": "one consumer group"
+            }
+          },
+          {
+            "at": 1.6,
+            "value": {
+              "P0": "offset 4",
+              "P1": "offset 3",
+              "P2": "offset 3"
+            }
+          },
+          {
+            "at": 3.6,
+            "value": {
+              "P0": "offset 5",
+              "P1": "offset 4",
+              "P2": "offset 4"
+            }
+          },
+          {
+            "at": 5.6,
+            "value": {
+              "P0": "offset 6",
+              "P1": "offset 5",
+              "P2": "offset 5"
+            }
+          },
+          {
+            "at": 7.6,
+            "value": {
+              "P0": "offset 7",
+              "P1": "offset 6",
+              "P2": "offset 6"
+            }
+          },
+          {
+            "at": 9.6,
+            "value": {
+              "P0": "offset 8",
+              "P1": "offset 7",
+              "P2": "offset 7"
+            }
+          }
+        ],
+        "focus": [
+          {
+            "at": 12.5,
+            "nodes": [
+              "P1",
+              "C1"
+            ]
+          },
+          {
+            "at": 16.0,
+            "nodes": null
+          }
+        ],
+        "badges": [
+          {
+            "target": "P1",
+            "text": "replay starts here (ch 4)",
+            "tone": "active",
+            "at": 17.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "v09-fix-1",
+      "chapter": "1. Kafka: whose order?",
+      "duration_sec": 4,
+      "beat": "Board scene: the compact 9-row table (problem-board layout) opens in the previous board's end state, badge 'ONE TABLE' then counter top-left. Tag ① retags ✓ and its text crossfades to the on-screen line (ding); counter ticks 'fixed 0/6' → '1/6'.",
+      "on_screen_text": [
+        "✓ Key by user_id: order lives in the partition"
+      ],
+      "narration": "Fixed: key by user_id. Order lives in the partition.",
+      "component": "RowHighlight",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 0,
+          "total": 6,
+          "steps": [
+            {
+              "at": 0.5,
+              "value": 1
+            }
+          ]
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            }
+          ]
+        },
+        "title": "events",
+        "columns": [
+          "event_id",
+          "user_id",
+          "event_type",
+          "event_at",
+          "arrived_at"
+        ],
+        "rows": [
+          [
+            1,
+            101,
+            "page_view",
+            "09:00:05",
+            "09:00:06"
+          ],
+          [
+            2,
+            102,
+            "page_view",
+            "09:01:10",
+            "09:01:11"
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            "09:02:01"
+          ],
+          [
+            4,
+            101,
+            "click",
+            "09:02:30",
+            "09:02:31"
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            "09:02:45"
+          ],
+          [
+            5,
+            103,
+            "page_view",
+            "09:03:15",
+            "09:03:16"
+          ],
+          [
+            7,
+            103,
+            "click",
+            "09:05:20",
+            "09:05:21"
+          ],
+          [
+            8,
+            102,
+            "purchase",
+            "09:06:40",
+            "09:06:41"
+          ],
+          [
+            6,
+            101,
+            "purchase",
+            "09:04:00",
+            "09:21:40"
+          ]
+        ],
+        "compact": true,
+        "idle": "pulse",
+        "steps": [
+          {
+            "at": -1,
+            "tags": [
+              {
+                "id": "p1",
+                "text": "3 users, 1 stream: whose order?",
+                "tone": "warning",
+                "badge": "1",
+                "row": 0
+              },
+              {
+                "id": "p2",
+                "text": "two clocks: which one counts?",
+                "tone": "warning",
+                "badge": "2",
+                "row": 2
+              },
+              {
+                "id": "p3",
+                "text": "arrives 17 min 40 s late",
+                "tone": "warning",
+                "badge": "3",
+                "row": 8
+              },
+              {
+                "id": "p4",
+                "text": "a retry: same event twice",
+                "tone": "warning",
+                "badge": "4",
+                "row": 4
+              },
+              {
+                "id": "p5",
+                "text": "dashboard says 4 clicks",
+                "tone": "warning",
+                "badge": "5",
+                "row": 6
+              },
+              {
+                "id": "p6",
+                "text": "not partitioned yet",
+                "tone": "warning",
+                "badge": "6",
+                "row": "title"
+              }
+            ]
+          },
+          {
+            "at": 0.5,
+            "retag": [
+              {
+                "id": "p1",
+                "text": "keyed by user_id",
+                "tone": "match",
+                "check": true
+              }
+            ],
+            "label": "problem 1 fixed"
+          },
+          {
+            "at": 1.4,
+            "cells": [
+              {
+                "row": 0,
+                "col": "user_id",
+                "state": "match",
+                "pulse": true
+              },
+              {
+                "row": 3,
+                "col": "user_id",
+                "state": "match",
+                "pulse": true
+              },
+              {
+                "row": 8,
+                "col": "user_id",
+                "state": "match",
+                "pulse": true
+              }
+            ]
+          },
+          {
+            "at": 2.6,
+            "rows": [
+              0,
+              3,
+              8
+            ],
+            "state": "match",
+            "label": "user 101: one partition"
+          }
+        ]
+      }
+    },
+    {
+      "id": "v10-guess-mode",
+      "chapter": "2. Batch vs streaming: which clock?",
+      "duration_sec": 4,
+      "beat": "GuessTimer with speaker chip 'Interviewer': the question sits in a speech bubble whose tail points at the two option cards [Batch · Streaming]. Ring 3 s, numerals pop. No answer on screen.",
+      "on_screen_text": [
+        "Batch or streaming for this dashboard?",
+        "Batch · Streaming"
+      ],
+      "narration": "The interviewer asks: batch or streaming for this dashboard? Pause.",
+      "component": "GuessTimer",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 1,
+          "total": 6
+        },
+        "options": [
+          "Batch",
+          "Streaming"
+        ],
+        "seconds": 3,
+        "label": "PAUSE AND GUESS",
+        "fill": "primary",
+        "speaker": "Interviewer",
+        "pointAt": "options"
+      }
+    },
+    {
+      "id": "v11-ask-first",
+      "chapter": "2. Batch vs streaming: which clock?",
+      "duration_sec": 6,
+      "beat": "StrikeSwap. from 'Pick one' → to 'Ask first: how fresh must the numbers be?'. Strike 0.4 s (thud), swap 1.0 s, note 'Let the requirement pick the mode' at 1.8 s, breathe.",
+      "on_screen_text": [
+        "Pick one",
+        "Ask first: how fresh must the numbers be?",
+        "Let the requirement pick the mode"
+      ],
+      "narration": "Don't pick yet. Ask how fresh the numbers must be, and let the requirement pick.",
+      "component": "StrikeSwap",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 1,
+          "total": 6
+        },
+        "from": "Pick one",
+        "to": "Ask first: how fresh must the numbers be?",
+        "note": "Let the requirement pick the mode",
+        "strikeAt": 0.4,
+        "swapAt": 1.0,
+        "idle": "pulse",
+        "lineAt": [
+          1.2,
+          2.0
+        ]
+      }
+    },
+    {
+      "id": "v12-race",
+      "chapter": "2. Batch vs streaming: which clock?",
+      "duration_sec": 22,
+      "beat": "TimeAxis, wall-clock axis 09:00 → 09:22, lanes labelled with lines 2 and 3. A playhead sweeps 0-16 s with a live HH:MM:SS chip. The streaming lane pops each row as the playhead passes its arrival (9 pops). At 09:21:40 event 6 lands with badge 'a 09:04 purchase shows up at 09:21'. 17 s: the batch run sweeps its lane and collects all 9 at once, chip 'batch run' (chime).",
+      "on_screen_text": [
+        "Same 9 rows, two triggers",
+        "Streaming: keeps processing as rows arrive",
+        "Batch: processes what has landed, then stops"
+      ],
+      "narration": "Same nine rows, two triggers. Streaming keeps processing as rows arrive, so a 09:04 purchase shows up at 09:21. Batch processes what has landed, then stops. It just sees all nine at once.",
+      "component": "TimeAxis",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 1,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            }
+          ]
+        },
+        "range": {
+          "from": "09:00:00",
+          "to": "09:22:00"
+        },
+        "lanes": [
+          {
+            "id": "stream",
+            "label": "Streaming"
+          },
+          {
+            "id": "batch",
+            "label": "Batch"
+          }
+        ],
+        "clock": {
+          "from": "09:00:00",
+          "to": "09:22:00",
+          "start": 0.5,
+          "end": 16.5,
+          "mode": "line"
+        },
+        "markers": [
+          {
+            "id": "s0",
+            "t": "09:00:06",
+            "lane": "stream",
+            "label": "1",
+            "arrive": "09:00:06"
+          },
+          {
+            "id": "s1",
+            "t": "09:01:11",
+            "lane": "stream",
+            "label": "2",
+            "arrive": "09:01:11"
+          },
+          {
+            "id": "s2",
+            "t": "09:02:01",
+            "lane": "stream",
+            "label": "3",
+            "arrive": "09:02:01"
+          },
+          {
+            "id": "s3",
+            "t": "09:02:31",
+            "lane": "stream",
+            "label": "4",
+            "arrive": "09:02:31"
+          },
+          {
+            "id": "s4",
+            "t": "09:02:45",
+            "lane": "stream",
+            "label": "3",
+            "arrive": "09:02:45"
+          },
+          {
+            "id": "s5",
+            "t": "09:03:16",
+            "lane": "stream",
+            "label": "5",
+            "arrive": "09:03:16"
+          },
+          {
+            "id": "s6",
+            "t": "09:05:21",
+            "lane": "stream",
+            "label": "7",
+            "arrive": "09:05:21"
+          },
+          {
+            "id": "s7",
+            "t": "09:06:41",
+            "lane": "stream",
+            "label": "8",
+            "arrive": "09:06:41"
+          },
+          {
+            "id": "s8",
+            "t": "09:21:40",
+            "lane": "stream",
+            "label": "6",
+            "arrive": "09:21:40"
+          },
+          {
+            "id": "b0",
+            "t": "09:00:06",
+            "lane": "batch",
+            "label": "1",
+            "arrive": "09:00:06"
+          },
+          {
+            "id": "b1",
+            "t": "09:01:11",
+            "lane": "batch",
+            "label": "2",
+            "arrive": "09:01:11"
+          },
+          {
+            "id": "b2",
+            "t": "09:02:01",
+            "lane": "batch",
+            "label": "3",
+            "arrive": "09:02:01"
+          },
+          {
+            "id": "b3",
+            "t": "09:02:31",
+            "lane": "batch",
+            "label": "4",
+            "arrive": "09:02:31"
+          },
+          {
+            "id": "b4",
+            "t": "09:02:45",
+            "lane": "batch",
+            "label": "3",
+            "arrive": "09:02:45"
+          },
+          {
+            "id": "b5",
+            "t": "09:03:16",
+            "lane": "batch",
+            "label": "5",
+            "arrive": "09:03:16"
+          },
+          {
+            "id": "b6",
+            "t": "09:05:21",
+            "lane": "batch",
+            "label": "7",
+            "arrive": "09:05:21"
+          },
+          {
+            "id": "b7",
+            "t": "09:06:41",
+            "lane": "batch",
+            "label": "8",
+            "arrive": "09:06:41"
+          },
+          {
+            "id": "b8",
+            "t": "09:21:40",
+            "lane": "batch",
+            "label": "6",
+            "arrive": "09:21:40"
+          }
+        ],
+        "runs": [
+          {
+            "lane": "batch",
+            "at": 8.0,
+            "label": "batch run"
+          },
+          {
+            "lane": "batch",
+            "at": 12.5,
+            "label": "batch run"
+          },
+          {
+            "lane": "batch",
+            "at": 18.0,
+            "label": "batch run: all 9"
+          }
+        ],
+        "badges": [
+          {
+            "target": "s8",
+            "text": "a 09:04 purchase shows up at 09:21",
+            "at": 17.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "v13-wrong-minute",
+      "chapter": "2. Batch vs streaming: which clock?",
+      "duration_sec": 15,
+      "beat": "TimeAxis, lanes 'bucket by ingest_time' / 'bucket by event_time', 1-minute buckets. The two purchases drop: event 8 into 09:06 in both lanes; event 6 into 09:21 in the top lane and 09:04 in the bottom lane. Bucket count chips tick. 9 s: the top event 6 marker is struck, tag 'wrong minute' (thud); the bottom one gets ✓ (ding).",
+      "on_screen_text": [
+        "Bucket by arrival time:",
+        "the late purchase lands in the wrong minute"
+      ],
+      "narration": "Now count purchases per minute. Bucket by arrival time and event 6 lands in 09:21, the wrong minute. Bucket by event time and it lands in 09:04, where it happened.",
+      "component": "TimeAxis",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 1,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            }
+          ]
+        },
+        "ordered": false,
+        "range": {
+          "from": "08:50:00",
+          "to": "09:22:00"
+        },
+        "lanes": [
+          {
+            "id": "ingest",
+            "label": "bucket by ingest_time"
+          },
+          {
+            "id": "event",
+            "label": "bucket by event_time"
+          }
+        ],
+        "markers": [
+          {
+            "id": "i8",
+            "t": "09:06:41",
+            "lane": "ingest",
+            "label": "8",
+            "at": 1.0
+          },
+          {
+            "id": "e8",
+            "t": "09:06:40",
+            "lane": "event",
+            "label": "8",
+            "at": 1.5
+          },
+          {
+            "id": "i6",
+            "t": "09:21:40",
+            "lane": "ingest",
+            "label": "6",
+            "at": 3.0
+          },
+          {
+            "id": "e6",
+            "t": "09:04:00",
+            "lane": "event",
+            "label": "6",
+            "at": 3.5
+          }
+        ],
+        "buckets": [
+          {
+            "lane": "ingest",
+            "size": 60,
+            "at": 0.5
+          },
+          {
+            "lane": "event",
+            "size": 60,
+            "at": 0.5
+          }
+        ],
+        "badges": [
+          {
+            "target": "i8",
+            "text": "09:06 in both lanes",
+            "at": 5.0
+          },
+          {
+            "target": "i6",
+            "text": "wrong minute: 09:21",
+            "tone": "noMatch",
+            "at": 7.0
+          },
+          {
+            "target": "e6",
+            "text": "09:04 ✓",
+            "tone": "match",
+            "at": 9.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "v14-lag-sql",
+      "chapter": "2. Batch vs streaming: which clock?",
+      "duration_sec": 16,
+      "beat": "RowHighlight of the block 1 result + code panel (block 1). Lag cells fill row by row, about one per 1.2 s (tick). The event 3 copy's 0:00:45 tints; event 6's 0:17:40 pulses twice. Code steps: the lag line, then ORDER BY.",
+      "on_screen_text": [
+        "Spark: event time is the time inside the data",
+        "Event 6: 17 min 40 s between the clocks"
+      ],
+      "narration": "Spark's docs define event time as the time embedded in the data, not when it arrived. Most rows lag one second. The event 3 copy lags 45. Event 6 lags seventeen minutes forty.",
+      "code_block": 1,
+      "component": "RowHighlight",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 1,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            }
+          ],
+          "position": "right"
+        },
+        "title": "events",
+        "columns": [
+          "event_id",
+          "event_type",
+          "event_at",
+          "arrived_at",
+          "lag"
+        ],
+        "rows": [
+          [
+            1,
+            "page_view",
+            "09:00:05",
+            "09:00:06",
+            "0:00:01"
+          ],
+          [
+            2,
+            "page_view",
+            "09:01:10",
+            "09:01:11",
+            "0:00:01"
+          ],
+          [
+            3,
+            "click",
+            "09:02:00",
+            "09:02:01",
+            "0:00:01"
+          ],
+          [
+            4,
+            "click",
+            "09:02:30",
+            "09:02:31",
+            "0:00:01"
+          ],
+          [
+            3,
+            "click",
+            "09:02:00",
+            "09:02:45",
+            "0:00:45"
+          ],
+          [
+            5,
+            "page_view",
+            "09:03:15",
+            "09:03:16",
+            "0:00:01"
+          ],
+          [
+            7,
+            "click",
+            "09:05:20",
+            "09:05:21",
+            "0:00:01"
+          ],
+          [
+            8,
+            "purchase",
+            "09:06:40",
+            "09:06:41",
+            "0:00:01"
+          ],
+          [
+            6,
+            "purchase",
+            "09:04:00",
+            "09:21:40",
+            "0:17:40"
+          ]
+        ],
+        "idle": "pulse",
+        "steps": [
+          {
+            "at": 0.5,
+            "cells": [
+              {
+                "row": 0,
+                "col": "lag",
+                "state": "match",
+                "pulse": false
+              }
+            ]
+          },
+          {
+            "at": 1.0,
+            "cells": [
+              {
+                "row": 1,
+                "col": "lag",
+                "state": "match",
+                "pulse": false
+              }
+            ]
+          },
+          {
+            "at": 1.5,
+            "cells": [
+              {
+                "row": 2,
+                "col": "lag",
+                "state": "match",
+                "pulse": false
+              }
+            ]
+          },
+          {
+            "at": 2.0,
+            "cells": [
+              {
+                "row": 3,
+                "col": "lag",
+                "state": "match",
+                "pulse": false
+              }
+            ]
+          },
+          {
+            "at": 2.5,
+            "cells": [
+              {
+                "row": 4,
+                "col": "lag",
+                "state": "active",
+                "pulse": false
+              }
+            ]
+          },
+          {
+            "at": 3.0,
+            "cells": [
+              {
+                "row": 5,
+                "col": "lag",
+                "state": "match",
+                "pulse": false
+              }
+            ]
+          },
+          {
+            "at": 3.5,
+            "cells": [
+              {
+                "row": 6,
+                "col": "lag",
+                "state": "match",
+                "pulse": false
+              }
+            ]
+          },
+          {
+            "at": 4.0,
+            "cells": [
+              {
+                "row": 7,
+                "col": "lag",
+                "state": "match",
+                "pulse": false
+              }
+            ]
+          },
+          {
+            "at": 4.5,
+            "cells": [
+              {
+                "row": 8,
+                "col": "lag",
+                "state": "active",
+                "pulse": true
+              }
+            ]
+          },
+          {
+            "at": 6.0,
+            "cells": [
+              {
+                "row": 8,
+                "col": "lag",
+                "state": "active",
+                "pulse": true
+              }
+            ]
+          },
+          {
+            "at": 8.5,
+            "rows": [
+              8
+            ],
+            "state": "active",
+            "label": "arrived 17 min 40 s after it happened"
+          }
+        ],
+        "lineAt": [
+          6.0
+        ],
+        "codeHighlight": {
+          "steps": [
+            {
+              "lines": [
+                4
+              ],
+              "note": "lag",
+              "at": 0.5
+            },
+            {
+              "lines": [
+                6
+              ],
+              "note": "ORDER BY",
+              "at": 11.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "v15-replayable",
+      "chapter": "2. Batch vs streaming: which clock?",
+      "duration_sec": 13,
+      "beat": "FlowGraph: Kafka offsets → checkpoint → job. Packets flow. 4 s: the job turns noMatch, strike 'crash' (thud). 7 s: restart; a packet travels checkpoint → job (swoosh), tone match (ding). 10 s: flow resumes.",
+      "on_screen_text": [
+        "Spark tracks how far each stream has read",
+        "Offsets + checkpoints: a replayable source"
+      ],
+      "narration": "A streaming job also has to survive restarts. Spark tracks how far it has read with offsets and checkpoints, so after a crash the source replays from the checkpoint.",
+      "component": "FlowGraph",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 1,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            }
+          ]
+        },
+        "reveal": true,
+        "nodes": [
+          {
+            "id": "kafka",
+            "label": "Kafka",
+            "sublabel": "offsets",
+            "icon": "disk",
+            "x": 0.12,
+            "y": 0.2,
+            "value": "offset 7"
+          },
+          {
+            "id": "job",
+            "label": "Spark job",
+            "icon": "task",
+            "x": 0.66,
+            "y": 0.2
+          },
+          {
+            "id": "ckpt",
+            "label": "checkpoint",
+            "sublabel": "offsets saved",
+            "icon": "file",
+            "x": 0.66,
+            "y": 0.85
+          }
+        ],
+        "edges": [
+          {
+            "from": "kafka",
+            "to": "job",
+            "dots": 2
+          },
+          {
+            "from": "job",
+            "to": "ckpt",
+            "dots": 1,
+            "colorIndex": 1
+          },
+          {
+            "from": "ckpt",
+            "to": "job",
+            "dots": 0,
+            "style": "dashed"
+          }
+        ],
+        "steps": [
+          {
+            "at": 1.5,
+            "packet": {
+              "label": "offset 7",
+              "path": [
+                "kafka",
+                "job",
+                "ckpt"
+              ],
+              "colorIndex": 1
+            }
+          },
+          {
+            "at": 4.0,
+            "tone": {
+              "job": "noMatch"
+            }
+          },
+          {
+            "at": 7.0,
+            "packet": {
+              "label": "resume at 7",
+              "path": [
+                "ckpt",
+                "job"
+              ],
+              "colorIndex": 2
+            },
+            "tone": {
+              "job": "match"
+            }
+          },
+          {
+            "at": 10.0,
+            "packet": {
+              "label": "offset 8",
+              "path": [
+                "kafka",
+                "job"
+              ]
+            },
+            "value": {
+              "kafka": "offset 8"
+            }
+          },
+          {
+            "at": 12.0,
+            "light": [
+              "ckpt"
+            ]
+          },
+          {
+            "at": 13.0,
+            "light": [
+              "kafka"
+            ]
+          },
+          {
+            "at": 14.0,
+            "light": [
+              "job"
+            ]
+          },
+          {
+            "at": 15.0,
+            "light": [
+              "ckpt"
+            ]
+          }
+        ],
+        "badges": [
+          {
+            "target": "job",
+            "text": "crash",
+            "tone": "noMatch",
+            "at": 4.0
+          },
+          {
+            "target": "edge:2",
+            "text": "resume from checkpoint",
+            "tone": "match",
+            "at": 7.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "v16-fix-2",
+      "chapter": "2. Batch vs streaming: which clock?",
+      "duration_sec": 4,
+      "beat": "Board scene: the compact 9-row table (problem-board layout) opens in the previous board's end state, badge 'ONE TABLE' then counter top-left. Tag ② retags ✓ (ding); counter 1/6 → 2/6.",
+      "on_screen_text": [
+        "✓ Count by event_time; ask how fresh first"
+      ],
+      "narration": "Fixed: count by event time, and ask how fresh first.",
+      "component": "RowHighlight",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 1,
+          "total": 6,
+          "steps": [
+            {
+              "at": 0.5,
+              "value": 2
+            }
+          ]
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            }
+          ]
+        },
+        "title": "events",
+        "columns": [
+          "event_id",
+          "user_id",
+          "event_type",
+          "event_at",
+          "arrived_at"
+        ],
+        "rows": [
+          [
+            1,
+            101,
+            "page_view",
+            "09:00:05",
+            "09:00:06"
+          ],
+          [
+            2,
+            102,
+            "page_view",
+            "09:01:10",
+            "09:01:11"
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            "09:02:01"
+          ],
+          [
+            4,
+            101,
+            "click",
+            "09:02:30",
+            "09:02:31"
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            "09:02:45"
+          ],
+          [
+            5,
+            103,
+            "page_view",
+            "09:03:15",
+            "09:03:16"
+          ],
+          [
+            7,
+            103,
+            "click",
+            "09:05:20",
+            "09:05:21"
+          ],
+          [
+            8,
+            102,
+            "purchase",
+            "09:06:40",
+            "09:06:41"
+          ],
+          [
+            6,
+            101,
+            "purchase",
+            "09:04:00",
+            "09:21:40"
+          ]
+        ],
+        "compact": true,
+        "idle": "pulse",
+        "steps": [
+          {
+            "at": -1,
+            "tags": [
+              {
+                "id": "p1",
+                "text": "keyed by user_id",
+                "tone": "match",
+                "badge": "1",
+                "row": 0
+              },
+              {
+                "id": "p2",
+                "text": "two clocks: which one counts?",
+                "tone": "warning",
+                "badge": "2",
+                "row": 2
+              },
+              {
+                "id": "p3",
+                "text": "arrives 17 min 40 s late",
+                "tone": "warning",
+                "badge": "3",
+                "row": 8
+              },
+              {
+                "id": "p4",
+                "text": "a retry: same event twice",
+                "tone": "warning",
+                "badge": "4",
+                "row": 4
+              },
+              {
+                "id": "p5",
+                "text": "dashboard says 4 clicks",
+                "tone": "warning",
+                "badge": "5",
+                "row": 6
+              },
+              {
+                "id": "p6",
+                "text": "not partitioned yet",
+                "tone": "warning",
+                "badge": "6",
+                "row": "title"
+              }
+            ],
+            "retag": [
+              {
+                "id": "p1",
+                "check": true
+              }
+            ]
+          },
+          {
+            "at": 0.5,
+            "retag": [
+              {
+                "id": "p2",
+                "text": "count by event_time",
+                "tone": "match",
+                "check": true
+              }
+            ],
+            "label": "problem 2 fixed"
+          },
+          {
+            "at": 1.4,
+            "cells": [
+              {
+                "row": 8,
+                "col": "event_at",
+                "state": "match",
+                "pulse": true
+              }
+            ]
+          },
+          {
+            "at": 2.6,
+            "rows": [
+              8
+            ],
+            "state": "match",
+            "label": "event_at decides"
+          }
+        ]
+      }
+    },
+    {
+      "id": "v17-replay",
+      "chapter": "3. The 17-minute-late purchase",
+      "duration_sec": 11,
+      "beat": "TimeAxis on event time with a wall-clock chip. Rows replay in arrival order: the clock chip ticks and markers drop at their event-time positions (8 pops in 2.5 s), event 6 drops last. 3.5 s: guess bar 'Counted or dropped?' [counted · dropped], 3 s ring. 6.7 s: stamp across both options 'Spark: the watermark decides'.",
+      "on_screen_text": [
+        "Event 6 finally arrives at 09:21:40.",
+        "Counted or dropped?"
+      ],
+      "narration": "Back to event 6. It finally arrives at 09:21:40. Counted, or dropped? Pause. In Spark, the watermark decides.",
+      "component": "TimeAxis",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 2,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            }
+          ]
+        },
+        "range": {
+          "from": "09:00:00",
+          "to": "09:12:00"
+        },
+        "tickEvery": 120,
+        "lanes": [
+          {
+            "id": "event",
+            "label": "event_time, in arrival order"
+          }
+        ],
+        "clock": {
+          "from": "09:00:00",
+          "to": "09:22:00",
+          "start": 0.3,
+          "end": 3.5,
+          "mode": "chip"
+        },
+        "markers": [
+          {
+            "id": "w0",
+            "t": "09:00:05",
+            "lane": "event",
+            "label": "1",
+            "arrive": "09:00:06"
+          },
+          {
+            "id": "w1",
+            "t": "09:01:10",
+            "lane": "event",
+            "label": "2",
+            "arrive": "09:01:11"
+          },
+          {
+            "id": "w2",
+            "t": "09:02:00",
+            "lane": "event",
+            "label": "3",
+            "arrive": "09:02:01"
+          },
+          {
+            "id": "w3",
+            "t": "09:02:30",
+            "lane": "event",
+            "label": "4",
+            "arrive": "09:02:31"
+          },
+          {
+            "id": "w4",
+            "t": "09:02:00",
+            "lane": "event",
+            "label": "",
+            "arrive": "09:02:45"
+          },
+          {
+            "id": "w5",
+            "t": "09:03:15",
+            "lane": "event",
+            "label": "5",
+            "arrive": "09:03:16"
+          },
+          {
+            "id": "w6",
+            "t": "09:05:20",
+            "lane": "event",
+            "label": "7",
+            "arrive": "09:05:21"
+          },
+          {
+            "id": "w7",
+            "t": "09:06:40",
+            "lane": "event",
+            "label": "8",
+            "arrive": "09:06:41"
+          },
+          {
+            "id": "w8",
+            "t": "09:04:00",
+            "lane": "event",
+            "label": "6",
+            "arrive": "09:21:40"
+          }
+        ],
+        "guess": {
+          "at": 3.8,
+          "seconds": 3,
+          "prompt": "Counted or dropped?",
+          "options": [
+            "counted",
+            "dropped"
+          ],
+          "persist": false
+        },
+        "stamp": [
+          {
+            "at": 7.4,
+            "text": "Spark: the watermark decides",
+            "tone": "active"
+          }
+        ]
+      }
+    },
+    {
+      "id": "v18-wm-rule",
+      "chapter": "3. The 17-minute-late purchase",
+      "duration_sec": 20,
+      "beat": "TimeAxis with a 09:00-09:10 window box: its right edge is dashed and pulses, chip 'when is it finished?'. Rows replay: the 'max event time seen' cursor glides to each new max; a watermark line (2 min threshold, labelled 'example') trails it and its HH:MM:SS chip updates (computed). Markers behind the line tint amber. 15 s: event 6 lands, amber.",
+      "on_screen_text": [
+        "Spark: watermark = max event time seen − threshold",
+        "Less late than the threshold: guaranteed",
+        "Later: best effort, may or may not be counted"
+      ],
+      "narration": "Say we count in ten-minute windows. When is the 09:00 window finished? Spark asks for a threshold. The watermark is the max event time seen, minus that threshold. Less late than the threshold: guaranteed. Later: best effort. It may or may not be counted.",
+      "component": "TimeAxis",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 2,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            }
+          ]
+        },
+        "guess": null,
+        "range": {
+          "from": "09:00:00",
+          "to": "09:12:00"
+        },
+        "tickEvery": 120,
+        "lanes": [
+          {
+            "id": "event",
+            "label": "event_time, in arrival order"
+          }
+        ],
+        "clock": {
+          "from": "09:00:00",
+          "to": "09:22:00",
+          "start": 0.5,
+          "end": 15.5,
+          "mode": "chip"
+        },
+        "markers": [
+          {
+            "id": "w0",
+            "t": "09:00:05",
+            "lane": "event",
+            "label": "1",
+            "arrive": "09:00:06"
+          },
+          {
+            "id": "w1",
+            "t": "09:01:10",
+            "lane": "event",
+            "label": "2",
+            "arrive": "09:01:11"
+          },
+          {
+            "id": "w2",
+            "t": "09:02:00",
+            "lane": "event",
+            "label": "3",
+            "arrive": "09:02:01"
+          },
+          {
+            "id": "w3",
+            "t": "09:02:30",
+            "lane": "event",
+            "label": "4",
+            "arrive": "09:02:31"
+          },
+          {
+            "id": "w4",
+            "t": "09:02:00",
+            "lane": "event",
+            "label": "",
+            "arrive": "09:02:45"
+          },
+          {
+            "id": "w5",
+            "t": "09:03:15",
+            "lane": "event",
+            "label": "5",
+            "arrive": "09:03:16"
+          },
+          {
+            "id": "w6",
+            "t": "09:05:20",
+            "lane": "event",
+            "label": "7",
+            "arrive": "09:05:21"
+          },
+          {
+            "id": "w7",
+            "t": "09:06:40",
+            "lane": "event",
+            "label": "8",
+            "arrive": "09:06:41"
+          },
+          {
+            "id": "w8",
+            "t": "09:04:00",
+            "lane": "event",
+            "label": "6",
+            "arrive": "09:21:40"
+          }
+        ],
+        "cursor": {
+          "lane": "event"
+        },
+        "thresholds": [
+          {
+            "seconds": 120,
+            "label": "2 min (example)",
+            "at": 0.5
+          }
+        ],
+        "windows": [
+          {
+            "from": "09:00:00",
+            "to": "09:10:00",
+            "lane": "event",
+            "label": "09:00-09:10 window",
+            "at": 0.5
+          }
+        ],
+        "lineAt": [
+          8.5,
+          13.0
+        ]
+      }
+    },
+    {
+      "id": "v19-wm-sql",
+      "chapter": "3. The 17-minute-late purchase",
+      "duration_sec": 26,
+      "beat": "RowHighlight of the block 2 result + code panel (block 2). max_seen cells fill in arrival order (tick each, 0-8 s); code steps window → CASE. Line 2 appears at 8 s (lineAt). 10 s: guess bar 'How far behind is event 6?' [17 min 40 s · 2 min 40 s], 3 s ring. 13.2 s: stamp ✓ on '2 min 40 s', strike on '17 min 40 s'; event 6's behind cell (0:02:40) pulses. 17 s: its t_10min cell 'guaranteed' turns green. 20 s: its t_2min cell 'best effort' turns amber. Line 3 is the guess question only; the answer is never in on_screen_text.",
+      "on_screen_text": [
+        "Illustration in SQL, not Spark itself",
+        "Event 6 arrives: max seen is 09:06:40",
+        "How far behind is event 6?"
+      ],
+      "narration": "Here's the arithmetic as plain SQL, not Spark itself. Walk the rows in arrival order and track the max event time seen. When event 6 arrives, the max seen is 09:06:40, from event 8. So how far behind is event 6? Two minutes forty. Ten-minute threshold: guaranteed. Two minutes: best effort.",
+      "code_block": 2,
+      "component": "RowHighlight",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 2,
+          "total": 6
+        },
+        "title": "events",
+        "columns": [
+          "event_id",
+          "event_at",
+          "max_seen_at",
+          "behind",
+          "t_10min",
+          "t_2min"
+        ],
+        "rows": [
+          [
+            1,
+            "09:00:05",
+            "09:00:05",
+            "0:00:00",
+            "guaranteed",
+            "guaranteed"
+          ],
+          [
+            2,
+            "09:01:10",
+            "09:01:10",
+            "0:00:00",
+            "guaranteed",
+            "guaranteed"
+          ],
+          [
+            3,
+            "09:02:00",
+            "09:02:00",
+            "0:00:00",
+            "guaranteed",
+            "guaranteed"
+          ],
+          [
+            4,
+            "09:02:30",
+            "09:02:30",
+            "0:00:00",
+            "guaranteed",
+            "guaranteed"
+          ],
+          [
+            3,
+            "09:02:00",
+            "09:02:30",
+            "0:00:30",
+            "guaranteed",
+            "guaranteed"
+          ],
+          [
+            5,
+            "09:03:15",
+            "09:03:15",
+            "0:00:00",
+            "guaranteed",
+            "guaranteed"
+          ],
+          [
+            7,
+            "09:05:20",
+            "09:05:20",
+            "0:00:00",
+            "guaranteed",
+            "guaranteed"
+          ],
+          [
+            8,
+            "09:06:40",
+            "09:06:40",
+            "0:00:00",
+            "guaranteed",
+            "guaranteed"
+          ],
+          [
+            6,
+            "09:04:00",
+            "09:06:40",
+            "0:02:40",
+            "guaranteed",
+            "best effort"
+          ]
+        ],
+        "idle": "pulse",
+        "steps": [
+          {
+            "at": 0.5,
+            "cells": [
+              {
+                "row": 0,
+                "col": "max_seen_at",
+                "state": "active"
+              }
+            ]
+          },
+          {
+            "at": 1.0,
+            "cells": [
+              {
+                "row": 1,
+                "col": "max_seen_at",
+                "state": "active"
+              }
+            ]
+          },
+          {
+            "at": 1.5,
+            "cells": [
+              {
+                "row": 2,
+                "col": "max_seen_at",
+                "state": "active"
+              }
+            ]
+          },
+          {
+            "at": 2.0,
+            "cells": [
+              {
+                "row": 3,
+                "col": "max_seen_at",
+                "state": "active"
+              }
+            ]
+          },
+          {
+            "at": 2.5,
+            "cells": [
+              {
+                "row": 4,
+                "col": "max_seen_at",
+                "state": "active"
+              }
+            ]
+          },
+          {
+            "at": 3.0,
+            "cells": [
+              {
+                "row": 5,
+                "col": "max_seen_at",
+                "state": "active"
+              }
+            ]
+          },
+          {
+            "at": 3.5,
+            "cells": [
+              {
+                "row": 6,
+                "col": "max_seen_at",
+                "state": "active"
+              }
+            ]
+          },
+          {
+            "at": 4.0,
+            "cells": [
+              {
+                "row": 7,
+                "col": "max_seen_at",
+                "state": "active"
+              }
+            ]
+          },
+          {
+            "at": 4.5,
+            "cells": [
+              {
+                "row": 8,
+                "col": "max_seen_at",
+                "state": "active"
+              }
+            ]
+          },
+          {
+            "at": 8.0,
+            "rows": [
+              8
+            ],
+            "state": "active",
+            "label": "event 6 arrives"
+          },
+          {
+            "at": 13.5,
+            "cells": [
+              {
+                "row": 8,
+                "col": "behind",
+                "state": "match",
+                "pulse": true
+              }
+            ]
+          },
+          {
+            "at": 17.0,
+            "cells": [
+              {
+                "row": 0,
+                "col": "t_10min",
+                "state": "match",
+                "pulse": false
+              },
+              {
+                "row": 1,
+                "col": "t_10min",
+                "state": "match",
+                "pulse": false
+              },
+              {
+                "row": 2,
+                "col": "t_10min",
+                "state": "match",
+                "pulse": false
+              },
+              {
+                "row": 3,
+                "col": "t_10min",
+                "state": "match",
+                "pulse": false
+              },
+              {
+                "row": 4,
+                "col": "t_10min",
+                "state": "match",
+                "pulse": false
+              },
+              {
+                "row": 5,
+                "col": "t_10min",
+                "state": "match",
+                "pulse": false
+              },
+              {
+                "row": 6,
+                "col": "t_10min",
+                "state": "match",
+                "pulse": false
+              },
+              {
+                "row": 7,
+                "col": "t_10min",
+                "state": "match",
+                "pulse": false
+              },
+              {
+                "row": 8,
+                "col": "t_10min",
+                "state": "match",
+                "pulse": true
+              }
+            ],
+            "label": "10-min threshold: guaranteed"
+          },
+          {
+            "at": 19.5,
+            "cells": [
+              {
+                "row": 0,
+                "col": "t_2min",
+                "state": "match"
+              },
+              {
+                "row": 1,
+                "col": "t_2min",
+                "state": "match"
+              },
+              {
+                "row": 2,
+                "col": "t_2min",
+                "state": "match"
+              },
+              {
+                "row": 3,
+                "col": "t_2min",
+                "state": "match"
+              },
+              {
+                "row": 4,
+                "col": "t_2min",
+                "state": "match"
+              },
+              {
+                "row": 5,
+                "col": "t_2min",
+                "state": "match"
+              },
+              {
+                "row": 6,
+                "col": "t_2min",
+                "state": "match"
+              },
+              {
+                "row": 7,
+                "col": "t_2min",
+                "state": "match"
+              }
+            ]
+          },
+          {
+            "at": 20.5,
+            "cells": [
+              {
+                "row": 8,
+                "col": "t_2min",
+                "state": "active",
+                "pulse": true
+              }
+            ],
+            "label": "2-min threshold: best effort"
+          }
+        ],
+        "lineAt": [
+          8.0,
+          10.0
+        ],
+        "guess": {
+          "at": 10.0,
+          "seconds": 3,
+          "prompt": "How far behind is event 6?",
+          "options": [
+            "17 min 40 s",
+            "2 min 40 s"
+          ],
+          "persist": false
+        },
+        "stamp": [
+          {
+            "at": 13.2,
+            "option": 1,
+            "text": "✓",
+            "tone": "match"
+          },
+          {
+            "at": 13.6,
+            "option": 0,
+            "strike": true
+          }
+        ],
+        "codeHighlight": {
+          "steps": [
+            {
+              "lines": [
+                2,
+                3,
+                4,
+                5
+              ],
+              "note": "max seen so far",
+              "at": 0.5
+            },
+            {
+              "lines": [
+                9
+              ],
+              "note": "behind",
+              "at": 12.0
+            },
+            {
+              "lines": [
+                10,
+                11
+              ],
+              "note": "10-min threshold",
+              "at": 17.0
+            },
+            {
+              "lines": [
+                12,
+                13
+              ],
+              "note": "2-min threshold",
+              "at": 20.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "v20-two-clocks",
+      "chapter": "3. The 17-minute-late purchase",
+      "duration_sec": 15,
+      "beat": "SIGNATURE. TimeAxis 09:00 → 09:22, lanes 'wall clock' and 'event time'. 0.5 s: bar 09:04:00 → 09:21:40 on the wall-clock lane, label '17 min 40 s' (computed). 2.5 s: strike (thud). 3.2 s: the bar slides to the event-time lane and shrinks to 09:04:00 → 09:06:40, label rolls to '2 min 40 s' (swoosh). 6 s: camera push-in. 7.5 s: line 'watermark 08:56:40' (10-min threshold); event 6 is inside → green 'guaranteed'. 10 s: line 'watermark 09:04:40' (2-min threshold); event 6 is past it → amber 'best effort'. 12 s: badge 'watermark moves only with newer events'. FACT-CHECK CONSTRAINT: event 6 is never shown dropped or struck (in Spark the 09:00-09:10 window is still open at watermark 09:04:40, so it would still be counted); only its guarantee level changes.",
+      "on_screen_text": [
+        "17 min 40 s late on the clock. 2 min 40 s in event time.",
+        "Spark: lateness in event time, not wall-clock delay",
+        "Illustration of the rule, not Spark itself"
+      ],
+      "narration": "That's the trap. Seventeen minutes forty late on the wall clock, but only two minutes forty in event time. The watermark is built from event times, and it moves only when newer events arrive.",
+      "component": "TimeAxis",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 2,
+          "total": 6
+        },
+        "range": {
+          "from": "08:55:00",
+          "to": "09:22:00"
+        },
+        "lanes": [
+          {
+            "id": "wall",
+            "label": "wall clock"
+          },
+          {
+            "id": "event",
+            "label": "event time"
+          }
+        ],
+        "markers": [
+          {
+            "id": "wall6",
+            "t": "09:21:40",
+            "lane": "wall",
+            "label": "6 arrives",
+            "at": -1
+          },
+          {
+            "id": "x0",
+            "t": "09:00:05",
+            "lane": "event",
+            "label": "1",
+            "at": -1
+          },
+          {
+            "id": "x1",
+            "t": "09:01:10",
+            "lane": "event",
+            "label": "2",
+            "at": -1
+          },
+          {
+            "id": "x2",
+            "t": "09:02:00",
+            "lane": "event",
+            "label": "3",
+            "at": -1
+          },
+          {
+            "id": "x3",
+            "t": "09:02:30",
+            "lane": "event",
+            "label": "4",
+            "at": -1
+          },
+          {
+            "id": "x4",
+            "t": "09:02:00",
+            "lane": "event",
+            "label": "",
+            "at": -1
+          },
+          {
+            "id": "x5",
+            "t": "09:03:15",
+            "lane": "event",
+            "label": "5",
+            "at": -1
+          },
+          {
+            "id": "x6",
+            "t": "09:05:20",
+            "lane": "event",
+            "label": "7",
+            "at": -1
+          },
+          {
+            "id": "x7",
+            "t": "09:06:40",
+            "lane": "event",
+            "label": "8",
+            "at": -1
+          },
+          {
+            "id": "x8",
+            "t": "09:04:00",
+            "lane": "event",
+            "label": "6",
+            "at": -1
+          }
+        ],
+        "cursor": {
+          "lane": "event"
+        },
+        "spans": [
+          {
+            "id": "lag",
+            "lane": "wall",
+            "from": "09:04:00",
+            "to": "09:21:40",
+            "at": 0.5,
+            "strikeAt": 2.5,
+            "morph": {
+              "lane": "event",
+              "from": "09:04:00",
+              "to": "09:06:40",
+              "at": 3.5,
+              "tone": "active"
+            }
+          }
+        ],
+        "thresholds": [
+          {
+            "seconds": 600,
+            "label": "10 min: guaranteed",
+            "at": 7.5,
+            "tone": "match"
+          },
+          {
+            "seconds": 120,
+            "label": "2 min: best effort",
+            "at": 10.0,
+            "tone": "active"
+          }
+        ],
+        "badges": [
+          {
+            "target": "x7",
+            "text": "watermark moves only with newer events",
+            "at": 12.5
+          }
+        ],
+        "camera": [
+          {
+            "at": 6.0,
+            "to": {
+              "x": 0.5,
+              "y": 0.5,
+              "scale": 1.05
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "v21-fix-3",
+      "chapter": "3. The 17-minute-late purchase",
+      "duration_sec": 4,
+      "beat": "Board scene: the compact 9-row table (problem-board layout) opens in the previous board's end state, badge 'ONE TABLE' then counter top-left. Tag ③ retags ✓ (ding); counter 2/6 → 3/6.",
+      "on_screen_text": [
+        "✓ Spark: watermark = max event time − threshold"
+      ],
+      "narration": "Fixed: in Spark, watermark equals max event time minus threshold.",
+      "component": "RowHighlight",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 2,
+          "total": 6,
+          "steps": [
+            {
+              "at": 0.5,
+              "value": 3
+            }
+          ]
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            }
+          ]
+        },
+        "title": "events",
+        "columns": [
+          "event_id",
+          "user_id",
+          "event_type",
+          "event_at",
+          "arrived_at"
+        ],
+        "rows": [
+          [
+            1,
+            101,
+            "page_view",
+            "09:00:05",
+            "09:00:06"
+          ],
+          [
+            2,
+            102,
+            "page_view",
+            "09:01:10",
+            "09:01:11"
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            "09:02:01"
+          ],
+          [
+            4,
+            101,
+            "click",
+            "09:02:30",
+            "09:02:31"
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            "09:02:45"
+          ],
+          [
+            5,
+            103,
+            "page_view",
+            "09:03:15",
+            "09:03:16"
+          ],
+          [
+            7,
+            103,
+            "click",
+            "09:05:20",
+            "09:05:21"
+          ],
+          [
+            8,
+            102,
+            "purchase",
+            "09:06:40",
+            "09:06:41"
+          ],
+          [
+            6,
+            101,
+            "purchase",
+            "09:04:00",
+            "09:21:40"
+          ]
+        ],
+        "compact": true,
+        "idle": "pulse",
+        "steps": [
+          {
+            "at": -1,
+            "tags": [
+              {
+                "id": "p1",
+                "text": "keyed by user_id",
+                "tone": "match",
+                "badge": "1",
+                "row": 0
+              },
+              {
+                "id": "p2",
+                "text": "count by event_time",
+                "tone": "match",
+                "badge": "2",
+                "row": 2
+              },
+              {
+                "id": "p3",
+                "text": "arrives 17 min 40 s late",
+                "tone": "warning",
+                "badge": "3",
+                "row": 8
+              },
+              {
+                "id": "p4",
+                "text": "a retry: same event twice",
+                "tone": "warning",
+                "badge": "4",
+                "row": 4
+              },
+              {
+                "id": "p5",
+                "text": "dashboard says 4 clicks",
+                "tone": "warning",
+                "badge": "5",
+                "row": 6
+              },
+              {
+                "id": "p6",
+                "text": "not partitioned yet",
+                "tone": "warning",
+                "badge": "6",
+                "row": "title"
+              }
+            ],
+            "retag": [
+              {
+                "id": "p1",
+                "check": true
+              },
+              {
+                "id": "p2",
+                "check": true
+              }
+            ]
+          },
+          {
+            "at": 0.5,
+            "retag": [
+              {
+                "id": "p3",
+                "text": "Spark watermark",
+                "tone": "match",
+                "check": true
+              }
+            ],
+            "label": "problem 3 fixed"
+          },
+          {
+            "at": 1.4,
+            "cells": [
+              {
+                "row": 8,
+                "col": "event_at",
+                "state": "active",
+                "pulse": true
+              }
+            ]
+          },
+          {
+            "at": 2.6,
+            "label": "lateness by event time"
+          }
+        ]
+      }
+    },
+    {
+      "id": "v22-guess-retry",
+      "chapter": "4. Run it twice, get it once",
+      "duration_sec": 11,
+      "beat": "CodePanel (block 3). Code steps highlight PRIMARY KEY (0.5 s), the first INSERT (1.5 s), the second INSERT (2.5 s). 3.5 s: guess bar 'Rows in the table?' [18 · 9 · 8], 3 s ring. 6.7 s: stamp ✓ on 8, strikes on 18 and 9. 8 s: the SELECT line highlights. No claim about what a plain INSERT would return.",
+      "on_screen_text": [
+        "Assume your pipeline runs twice.",
+        "Load 9 rows. Run the same load again.",
+        "Rows in the table?"
+      ],
+      "narration": "Assume your pipeline runs twice. Retries make it likely. Load nine rows, then run the same load again. How many rows end up in the table? Eight.",
+      "code_block": 3,
+      "component": "CodePanel",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 3,
+          "total": 6
+        },
+        "tile": {
+          "label": "events_clean rows",
+          "position": "right",
+          "steps": [
+            {
+              "at": -1,
+              "value": 0
+            }
+          ]
+        },
+        "lineAt": [
+          0.6,
+          3.5
+        ],
+        "steps": [
+          {
+            "lines": [
+              2
+            ],
+            "note": "PRIMARY KEY",
+            "at": 0.5
+          },
+          {
+            "lines": [
+              6,
+              7,
+              8
+            ],
+            "note": "load 1",
+            "at": 1.5
+          },
+          {
+            "lines": [
+              9,
+              10,
+              11
+            ],
+            "note": "load 2: same load",
+            "at": 2.5
+          },
+          {
+            "lines": [
+              12,
+              13,
+              14
+            ],
+            "note": "SELECT",
+            "at": 8.0
+          }
+        ],
+        "guess": {
+          "at": 3.5,
+          "seconds": 3,
+          "prompt": "Rows in the table?",
+          "options": [
+            "18",
+            "9",
+            "8"
+          ],
+          "persist": false
+        },
+        "stamp": [
+          {
+            "at": 6.7,
+            "option": 2,
+            "text": "✓",
+            "tone": "match"
+          },
+          {
+            "at": 7.0,
+            "option": 0,
+            "strike": true
+          },
+          {
+            "at": 7.3,
+            "option": 1,
+            "strike": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "v23-on-conflict",
+      "chapter": "4. Run it twice, get it once",
+      "duration_sec": 26,
+      "beat": "RowHighlight (9 incoming rows) + code panel (block 3, continues from v22) + tile 'events_clean rows'. First load: rows go active one by one (0-9 s), the tile rolls 1 → 8; the event 3 copy is struck with tag 'event 3 copy: skipped' (thud). 14 s: code steps to the retry INSERT; all rows flash pending, tag 'retry: all skipped'; the tile pulses and stays 8. 20 s: code steps to SELECT.",
+      "on_screen_text": [
+        "DuckDB: PRIMARY KEY (event_id) + ON CONFLICT DO NOTHING",
+        "ON CONFLICT needs a PRIMARY KEY or UNIQUE constraint",
+        "Result: 8 rows, one per event"
+      ],
+      "narration": "In DuckDB, the cleanest guard is an enforced key: a primary key on event_id, plus ON CONFLICT DO NOTHING. ON CONFLICT needs a primary key or unique constraint to check against. The first load skips the copy of event 3. The retry is skipped entirely. Eight rows, one per event.",
+      "code_block": 3,
+      "component": "RowHighlight",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 3,
+          "total": 6
+        },
+        "tile": {
+          "label": "events_clean rows",
+          "position": "right",
+          "steps": [
+            {
+              "at": -1,
+              "value": 0
+            },
+            {
+              "at": 1.5,
+              "value": 1
+            },
+            {
+              "at": 2.3,
+              "value": 2
+            },
+            {
+              "at": 3.1,
+              "value": 3
+            },
+            {
+              "at": 3.9,
+              "value": 4
+            },
+            {
+              "at": 4.7,
+              "value": 4,
+              "note": "event 3 copy: skipped"
+            },
+            {
+              "at": 5.5,
+              "value": 5
+            },
+            {
+              "at": 6.3,
+              "value": 6
+            },
+            {
+              "at": 7.1,
+              "value": 7
+            },
+            {
+              "at": 7.9,
+              "value": 8
+            },
+            {
+              "at": 14.5,
+              "value": 8,
+              "note": "retry: all skipped"
+            },
+            {
+              "at": 20.5,
+              "value": 8,
+              "note": ""
+            }
+          ]
+        },
+        "title": "events",
+        "columns": [
+          "event_id",
+          "user_id",
+          "event_type",
+          "event_at",
+          "arrived_at"
+        ],
+        "rows": [
+          [
+            1,
+            101,
+            "page_view",
+            "09:00:05",
+            "09:00:06"
+          ],
+          [
+            2,
+            102,
+            "page_view",
+            "09:01:10",
+            "09:01:11"
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            "09:02:01"
+          ],
+          [
+            4,
+            101,
+            "click",
+            "09:02:30",
+            "09:02:31"
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            "09:02:45"
+          ],
+          [
+            5,
+            103,
+            "page_view",
+            "09:03:15",
+            "09:03:16"
+          ],
+          [
+            7,
+            103,
+            "click",
+            "09:05:20",
+            "09:05:21"
+          ],
+          [
+            8,
+            102,
+            "purchase",
+            "09:06:40",
+            "09:06:41"
+          ],
+          [
+            6,
+            101,
+            "purchase",
+            "09:04:00",
+            "09:21:40"
+          ]
+        ],
+        "idle": "pulse",
+        "lineAt": [
+          1.5,
+          21.0
+        ],
+        "steps": [
+          {
+            "at": 1.5,
+            "rows": [
+              0
+            ],
+            "state": "match",
+            "label": "load 1"
+          },
+          {
+            "at": 2.3,
+            "rows": [
+              1
+            ],
+            "state": "match"
+          },
+          {
+            "at": 3.1,
+            "rows": [
+              2
+            ],
+            "state": "match"
+          },
+          {
+            "at": 3.9,
+            "rows": [
+              3
+            ],
+            "state": "match"
+          },
+          {
+            "at": 4.7,
+            "rows": [
+              4
+            ],
+            "state": "noMatch",
+            "label": "event 3 copy: skipped"
+          },
+          {
+            "at": 5.5,
+            "rows": [
+              5
+            ],
+            "state": "match"
+          },
+          {
+            "at": 6.3,
+            "rows": [
+              6
+            ],
+            "state": "match"
+          },
+          {
+            "at": 7.1,
+            "rows": [
+              7
+            ],
+            "state": "match"
+          },
+          {
+            "at": 7.9,
+            "rows": [
+              8
+            ],
+            "state": "match"
+          },
+          {
+            "at": 10.5,
+            "label": "load 1 done: 8 rows"
+          },
+          {
+            "at": 14.5,
+            "rows": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "state": "pending",
+            "label": "retry: all skipped",
+            "reset": true
+          },
+          {
+            "at": 16.0,
+            "rows": [
+              0,
+              1,
+              2
+            ],
+            "state": "noMatch"
+          },
+          {
+            "at": 17.0,
+            "rows": [
+              3,
+              4,
+              5
+            ],
+            "state": "noMatch"
+          },
+          {
+            "at": 18.0,
+            "rows": [
+              6,
+              7,
+              8
+            ],
+            "state": "noMatch"
+          },
+          {
+            "at": 20.5,
+            "reset": true,
+            "rows": [
+              0,
+              1,
+              2,
+              3,
+              5,
+              6,
+              7,
+              8
+            ],
+            "state": "match",
+            "label": "8 rows, one per event"
+          },
+          {
+            "at": 21.0,
+            "rows": [
+              4
+            ],
+            "state": "noMatch"
+          }
+        ],
+        "stamp": [
+          {
+            "at": 22.5,
+            "text": "8 rows",
+            "tone": "match"
+          }
+        ],
+        "codeHighlight": {
+          "steps": [
+            {
+              "lines": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "note": "keyed table",
+              "at": 0.5
+            },
+            {
+              "lines": [
+                6,
+                7,
+                8
+              ],
+              "note": "load 1",
+              "at": 1.0
+            },
+            {
+              "lines": [
+                9,
+                10,
+                11
+              ],
+              "note": "retry",
+              "at": 14.0
+            },
+            {
+              "lines": [
+                12,
+                13,
+                14
+              ],
+              "note": "SELECT",
+              "at": 20.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "v24-producer",
+      "chapter": "4. Run it twice, get it once",
+      "duration_sec": 16,
+      "beat": "FlowGraph producer → broker. Packet 'seq 7' travels, then ✕ 'timeout' (buzz) at 4 s. Resend 'seq 7' at 6 s. Broker badge 'duplicate: kept one' at 9 s (ding). 12 s: a second source node lights, dashed, with '?' and label 'duplicates from elsewhere'.",
+      "on_screen_text": [
+        "Kafka idempotent producer: producer ID + sequence number",
+        "Covers producer retries into Kafka, not every duplicate"
+      ],
+      "narration": "Kafka handles one source of duplicates for you. The idempotent producer gives each message a producer ID and a sequence number, so the broker dedupes a resend. But that only covers producer retries into Kafka, not every duplicate.",
+      "component": "FlowGraph",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 3,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            }
+          ]
+        },
+        "reveal": true,
+        "nodes": [
+          {
+            "id": "prod",
+            "label": "producer",
+            "sublabel": "producer ID + seq",
+            "icon": "task",
+            "x": 0.1,
+            "y": 0.25
+          },
+          {
+            "id": "broker",
+            "label": "Kafka broker",
+            "icon": "disk",
+            "x": 0.7,
+            "y": 0.25
+          },
+          {
+            "id": "other",
+            "label": "another source",
+            "icon": "doc",
+            "x": 0.7,
+            "y": 0.85,
+            "hidden": true,
+            "style": "dashed"
+          }
+        ],
+        "edges": [
+          {
+            "from": "prod",
+            "to": "broker",
+            "dots": 1
+          },
+          {
+            "from": "broker",
+            "to": "prod",
+            "dots": 0,
+            "style": "dashed"
+          },
+          {
+            "from": "other",
+            "to": "broker",
+            "dots": 0,
+            "style": "dashed"
+          }
+        ],
+        "steps": [
+          {
+            "at": 1.0,
+            "packet": {
+              "label": "seq 7",
+              "path": [
+                "prod",
+                "broker"
+              ]
+            }
+          },
+          {
+            "at": 3.5,
+            "packet": {
+              "label": "ack",
+              "path": [
+                "broker",
+                "prod"
+              ],
+              "colorIndex": 2,
+              "fail": {
+                "edge": "broker>prod",
+                "label": "timeout"
+              }
+            }
+          },
+          {
+            "at": 6.0,
+            "packet": {
+              "label": "seq 7",
+              "path": [
+                "prod",
+                "broker"
+              ],
+              "colorIndex": 1
+            }
+          },
+          {
+            "at": 8.0,
+            "light": [
+              "broker"
+            ]
+          },
+          {
+            "at": 10.0,
+            "light": [
+              "prod"
+            ]
+          },
+          {
+            "at": 11.5,
+            "show": [
+              "other"
+            ]
+          },
+          {
+            "at": 13.0,
+            "light": [
+              "other>broker"
+            ]
+          },
+          {
+            "at": 14.5,
+            "light": [
+              "prod"
+            ]
+          },
+          {
+            "at": 15.5,
+            "light": [
+              "broker"
+            ]
+          },
+          {
+            "at": 16.5,
+            "light": [
+              "other"
+            ]
+          },
+          {
+            "at": 17.5,
+            "light": [
+              "broker"
+            ]
+          }
+        ],
+        "badges": [
+          {
+            "target": "broker",
+            "text": "duplicate: kept one",
+            "tone": "match",
+            "at": 9.0
+          },
+          {
+            "target": "other",
+            "text": "duplicates from elsewhere",
+            "tone": "active",
+            "at": 13.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "v25-exactly-once",
+      "chapter": "4. Run it twice, get it once",
+      "duration_sec": 17,
+      "beat": "FlowGraph replayable source ⇄ idempotent sink. Sink value '8 rows'. 4 s: a replay packet loops back (swoosh), the sink stays 8 (pulse). 9 s: a second replay, still 8. 12 s: a chip 'event_id + event_time · with watermark' slides onto the stream edge.",
+      "on_screen_text": [
+        "Spark exactly-once: replayable source + idempotent sink",
+        "In-stream: dropDuplicates on event_id + event_time"
+      ],
+      "narration": "Spark's docs describe end-to-end exactly-once as two properties together: a replayable source and an idempotent sink. Replay all you like, the sink stays at eight. Inside the stream, Spark can dropDuplicates on event_id plus event time, with a watermark.",
+      "component": "FlowGraph",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 3,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            }
+          ]
+        },
+        "reveal": true,
+        "nodes": [
+          {
+            "id": "src",
+            "label": "source",
+            "sublabel": "replayable",
+            "icon": "disk",
+            "x": 0.0,
+            "y": 0.4
+          },
+          {
+            "id": "job",
+            "label": "stream job",
+            "icon": "task",
+            "x": 0.5,
+            "y": 0.4
+          },
+          {
+            "id": "sink",
+            "label": "sink",
+            "sublabel": "idempotent",
+            "icon": "table",
+            "x": 1.0,
+            "y": 0.4,
+            "value": "8 rows"
+          }
+        ],
+        "edges": [
+          {
+            "from": "src",
+            "to": "job",
+            "dots": 1
+          },
+          {
+            "from": "job",
+            "to": "sink",
+            "dots": 1,
+            "colorIndex": 1
+          }
+        ],
+        "steps": [
+          {
+            "at": 1.5,
+            "packet": {
+              "label": "8 events",
+              "path": [
+                "src",
+                "job",
+                "sink"
+              ],
+              "colorIndex": 1
+            }
+          },
+          {
+            "at": 4.5,
+            "packet": {
+              "label": "replay",
+              "path": [
+                "src",
+                "job",
+                "sink"
+              ],
+              "loop": true,
+              "colorIndex": 2
+            }
+          },
+          {
+            "at": 8.5,
+            "value": {
+              "sink": "8 rows"
+            },
+            "packet": {
+              "label": "replay",
+              "path": [
+                "src",
+                "job",
+                "sink"
+              ],
+              "loop": true,
+              "colorIndex": 2
+            }
+          },
+          {
+            "at": 13.0,
+            "light": [
+              "job"
+            ]
+          },
+          {
+            "at": 15.0,
+            "light": [
+              "sink"
+            ]
+          },
+          {
+            "at": 17.0,
+            "light": [
+              "src"
+            ]
+          },
+          {
+            "at": 19.0,
+            "light": [
+              "job"
+            ]
+          },
+          {
+            "at": 21.0,
+            "light": [
+              "sink"
+            ]
+          }
+        ],
+        "badges": [
+          {
+            "target": "job",
+            "text": "event_id + event_time · with watermark",
+            "tone": "active",
+            "at": 12.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "v26-fix-4",
+      "chapter": "4. Run it twice, get it once",
+      "duration_sec": 4,
+      "beat": "Board scene: the compact 9-row table (problem-board layout) opens in the previous board's end state, badge 'ONE TABLE' then counter top-left. Tag ④ retags ✓ (ding); counter 3/6 → 4/6.",
+      "on_screen_text": [
+        "✓ Assume every step runs twice; key on event_id"
+      ],
+      "narration": "Fixed: assume every step runs twice. Key on event_id.",
+      "component": "RowHighlight",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 3,
+          "total": 6,
+          "steps": [
+            {
+              "at": 0.5,
+              "value": 4
+            }
+          ]
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            }
+          ]
+        },
+        "title": "events",
+        "columns": [
+          "event_id",
+          "user_id",
+          "event_type",
+          "event_at",
+          "arrived_at"
+        ],
+        "rows": [
+          [
+            1,
+            101,
+            "page_view",
+            "09:00:05",
+            "09:00:06"
+          ],
+          [
+            2,
+            102,
+            "page_view",
+            "09:01:10",
+            "09:01:11"
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            "09:02:01"
+          ],
+          [
+            4,
+            101,
+            "click",
+            "09:02:30",
+            "09:02:31"
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            "09:02:45"
+          ],
+          [
+            5,
+            103,
+            "page_view",
+            "09:03:15",
+            "09:03:16"
+          ],
+          [
+            7,
+            103,
+            "click",
+            "09:05:20",
+            "09:05:21"
+          ],
+          [
+            8,
+            102,
+            "purchase",
+            "09:06:40",
+            "09:06:41"
+          ],
+          [
+            6,
+            101,
+            "purchase",
+            "09:04:00",
+            "09:21:40"
+          ]
+        ],
+        "compact": true,
+        "idle": "pulse",
+        "steps": [
+          {
+            "at": -1,
+            "tags": [
+              {
+                "id": "p1",
+                "text": "keyed by user_id",
+                "tone": "match",
+                "badge": "1",
+                "row": 0
+              },
+              {
+                "id": "p2",
+                "text": "count by event_time",
+                "tone": "match",
+                "badge": "2",
+                "row": 2
+              },
+              {
+                "id": "p3",
+                "text": "Spark watermark",
+                "tone": "match",
+                "badge": "3",
+                "row": 8
+              },
+              {
+                "id": "p4",
+                "text": "a retry: same event twice",
+                "tone": "warning",
+                "badge": "4",
+                "row": 4
+              },
+              {
+                "id": "p5",
+                "text": "dashboard says 4 clicks",
+                "tone": "warning",
+                "badge": "5",
+                "row": 6
+              },
+              {
+                "id": "p6",
+                "text": "not partitioned yet",
+                "tone": "warning",
+                "badge": "6",
+                "row": "title"
+              }
+            ],
+            "retag": [
+              {
+                "id": "p1",
+                "check": true
+              },
+              {
+                "id": "p2",
+                "check": true
+              },
+              {
+                "id": "p3",
+                "check": true
+              }
+            ]
+          },
+          {
+            "at": 0.5,
+            "retag": [
+              {
+                "id": "p4",
+                "text": "key on event_id",
+                "tone": "match",
+                "check": true
+              }
+            ],
+            "label": "problem 4 fixed"
+          },
+          {
+            "at": 1.4,
+            "cells": [
+              {
+                "row": 2,
+                "col": "event_id",
+                "state": "match",
+                "pulse": true
+              },
+              {
+                "row": 4,
+                "col": "event_id",
+                "state": "match",
+                "pulse": true
+              }
+            ]
+          },
+          {
+            "at": 2.6,
+            "rows": [
+              2,
+              4
+            ],
+            "state": "match",
+            "label": "same event_id = same event"
+          }
+        ]
+      }
+    },
+    {
+      "id": "v27-bronze",
+      "chapter": "5. Bronze, silver, gold: 4 clicks → 3",
+      "duration_sec": 14,
+      "beat": "DataTable of the block 4 result + code panel (block 4) + tile 'clicks' at 4. Result rows reveal. 3 s: the click row highlights. 5 s: tile pulses, note 'event 3 counted twice'. Code steps GROUP BY → COUNT.",
+      "on_screen_text": [
+        "Bronze: raw, unvalidated, as it arrived",
+        "Count straight from bronze: click 4"
+      ],
+      "narration": "Back to the dashboard. Bronze is raw, unvalidated data, as it arrived. Count clicks straight from bronze and you get four. Event 3 is counted twice.",
+      "code_block": 4,
+      "component": "RowHighlight",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 4,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            },
+            {
+              "at": 5.0,
+              "value": 4,
+              "note": "event 3 counted twice"
+            }
+          ],
+          "position": "right"
+        },
+        "title": "bronze: events by type",
+        "columns": [
+          "event_type",
+          "bronze_rows"
+        ],
+        "rows": [
+          [
+            "click",
+            4
+          ],
+          [
+            "page_view",
+            3
+          ],
+          [
+            "purchase",
+            2
+          ]
+        ],
+        "idle": "pulse",
+        "lineAt": [
+          3.0
+        ],
+        "steps": [
+          {
+            "at": 0.5,
+            "rows": [
+              1
+            ],
+            "state": "pending",
+            "label": "page_view: 3"
+          },
+          {
+            "at": 1.0,
+            "rows": [
+              2
+            ],
+            "state": "pending",
+            "label": "purchase: 2"
+          },
+          {
+            "at": 7.0,
+            "cells": [
+              {
+                "row": 1,
+                "col": "bronze_rows",
+                "state": "pending",
+                "pulse": true
+              }
+            ]
+          },
+          {
+            "at": 10.0,
+            "cells": [
+              {
+                "row": 0,
+                "col": "bronze_rows",
+                "state": "active",
+                "pulse": true
+              }
+            ]
+          },
+          {
+            "at": 3.0,
+            "rows": [
+              0
+            ],
+            "state": "active",
+            "label": "click: 4",
+            "cells": [
+              {
+                "row": 0,
+                "col": "bronze_rows",
+                "state": "active",
+                "pulse": true
+              }
+            ]
+          }
+        ],
+        "codeHighlight": {
+          "steps": [
+            {
+              "lines": [
+                4
+              ],
+              "note": "GROUP BY",
+              "at": 0.5
+            },
+            {
+              "lines": [
+                2
+              ],
+              "note": "COUNT(*)",
+              "at": 3.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "v28-layers",
+      "chapter": "5. Bronze, silver, gold: 4 clicks → 3",
+      "duration_sec": 14,
+      "beat": "FlowGraph bronze → silver → gold → tile node. The click dot: a 'click' packet travels bronze → silver → gold → tile, one hop per beat, lighting each layer (swoosh, pop). The tile node still holds 4.",
+      "on_screen_text": [
+        "Medallion (Databricks): bronze → silver → gold",
+        "Silver: cleaned, validated, deduplicated",
+        "Gold: aggregated for dashboards and BI"
+      ],
+      "narration": "The medallion architecture, as Databricks describes it. Bronze: raw. Silver: cleaned, validated, deduplicated. Gold: aggregated for dashboards and BI. Follow one click through.",
+      "component": "FlowGraph",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 4,
+          "total": 6
+        },
+        "reveal": true,
+        "nodes": [
+          {
+            "id": "bronze",
+            "label": "bronze",
+            "sublabel": "raw",
+            "icon": "file",
+            "x": 0.0,
+            "y": 0.15
+          },
+          {
+            "id": "silver",
+            "label": "silver",
+            "sublabel": "deduplicated",
+            "icon": "shield",
+            "x": 0.5,
+            "y": 0.15
+          },
+          {
+            "id": "gold",
+            "label": "gold",
+            "sublabel": "aggregated",
+            "icon": "table",
+            "x": 1.0,
+            "y": 0.15
+          },
+          {
+            "id": "tile",
+            "label": "clicks",
+            "kind": "tile",
+            "value": 4,
+            "x": 1.0,
+            "y": 0.85
+          }
+        ],
+        "edges": [
+          {
+            "from": "bronze",
+            "to": "silver",
+            "dots": 1
+          },
+          {
+            "from": "silver",
+            "to": "gold",
+            "dots": 1,
+            "colorIndex": 1
+          },
+          {
+            "from": "gold",
+            "to": "tile",
+            "dots": 1,
+            "colorIndex": 2
+          }
+        ],
+        "lineAt": [
+          3.0,
+          6.5
+        ],
+        "steps": [
+          {
+            "at": 1.0,
+            "packet": {
+              "label": "click",
+              "path": [
+                "bronze",
+                "silver"
+              ]
+            }
+          },
+          {
+            "at": 3.5,
+            "packet": {
+              "label": "click",
+              "path": [
+                "silver",
+                "gold"
+              ],
+              "colorIndex": 1
+            }
+          },
+          {
+            "at": 6.5,
+            "packet": {
+              "label": "click",
+              "path": [
+                "gold",
+                "tile"
+              ],
+              "colorIndex": 2
+            }
+          },
+          {
+            "at": 9.5,
+            "packet": {
+              "label": "click",
+              "path": [
+                "bronze",
+                "silver",
+                "gold",
+                "tile"
+              ],
+              "colorIndex": 3
+            }
+          }
+        ],
+        "focus": [
+          {
+            "at": 3.0,
+            "nodes": [
+              "silver"
+            ]
+          },
+          {
+            "at": 6.0,
+            "nodes": [
+              "gold"
+            ]
+          },
+          {
+            "at": 8.5,
+            "nodes": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "v29-silver",
+      "chapter": "5. Bronze, silver, gold: 4 clicks → 3",
+      "duration_sec": 22,
+      "beat": "RowHighlight + code panel (block 5). rn cells fill (tick). 8 s: both event 3 rows active, rn 1 and 2. 11 s: rn 2 struck (thud). 13 s: that row drops out and the table shrinks 9 → 8 (swoosh). 17 s: chip '9 in, 8 out'.",
+      "on_screen_text": [
+        "Silver: ROW_NUMBER() per event_id, keep rn = 1",
+        "No constraint needed; rerun from bronze any time"
+      ],
+      "narration": "Silver removes the duplicate. ROW_NUMBER, per event_id, ordered by ingest time, numbers every copy. Keep row one, the first arrival. Nine rows in, eight out. It's just a query, so no constraint is needed, and you can rerun it from bronze any time.",
+      "code_block": 5,
+      "component": "RowHighlight",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 4,
+          "total": 6
+        },
+        "title": "bronze to silver",
+        "columns": [
+          "event_id",
+          "user_id",
+          "event_type",
+          "event_at",
+          "rn"
+        ],
+        "rows": [
+          [
+            1,
+            101,
+            "page_view",
+            "09:00:05",
+            1
+          ],
+          [
+            2,
+            102,
+            "page_view",
+            "09:01:10",
+            1
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            1
+          ],
+          [
+            4,
+            101,
+            "click",
+            "09:02:30",
+            1
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            2
+          ],
+          [
+            5,
+            103,
+            "page_view",
+            "09:03:15",
+            1
+          ],
+          [
+            7,
+            103,
+            "click",
+            "09:05:20",
+            1
+          ],
+          [
+            8,
+            102,
+            "purchase",
+            "09:06:40",
+            1
+          ],
+          [
+            6,
+            101,
+            "purchase",
+            "09:04:00",
+            1
+          ]
+        ],
+        "idle": "pulse",
+        "lineAt": [
+          17.0
+        ],
+        "steps": [
+          {
+            "at": 0.5,
+            "cells": [
+              {
+                "row": 0,
+                "col": "rn",
+                "state": "match"
+              }
+            ]
+          },
+          {
+            "at": 1.0,
+            "cells": [
+              {
+                "row": 1,
+                "col": "rn",
+                "state": "match"
+              }
+            ]
+          },
+          {
+            "at": 1.5,
+            "cells": [
+              {
+                "row": 2,
+                "col": "rn",
+                "state": "match"
+              }
+            ]
+          },
+          {
+            "at": 2.0,
+            "cells": [
+              {
+                "row": 3,
+                "col": "rn",
+                "state": "match"
+              }
+            ]
+          },
+          {
+            "at": 2.5,
+            "cells": [
+              {
+                "row": 4,
+                "col": "rn",
+                "state": "noMatch"
+              }
+            ]
+          },
+          {
+            "at": 3.0,
+            "cells": [
+              {
+                "row": 5,
+                "col": "rn",
+                "state": "match"
+              }
+            ]
+          },
+          {
+            "at": 3.5,
+            "cells": [
+              {
+                "row": 6,
+                "col": "rn",
+                "state": "match"
+              }
+            ]
+          },
+          {
+            "at": 4.0,
+            "cells": [
+              {
+                "row": 7,
+                "col": "rn",
+                "state": "match"
+              }
+            ]
+          },
+          {
+            "at": 4.5,
+            "cells": [
+              {
+                "row": 8,
+                "col": "rn",
+                "state": "match"
+              }
+            ]
+          },
+          {
+            "at": 8.0,
+            "rows": [
+              2,
+              4
+            ],
+            "state": "active",
+            "label": "event 3: rn 1 and rn 2"
+          },
+          {
+            "at": 11.0,
+            "rows": [
+              4
+            ],
+            "state": "noMatch",
+            "label": "rn = 2: dropped"
+          },
+          {
+            "at": 13.5,
+            "order": [
+              0,
+              1,
+              2,
+              3,
+              5,
+              8,
+              6,
+              7
+            ],
+            "label": "WHERE rn = 1"
+          },
+          {
+            "at": 17.0,
+            "label": "9 in, 8 out"
+          }
+        ],
+        "codeHighlight": {
+          "steps": [
+            {
+              "lines": [
+                4,
+                5,
+                6,
+                7,
+                8
+              ],
+              "note": "ROW_NUMBER per event_id",
+              "at": 0.5
+            },
+            {
+              "lines": [
+                10
+              ],
+              "note": "keep rn = 1",
+              "at": 11.5
+            },
+            {
+              "lines": [
+                11
+              ],
+              "note": "ORDER BY",
+              "at": 13.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "v30-gold-flip",
+      "chapter": "5. Bronze, silver, gold: 4 clicks → 3",
+      "duration_sec": 16,
+      "beat": "DataTable of the block 6 result + code panel (block 6) + tile 'clicks'. Rows reveal. 5 s: camera pushes in to the tile. 6.5 s: PAYOFF: 4 is struck and rolls to 3 (thud → ding). Line 2 'There were 3.' appears at 8 s (lineAt). 10 s: camera back.",
+      "on_screen_text": [
+        "Gold: click 3, page_view 3, purchase 2",
+        "There were 3."
+      ],
+      "narration": "Gold groups silver by date and event type. Three clicks, three page views, two purchases. The dashboard now reads deduplicated silver. There were three.",
+      "code_block": 6,
+      "component": "DataTable",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 4,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 4,
+              "note": ""
+            },
+            {
+              "at": 6.5,
+              "value": 3,
+              "strike": true,
+              "tone": "match",
+              "note": "event 3 counted twice"
+            }
+          ],
+          "position": "right"
+        },
+        "title": "gold: events by type",
+        "columns": [
+          "event_date",
+          "event_type",
+          "events",
+          "users"
+        ],
+        "rows": [
+          [
+            "2026-10-19",
+            "click",
+            3,
+            3
+          ],
+          [
+            "2026-10-19",
+            "page_view",
+            3,
+            3
+          ],
+          [
+            "2026-10-19",
+            "purchase",
+            2,
+            2
+          ]
+        ],
+        "highlightRows": [
+          0
+        ],
+        "idle": "pulse",
+        "lineAt": [
+          8.0
+        ],
+        "camera": [
+          {
+            "at": 5.0,
+            "to": {
+              "x": 0.55,
+              "y": 0.5,
+              "scale": 1.3
+            }
+          },
+          {
+            "at": 10.0,
+            "to": {
+              "scale": 1
+            }
+          }
+        ],
+        "stamp": [
+          {
+            "at": 8.5,
+            "text": "4 → 3",
+            "tone": "match"
+          }
+        ],
+        "codeHighlight": {
+          "steps": [
+            {
+              "lines": [
+                4
+              ],
+              "note": "silver_events",
+              "at": 0.5
+            },
+            {
+              "lines": [
+                5
+              ],
+              "note": "GROUP BY",
+              "at": 2.5
+            },
+            {
+              "lines": [
+                2,
+                3
+              ],
+              "note": "COUNT",
+              "at": 4.0
+            },
+            {
+              "lines": [
+                6
+              ],
+              "note": "ORDER BY",
+              "at": 12.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "v31-two-guards",
+      "chapter": "5. Bronze, silver, gold: 4 clicks → 3",
+      "duration_sec": 12,
+      "beat": "Comparison. Left card 'DuckDB sink: PRIMARY KEY + ON CONFLICT', points 'needs PRIMARY KEY or UNIQUE', 'retry: all skipped', '8 rows'. Right card 'Silver query: ROW_NUMBER(), rn = 1', points 'no constraint needed', 'rerun from bronze', '8 rows'. Points reveal in turn. 9 s: stamp '=' (match).",
+      "on_screen_text": [
+        "Two guards, same 8 events"
+      ],
+      "narration": "Two guards, same result. The DuckDB sink needs a primary key or unique constraint. The silver query needs none. Both give eight events.",
+      "component": "Comparison",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 4,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 3,
+              "note": ""
+            }
+          ]
+        },
+        "left": {
+          "title": "DuckDB sink: PRIMARY KEY + ON CONFLICT",
+          "points": [
+            "needs PRIMARY KEY or UNIQUE",
+            "retry: all skipped",
+            "8 rows"
+          ],
+          "tone": "match"
+        },
+        "right": {
+          "title": "Silver query: ROW_NUMBER(), rn = 1",
+          "points": [
+            "no constraint needed",
+            "rerun from bronze",
+            "8 rows"
+          ],
+          "tone": "match"
+        },
+        "stamp": {
+          "text": "=",
+          "at": 9.0,
+          "tone": "active"
+        },
+        "idle": "pulse"
+      }
+    },
+    {
+      "id": "v32-rebuild",
+      "chapter": "5. Bronze, silver, gold: 4 clicks → 3",
+      "duration_sec": 15,
+      "beat": "FlowGraph bronze → silver → gold. 2 s: badge 'dedupe rule bug' on silver (hypothetical), silver struck (thud). 5 s: patch chip. 7 s: a packet re-flows from the untouched bronze (bronze pulses 'kept'), then silver and gold rebuild (tone match, ding).",
+      "on_screen_text": [
+        "Why keep bronze? Rules change.",
+        "Fix the query, rebuild silver from raw"
+      ],
+      "narration": "Why keep bronze at all? Because rules change. Find a bug in your dedupe, fix the query, and rebuild silver from the raw events you kept.",
+      "component": "FlowGraph",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 4,
+          "total": 6
+        },
+        "reveal": true,
+        "nodes": [
+          {
+            "id": "bronze",
+            "label": "bronze",
+            "sublabel": "raw",
+            "icon": "file",
+            "x": 0.0,
+            "y": 0.35
+          },
+          {
+            "id": "silver",
+            "label": "silver",
+            "sublabel": "deduplicated",
+            "icon": "shield",
+            "x": 0.5,
+            "y": 0.35
+          },
+          {
+            "id": "gold",
+            "label": "gold",
+            "sublabel": "aggregated",
+            "icon": "table",
+            "x": 1.0,
+            "y": 0.35
+          },
+          {
+            "id": "patch",
+            "label": "fix the query",
+            "icon": "test",
+            "x": 0.5,
+            "y": 0.95,
+            "hidden": true,
+            "style": "dashed"
+          }
+        ],
+        "edges": [
+          {
+            "from": "bronze",
+            "to": "silver",
+            "dots": 1
+          },
+          {
+            "from": "silver",
+            "to": "gold",
+            "dots": 1,
+            "colorIndex": 1
+          }
+        ],
+        "steps": [
+          {
+            "at": 2.0,
+            "tone": {
+              "silver": "noMatch"
+            }
+          },
+          {
+            "at": 5.0,
+            "show": [
+              "patch"
+            ]
+          },
+          {
+            "at": 7.0,
+            "packet": {
+              "label": "rebuild",
+              "path": [
+                "bronze",
+                "silver"
+              ],
+              "colorIndex": 2
+            }
+          },
+          {
+            "at": 8.5,
+            "tone": {
+              "silver": "match"
+            },
+            "packet": {
+              "label": "rebuild",
+              "path": [
+                "silver",
+                "gold"
+              ],
+              "colorIndex": 2
+            }
+          },
+          {
+            "at": 10.5,
+            "tone": {
+              "gold": "match"
+            }
+          }
+        ],
+        "badges": [
+          {
+            "target": "silver",
+            "text": "dedupe rule bug",
+            "tone": "noMatch",
+            "at": 2.0
+          },
+          {
+            "target": "bronze",
+            "text": "kept",
+            "tone": "match",
+            "at": 7.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "v33-fix-5",
+      "chapter": "5. Bronze, silver, gold: 4 clicks → 3",
+      "duration_sec": 4,
+      "beat": "Board scene: the compact 9-row table (problem-board layout) opens in the previous board's end state, badge 'ONE TABLE' then counter top-left. Tag ⑤ retags ✓ (ding); the tile shows 3; counter 4/6 → 5/6.",
+      "on_screen_text": [
+        "✓ Bronze keeps, silver fixes, gold answers"
+      ],
+      "narration": "Fixed: bronze keeps, silver fixes, gold answers.",
+      "component": "RowHighlight",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 4,
+          "total": 6,
+          "steps": [
+            {
+              "at": 0.5,
+              "value": 5
+            }
+          ]
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 3,
+              "note": ""
+            }
+          ]
+        },
+        "title": "events",
+        "columns": [
+          "event_id",
+          "user_id",
+          "event_type",
+          "event_at",
+          "arrived_at"
+        ],
+        "rows": [
+          [
+            1,
+            101,
+            "page_view",
+            "09:00:05",
+            "09:00:06"
+          ],
+          [
+            2,
+            102,
+            "page_view",
+            "09:01:10",
+            "09:01:11"
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            "09:02:01"
+          ],
+          [
+            4,
+            101,
+            "click",
+            "09:02:30",
+            "09:02:31"
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            "09:02:45"
+          ],
+          [
+            5,
+            103,
+            "page_view",
+            "09:03:15",
+            "09:03:16"
+          ],
+          [
+            7,
+            103,
+            "click",
+            "09:05:20",
+            "09:05:21"
+          ],
+          [
+            8,
+            102,
+            "purchase",
+            "09:06:40",
+            "09:06:41"
+          ],
+          [
+            6,
+            101,
+            "purchase",
+            "09:04:00",
+            "09:21:40"
+          ]
+        ],
+        "compact": true,
+        "idle": "pulse",
+        "steps": [
+          {
+            "at": -1,
+            "tags": [
+              {
+                "id": "p1",
+                "text": "keyed by user_id",
+                "tone": "match",
+                "badge": "1",
+                "row": 0
+              },
+              {
+                "id": "p2",
+                "text": "count by event_time",
+                "tone": "match",
+                "badge": "2",
+                "row": 2
+              },
+              {
+                "id": "p3",
+                "text": "Spark watermark",
+                "tone": "match",
+                "badge": "3",
+                "row": 8
+              },
+              {
+                "id": "p4",
+                "text": "key on event_id",
+                "tone": "match",
+                "badge": "4",
+                "row": 4
+              },
+              {
+                "id": "p5",
+                "text": "dashboard says 4 clicks",
+                "tone": "warning",
+                "badge": "5",
+                "row": 6
+              },
+              {
+                "id": "p6",
+                "text": "not partitioned yet",
+                "tone": "warning",
+                "badge": "6",
+                "row": "title"
+              }
+            ],
+            "retag": [
+              {
+                "id": "p1",
+                "check": true
+              },
+              {
+                "id": "p2",
+                "check": true
+              },
+              {
+                "id": "p3",
+                "check": true
+              },
+              {
+                "id": "p4",
+                "check": true
+              }
+            ]
+          },
+          {
+            "at": 0.5,
+            "retag": [
+              {
+                "id": "p5",
+                "text": "gold: 3 clicks",
+                "tone": "match",
+                "check": true
+              }
+            ],
+            "label": "problem 5 fixed"
+          },
+          {
+            "at": 1.4,
+            "cells": [
+              {
+                "row": 2,
+                "col": "event_type",
+                "state": "match",
+                "pulse": true
+              },
+              {
+                "row": 3,
+                "col": "event_type",
+                "state": "match",
+                "pulse": true
+              },
+              {
+                "row": 6,
+                "col": "event_type",
+                "state": "match",
+                "pulse": true
+              }
+            ]
+          },
+          {
+            "at": 2.6,
+            "rows": [
+              2,
+              3,
+              6
+            ],
+            "state": "match",
+            "label": "3 clicks"
+          },
+          {
+            "at": 3.0,
+            "rows": [
+              4
+            ],
+            "state": "noMatch"
+          }
+        ]
+      }
+    },
+    {
+      "id": "v34-debug-prune",
+      "chapter": "6. Debug this: partition pruning",
+      "duration_sec": 14,
+      "beat": "PartitionGrid of date tiles (one tile per event_date), badge 'DEBUG THIS'. 0.5-3 s: every tile lights in a sweep (tick each). 6 s: guess bar 'Which filter lets the engine skip days?' [user_id = 101 · event_date = …], 3 s ring. 9.2 s: stamp ✓ on event_date, strike on user_id.",
+      "on_screen_text": [
+        "Debug this: the query reads every day.",
+        "WHERE user_id = 101",
+        "Which filter lets the engine skip days?"
+      ],
+      "narration": "Debug this. Silver isn't partitioned yet, so this query reads every day. It filters on user_id. Which filter lets the engine skip days? Pause. The one on event_date.",
+      "component": "PartitionGrid",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 5,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 3,
+              "note": ""
+            }
+          ]
+        },
+        "partitions": [
+          "2026-10-16",
+          "2026-10-17",
+          "2026-10-18",
+          "2026-10-19"
+        ],
+        "items": [
+          {
+            "label": "rows",
+            "from": 0,
+            "to": 0,
+            "key": "r"
+          },
+          {
+            "label": "rows",
+            "from": 0,
+            "to": 0,
+            "key": "r"
+          },
+          {
+            "label": "rows",
+            "from": 0,
+            "to": 0,
+            "key": "r"
+          },
+          {
+            "label": "rows",
+            "from": 1,
+            "to": 1,
+            "key": "r"
+          },
+          {
+            "label": "rows",
+            "from": 1,
+            "to": 1,
+            "key": "r"
+          },
+          {
+            "label": "rows",
+            "from": 1,
+            "to": 1,
+            "key": "r"
+          },
+          {
+            "label": "rows",
+            "from": 2,
+            "to": 2,
+            "key": "r"
+          },
+          {
+            "label": "rows",
+            "from": 2,
+            "to": 2,
+            "key": "r"
+          },
+          {
+            "label": "rows",
+            "from": 2,
+            "to": 2,
+            "key": "r"
+          },
+          {
+            "label": "rows",
+            "from": 3,
+            "to": 3,
+            "key": "r"
+          },
+          {
+            "label": "rows",
+            "from": 3,
+            "to": 3,
+            "key": "r"
+          },
+          {
+            "label": "rows",
+            "from": 3,
+            "to": 3,
+            "key": "r"
+          }
+        ],
+        "beforeLabel": "WHERE user_id = 101",
+        "moveAt": -1,
+        "maxInFlight": 2,
+        "fit": "content",
+        "idle": "jitter",
+        "light": [
+          {
+            "at": 0.5,
+            "partitions": [
+              0
+            ],
+            "state": "active"
+          },
+          {
+            "at": 1.2,
+            "partitions": [
+              1
+            ],
+            "state": "active"
+          },
+          {
+            "at": 1.9,
+            "partitions": [
+              2
+            ],
+            "state": "active"
+          },
+          {
+            "at": 2.5999999999999996,
+            "partitions": [
+              3
+            ],
+            "state": "active"
+          }
+        ],
+        "pulse": [
+          {
+            "key": "r",
+            "at": 3.5,
+            "until": 4.5
+          }
+        ],
+        "lineAt": [
+          0.5,
+          6.0
+        ],
+        "guess": {
+          "at": 6.0,
+          "seconds": 3,
+          "prompt": "Which filter lets the engine skip days?",
+          "options": [
+            "user_id = 101",
+            "event_date = …"
+          ],
+          "persist": false
+        },
+        "stamp": [
+          {
+            "at": 9.2,
+            "option": 1,
+            "text": "✓",
+            "tone": "match"
+          },
+          {
+            "at": 9.6,
+            "option": 0,
+            "strike": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "v35-partition-by-date",
+      "chapter": "6. Debug this: partition pruning",
+      "duration_sec": 12,
+      "beat": "PartitionGrid: the 8 silver rows drop into the 2026-10-19 tile (swoosh, staggered); the other tiles hold 'earlier days' stacks. 9 s: folder label chip 'event_date=2026-10-19/'.",
+      "on_screen_text": [
+        "Partition silver by event_date",
+        "Each day stored in its own partition",
+        "Lake: event_date=2026-10-19/ folders"
+      ],
+      "narration": "Partition silver by event_date, so each day is stored in its own partition. In a data lake, that's often folders like event_date equals 2026-10-19.",
+      "component": "PartitionGrid",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 5,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 3,
+              "note": ""
+            }
+          ]
+        },
+        "partitions": [
+          "silver",
+          "2026-10-17",
+          "2026-10-18",
+          "2026-10-19"
+        ],
+        "items": [
+          {
+            "label": "e1 view",
+            "from": 0,
+            "to": 3
+          },
+          {
+            "label": "e2 view",
+            "from": 0,
+            "to": 3
+          },
+          {
+            "label": "e3 click",
+            "from": 0,
+            "to": 3
+          },
+          {
+            "label": "e4 click",
+            "from": 0,
+            "to": 3
+          },
+          {
+            "label": "e5 view",
+            "from": 0,
+            "to": 3
+          },
+          {
+            "label": "e6 purchase",
+            "from": 0,
+            "to": 3
+          },
+          {
+            "label": "e7 click",
+            "from": 0,
+            "to": 3
+          },
+          {
+            "label": "e8 purchase",
+            "from": 0,
+            "to": 3
+          },
+          {
+            "label": "earlier rows",
+            "from": 1,
+            "to": 1
+          },
+          {
+            "label": "earlier rows",
+            "from": 2,
+            "to": 2
+          }
+        ],
+        "beforeLabel": "silver: one pile",
+        "afterLabel": "each day in its own partition",
+        "moveAt": 0.8,
+        "moveSpan": 0.6,
+        "maxInFlight": 2,
+        "fit": "content",
+        "idle": "jitter",
+        "relabelAt": 9.0,
+        "relabelTo": [
+          "silver",
+          "event_date=2026-10-17/",
+          "event_date=2026-10-18/",
+          "event_date=2026-10-19/"
+        ]
+      }
+    },
+    {
+      "id": "v36-prune-fix",
+      "chapter": "6. Debug this: partition pruning",
+      "duration_sec": 20,
+      "beat": "FlowGraph date tiles + code panel (block 7). Code steps WHERE → AND → GROUP BY. 6 s: every tile except 2026-10-19 dims, one by one (tick). 12 s: result chips '101: 1', '102: 1'. No bytes-scanned bar (not measured).",
+      "on_screen_text": [
+        "Pruning needs a filter on the partition column",
+        "BigQuery: fewer bytes processed",
+        "DuckDB: filter pushed into Hive partitions",
+        "Here: in-memory table, real result, no real skipping"
+      ],
+      "narration": "Pruning needs a filter on the partition column. BigQuery then scans only the matching partitions, so fewer bytes are processed. DuckDB pushes the filter into Hive partitions. Here it's an in-memory table: the result is real, the skipping isn't.",
+      "code_block": 7,
+      "component": "FlowGraph",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 5,
+          "total": 6
+        },
+        "reveal": true,
+        "nodes": [
+          {
+            "id": "d0",
+            "label": "2026-10-16",
+            "icon": "disk",
+            "x": 0.0,
+            "y": 0.05
+          },
+          {
+            "id": "d1",
+            "label": "2026-10-17",
+            "icon": "disk",
+            "x": 0.0,
+            "y": 0.35
+          },
+          {
+            "id": "d2",
+            "label": "2026-10-18",
+            "icon": "disk",
+            "x": 0.0,
+            "y": 0.65
+          },
+          {
+            "id": "d3",
+            "label": "2026-10-19",
+            "icon": "disk",
+            "x": 0.0,
+            "y": 0.95
+          },
+          {
+            "id": "q",
+            "label": "query",
+            "icon": "task",
+            "x": 1.0,
+            "y": 0.5,
+            "value": "—"
+          }
+        ],
+        "edges": [
+          {
+            "from": "d0",
+            "to": "q",
+            "dots": 1
+          },
+          {
+            "from": "d1",
+            "to": "q",
+            "dots": 1
+          },
+          {
+            "from": "d2",
+            "to": "q",
+            "dots": 1
+          },
+          {
+            "from": "d3",
+            "to": "q",
+            "dots": 1
+          }
+        ],
+        "lineAt": [
+          3.0,
+          9.0,
+          15.0
+        ],
+        "steps": [
+          {
+            "at": 6.0,
+            "tone": {
+              "d0": "pending"
+            }
+          },
+          {
+            "at": 7.2,
+            "tone": {
+              "d1": "pending"
+            }
+          },
+          {
+            "at": 8.4,
+            "tone": {
+              "d2": "pending"
+            }
+          },
+          {
+            "at": 10.5,
+            "light": [
+              "d3",
+              "d3>q"
+            ],
+            "tone": {
+              "d3": "match"
+            }
+          },
+          {
+            "at": 12.0,
+            "value": {
+              "q": "101:1, 102:1"
+            }
+          }
+        ],
+        "codeHighlight": {
+          "steps": [
+            {
+              "lines": [
+                5
+              ],
+              "note": "WHERE",
+              "at": 0.5
+            },
+            {
+              "lines": [
+                6
+              ],
+              "note": "AND",
+              "at": 5.0
+            },
+            {
+              "lines": [
+                7
+              ],
+              "note": "GROUP BY",
+              "at": 11.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "v37-before-after",
+      "chapter": "6. Debug this: partition pruning",
+      "duration_sec": 12,
+      "beat": "Comparison. Left 'WHERE user_id = 101': every tile lit, point 'no partition skipped'. Right 'WHERE event_date = …': one tile lit. 8 s: stamp ✓ on the right.",
+      "on_screen_text": [
+        "Partition by what you filter by"
+      ],
+      "narration": "Filter only on user_id and no partition is skipped. Filter on event_date and only that day is read. Partition by what you filter by.",
+      "component": "Comparison",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 5,
+          "total": 6
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 3,
+              "note": ""
+            }
+          ]
+        },
+        "left": {
+          "title": "WHERE user_id = 101",
+          "points": [
+            "every day lit",
+            "no partition skipped"
+          ],
+          "tone": "noMatch",
+          "tag": "illustrative"
+        },
+        "right": {
+          "title": "WHERE event_date = …",
+          "points": [
+            "one day lit",
+            "other days skipped"
+          ],
+          "tone": "match",
+          "tag": "illustrative"
+        },
+        "stamp": {
+          "text": "✓",
+          "at": 8.0,
+          "tone": "active"
+        },
+        "idle": "pulse"
+      }
+    },
+    {
+      "id": "v38-fix-6",
+      "chapter": "6. Debug this: partition pruning",
+      "duration_sec": 4,
+      "beat": "Board scene: the compact 9-row table (problem-board layout) opens in the previous board's end state, badge 'ONE TABLE' then counter top-left. Tag ⑥ retags ✓ (ding); counter 5/6 → 6/6 and turns match (chime).",
+      "on_screen_text": [
+        "✓ Partition by what you filter by"
+      ],
+      "narration": "Fixed. Six out of six.",
+      "component": "RowHighlight",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 5,
+          "total": 6,
+          "steps": [
+            {
+              "at": 0.5,
+              "value": 6
+            }
+          ]
+        },
+        "tile": {
+          "label": "clicks",
+          "steps": [
+            {
+              "at": -1,
+              "value": 3,
+              "note": ""
+            }
+          ]
+        },
+        "title": "events",
+        "columns": [
+          "event_id",
+          "user_id",
+          "event_type",
+          "event_at",
+          "arrived_at"
+        ],
+        "rows": [
+          [
+            1,
+            101,
+            "page_view",
+            "09:00:05",
+            "09:00:06"
+          ],
+          [
+            2,
+            102,
+            "page_view",
+            "09:01:10",
+            "09:01:11"
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            "09:02:01"
+          ],
+          [
+            4,
+            101,
+            "click",
+            "09:02:30",
+            "09:02:31"
+          ],
+          [
+            3,
+            102,
+            "click",
+            "09:02:00",
+            "09:02:45"
+          ],
+          [
+            5,
+            103,
+            "page_view",
+            "09:03:15",
+            "09:03:16"
+          ],
+          [
+            7,
+            103,
+            "click",
+            "09:05:20",
+            "09:05:21"
+          ],
+          [
+            8,
+            102,
+            "purchase",
+            "09:06:40",
+            "09:06:41"
+          ],
+          [
+            6,
+            101,
+            "purchase",
+            "09:04:00",
+            "09:21:40"
+          ]
+        ],
+        "compact": true,
+        "idle": "pulse",
+        "steps": [
+          {
+            "at": -1,
+            "tags": [
+              {
+                "id": "p1",
+                "text": "keyed by user_id",
+                "tone": "match",
+                "badge": "1",
+                "row": 0
+              },
+              {
+                "id": "p2",
+                "text": "count by event_time",
+                "tone": "match",
+                "badge": "2",
+                "row": 2
+              },
+              {
+                "id": "p3",
+                "text": "Spark watermark",
+                "tone": "match",
+                "badge": "3",
+                "row": 8
+              },
+              {
+                "id": "p4",
+                "text": "key on event_id",
+                "tone": "match",
+                "badge": "4",
+                "row": 4
+              },
+              {
+                "id": "p5",
+                "text": "gold: 3 clicks",
+                "tone": "match",
+                "badge": "5",
+                "row": 6
+              },
+              {
+                "id": "p6",
+                "text": "not partitioned yet",
+                "tone": "warning",
+                "badge": "6",
+                "row": "title"
+              }
+            ],
+            "retag": [
+              {
+                "id": "p1",
+                "check": true
+              },
+              {
+                "id": "p2",
+                "check": true
+              },
+              {
+                "id": "p3",
+                "check": true
+              },
+              {
+                "id": "p4",
+                "check": true
+              },
+              {
+                "id": "p5",
+                "check": true
+              }
+            ]
+          },
+          {
+            "at": 0.5,
+            "retag": [
+              {
+                "id": "p6",
+                "text": "partition by event_date",
+                "tone": "match",
+                "check": true
+              }
+            ],
+            "label": "problem 6 fixed"
+          },
+          {
+            "at": 1.4,
+            "cells": [
+              {
+                "row": 0,
+                "col": "event_at",
+                "state": "match"
+              },
+              {
+                "row": 1,
+                "col": "event_at",
+                "state": "match"
+              },
+              {
+                "row": 2,
+                "col": "event_at",
+                "state": "match"
+              },
+              {
+                "row": 3,
+                "col": "event_at",
+                "state": "match"
+              },
+              {
+                "row": 4,
+                "col": "event_at",
+                "state": "match"
+              },
+              {
+                "row": 5,
+                "col": "event_at",
+                "state": "match"
+              },
+              {
+                "row": 6,
+                "col": "event_at",
+                "state": "match"
+              },
+              {
+                "row": 7,
+                "col": "event_at",
+                "state": "match"
+              },
+              {
+                "row": 8,
+                "col": "event_at",
+                "state": "match"
+              }
+            ]
+          },
+          {
+            "at": 2.6,
+            "label": "6 of 6 fixed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "v39-lr-watermark-q",
+      "chapter": "Lightning round",
+      "duration_sec": 4,
+      "beat": "GuessTimer, badge 'LIGHTNING ROUND', numerals carry '1/3'. Ring 3 s. No answer on screen.",
+      "on_screen_text": [
+        "Data past the watermark is always dropped?",
+        "true · false"
+      ],
+      "narration": "Lightning round. Data past the watermark is always dropped?",
+      "component": "GuessTimer",
+      "props": {
+        "badge": "LIGHTNING ROUND",
+        "options": [
+          "True",
+          "False"
+        ],
+        "seconds": 3,
+        "label": "LIGHTNING 1/3",
+        "fill": "primary"
+      }
+    },
+    {
+      "id": "v40-lr-watermark-a",
+      "chapter": "Lightning round",
+      "duration_sec": 5,
+      "beat": "StrikeSwap. from 'Always dropped' → to 'In Spark: best effort, may or may not be counted'. Strike 0.4 s (thud), swap 1.0 s, stamp 'MYTH' 1.4 s.",
+      "on_screen_text": [
+        "Always dropped",
+        "In Spark: best effort, may or may not be counted",
+        "MYTH"
+      ],
+      "narration": "Myth. In Spark it's best effort: it may or may not be counted.",
+      "component": "StrikeSwap",
+      "props": {
+        "badge": "LIGHTNING ROUND",
+        "from": "Always dropped",
+        "to": "In Spark: best effort, may or may not be counted",
+        "stamp": "MYTH",
+        "stampTone": "active",
+        "strikeAt": 0.4,
+        "swapAt": 1.0,
+        "idle": "pulse",
+        "lineAt": [
+          1.2,
+          1.6
+        ]
+      }
+    },
+    {
+      "id": "v41-lr-exactly-once-q",
+      "chapter": "Lightning round",
+      "duration_sec": 4,
+      "beat": "GuessTimer, badge 'LIGHTNING ROUND', '2/3'. Ring 3 s. No answer on screen.",
+      "on_screen_text": [
+        "Exactly-once means no duplicates, automatically?",
+        "true · false"
+      ],
+      "narration": "Exactly-once means no duplicates, automatically?",
+      "component": "GuessTimer",
+      "props": {
+        "badge": "LIGHTNING ROUND",
+        "options": [
+          "True",
+          "False"
+        ],
+        "seconds": 3,
+        "label": "LIGHTNING 2/3",
+        "fill": "surfaceAlt"
+      }
+    },
+    {
+      "id": "v42-lr-exactly-once-a",
+      "chapter": "Lightning round",
+      "duration_sec": 5,
+      "beat": "StrikeSwap. from 'Automatic' → to 'In Spark: replayable source + idempotent sink'. Strike, swap, stamp 'MYTH'.",
+      "on_screen_text": [
+        "Automatic",
+        "In Spark: replayable source + idempotent sink",
+        "MYTH"
+      ],
+      "narration": "Myth. In Spark: a replayable source plus an idempotent sink.",
+      "component": "StrikeSwap",
+      "props": {
+        "badge": "LIGHTNING ROUND",
+        "from": "Automatic",
+        "to": "In Spark: replayable source + idempotent sink",
+        "stamp": "MYTH",
+        "stampTone": "active",
+        "strikeAt": 0.4,
+        "swapAt": 1.0,
+        "idle": "pulse",
+        "lineAt": [
+          1.2,
+          1.6
+        ]
+      }
+    },
+    {
+      "id": "v43-lr-pruning-q",
+      "chapter": "Lightning round",
+      "duration_sec": 4,
+      "beat": "GuessTimer, badge 'LIGHTNING ROUND', '3/3'. Ring 3 s. No answer on screen.",
+      "on_screen_text": [
+        "Partitioning always lets the engine skip data?",
+        "true · false"
+      ],
+      "narration": "Partitioning always lets the engine skip data?",
+      "component": "GuessTimer",
+      "props": {
+        "badge": "LIGHTNING ROUND",
+        "options": [
+          "True",
+          "False"
+        ],
+        "seconds": 3,
+        "label": "LIGHTNING 3/3",
+        "fill": "primary"
+      }
+    },
+    {
+      "id": "v44-lr-pruning-a",
+      "chapter": "Lightning round",
+      "duration_sec": 6,
+      "beat": "StrikeSwap. from 'Always' → to 'BigQuery, DuckDB: only with a filter on the partition column'. Strike, swap, stamp 'MYTH', then breathe.",
+      "on_screen_text": [
+        "Always",
+        "BigQuery, DuckDB: only with a filter on the partition column",
+        "MYTH"
+      ],
+      "narration": "Myth. In BigQuery and DuckDB, only with a filter on the partition column.",
+      "component": "StrikeSwap",
+      "props": {
+        "badge": "LIGHTNING ROUND",
+        "from": "Always",
+        "to": "BigQuery, DuckDB: only with a filter on the partition column",
+        "stamp": "MYTH",
+        "stampTone": "active",
+        "strikeAt": 0.4,
+        "swapAt": 1.0,
+        "idle": "pulse",
+        "lineAt": [
+          1.2,
+          1.6
+        ]
+      }
+    },
+    {
+      "id": "v45-click-tour",
+      "chapter": "Recap",
+      "duration_sec": 14,
+      "beat": "FlowGraph: Kafka → stream → bronze → silver → gold → tile node. The click dot from v1's s00, built: the 'click' packet travels the whole pipeline, one hop per ~1.5 s; each node lights with its fix as its sublabel (Kafka 'key user_id' · stream 'event_time + watermark' · bronze 'raw, as it arrived' · silver 'deduped on event_id, by event_date' · gold 'aggregated'). The tile rolls to 3 (ding). Loops back to the hook.",
+      "on_screen_text": [
+        "9 rows in. 3 clicks out."
+      ],
+      "narration": "One click, the whole pipeline. Keyed by user_id, counted by event time, guarded by a watermark, kept raw in bronze, deduped on event_id in silver, aggregated in gold. Nine rows in, three clicks out.",
+      "component": "FlowGraph",
+      "props": {
+        "badge": "ONE TABLE",
+        "counter": {
+          "value": 6,
+          "total": 6
+        },
+        "reveal": "steps",
+        "nodes": [
+          {
+            "id": "kafka",
+            "label": "Kafka",
+            "sublabel": "key user_id",
+            "icon": "disk",
+            "x": 0.0,
+            "y": 0.3,
+            "value": "9 rows"
+          },
+          {
+            "id": "stream",
+            "label": "stream",
+            "sublabel": "event_time + watermark",
+            "icon": "task",
+            "x": 0.5,
+            "y": 0.3
+          },
+          {
+            "id": "bronze",
+            "label": "bronze",
+            "sublabel": "raw, as it arrived",
+            "icon": "file",
+            "x": 1.0,
+            "y": 0.3
+          },
+          {
+            "id": "silver",
+            "label": "silver",
+            "sublabel": "deduped on event_id, by event_date",
+            "icon": "shield",
+            "x": 0.0,
+            "y": 0.85
+          },
+          {
+            "id": "gold",
+            "label": "gold",
+            "sublabel": "aggregated",
+            "icon": "table",
+            "x": 0.5,
+            "y": 0.85
+          },
+          {
+            "id": "tile",
+            "label": "clicks",
+            "kind": "tile",
+            "value": "—",
+            "x": 1.0,
+            "y": 0.85
+          }
+        ],
+        "edges": [
+          {
+            "from": "kafka",
+            "to": "stream",
+            "dots": 0
+          },
+          {
+            "from": "stream",
+            "to": "bronze",
+            "dots": 0
+          },
+          {
+            "from": "bronze",
+            "to": "silver",
+            "dots": 0
+          },
+          {
+            "from": "silver",
+            "to": "gold",
+            "dots": 0
+          },
+          {
+            "from": "gold",
+            "to": "tile",
+            "dots": 0
+          }
+        ],
+        "steps": [
+          {
+            "at": 0.5,
+            "light": [
+              "kafka"
+            ]
+          },
+          {
+            "at": 1.0,
+            "packet": {
+              "label": "click",
+              "path": [
+                "kafka",
+                "stream"
+              ],
+              "colorIndex": 3
+            }
+          },
+          {
+            "at": 2.5,
+            "packet": {
+              "label": "click",
+              "path": [
+                "stream",
+                "bronze"
+              ],
+              "colorIndex": 3
+            }
+          },
+          {
+            "at": 4.0,
+            "packet": {
+              "label": "click",
+              "path": [
+                "bronze",
+                "silver"
+              ],
+              "colorIndex": 3
+            }
+          },
+          {
+            "at": 5.5,
+            "packet": {
+              "label": "click",
+              "path": [
+                "silver",
+                "gold"
+              ],
+              "colorIndex": 3
+            }
+          },
+          {
+            "at": 7.0,
+            "packet": {
+              "label": "click",
+              "path": [
+                "gold",
+                "tile"
+              ],
+              "colorIndex": 3
+            }
+          },
+          {
+            "at": 9.0,
+            "value": {
+              "tile": 3
+            },
+            "tone": {
+              "tile": "match"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "v46-cta",
+      "chapter": "Recap",
+      "duration_sec": 8,
+      "beat": "EndCard, series 'One Table, Whole Pipeline'. Standard EndCard motion.",
+      "on_screen_text": [
+        "Spark watermarks measure lateness in event time,",
+        "not wall-clock time.",
+        "More visual explanations: queryunstuck.in"
+      ],
+      "narration": "Spark watermarks measure lateness in event time, not wall-clock time. More visual explanations at queryunstuck.in.",
+      "component": "EndCard",
+      "props": {
+        "series": "One Table, Whole Pipeline",
+        "headline": "Spark watermarks measure lateness in event time,\nnot wall-clock time.",
+        "cta": "More visual explanations: queryunstuck.in"
+      }
+    }
+  ],
+  "code_blocks": [
+    {
+      "lang": "sql",
+      "dialect": "duckdb",
+      "setup": "CREATE TABLE events (\n  event_id INTEGER, user_id INTEGER, event_type VARCHAR,\n  event_time TIMESTAMP, ingest_time TIMESTAMP\n);\nINSERT INTO events VALUES\n  (1, 101, 'page_view', '2026-10-19 09:00:05', '2026-10-19 09:00:06'),\n  (2, 102, 'page_view', '2026-10-19 09:01:10', '2026-10-19 09:01:11'),\n  (3, 102, 'click',     '2026-10-19 09:02:00', '2026-10-19 09:02:01'),\n  (4, 101, 'click',     '2026-10-19 09:02:30', '2026-10-19 09:02:31'),\n  (5, 103, 'page_view', '2026-10-19 09:03:15', '2026-10-19 09:03:16'),\n  (6, 101, 'purchase',  '2026-10-19 09:04:00', '2026-10-19 09:21:40'),\n  (3, 102, 'click',     '2026-10-19 09:02:00', '2026-10-19 09:02:45'),\n  (7, 103, 'click',     '2026-10-19 09:05:20', '2026-10-19 09:05:21'),\n  (8, 102, 'purchase',  '2026-10-19 09:06:40', '2026-10-19 09:06:41');",
+      "code": "SELECT event_id, user_id, event_type,\n       strftime(event_time, '%H:%M:%S')  AS event_at,\n       strftime(ingest_time, '%H:%M:%S') AS arrived_at\nFROM events\nORDER BY ingest_time;",
+      "expected_output": "event_id | user_id | event_type | event_at | arrived_at\n1 | 101 | page_view | 09:00:05 | 09:00:06\n2 | 102 | page_view | 09:01:10 | 09:01:11\n3 | 102 | click | 09:02:00 | 09:02:01\n4 | 101 | click | 09:02:30 | 09:02:31\n3 | 102 | click | 09:02:00 | 09:02:45\n5 | 103 | page_view | 09:03:15 | 09:03:16\n7 | 103 | click | 09:05:20 | 09:05:21\n8 | 102 | purchase | 09:06:40 | 09:06:41\n6 | 101 | purchase | 09:04:00 | 09:21:40",
+      "verified": true
+    },
+    {
+      "lang": "sql",
+      "dialect": "duckdb",
+      "setup": "CREATE TABLE events (\n  event_id INTEGER, user_id INTEGER, event_type VARCHAR,\n  event_time TIMESTAMP, ingest_time TIMESTAMP\n);\nINSERT INTO events VALUES\n  (1, 101, 'page_view', '2026-10-19 09:00:05', '2026-10-19 09:00:06'),\n  (2, 102, 'page_view', '2026-10-19 09:01:10', '2026-10-19 09:01:11'),\n  (3, 102, 'click',     '2026-10-19 09:02:00', '2026-10-19 09:02:01'),\n  (4, 101, 'click',     '2026-10-19 09:02:30', '2026-10-19 09:02:31'),\n  (5, 103, 'page_view', '2026-10-19 09:03:15', '2026-10-19 09:03:16'),\n  (6, 101, 'purchase',  '2026-10-19 09:04:00', '2026-10-19 09:21:40'),\n  (3, 102, 'click',     '2026-10-19 09:02:00', '2026-10-19 09:02:45'),\n  (7, 103, 'click',     '2026-10-19 09:05:20', '2026-10-19 09:05:21'),\n  (8, 102, 'purchase',  '2026-10-19 09:06:40', '2026-10-19 09:06:41');",
+      "code": "SELECT event_id, event_type,\n       strftime(event_time, '%H:%M:%S')  AS event_at,\n       strftime(ingest_time, '%H:%M:%S') AS arrived_at,\n       ingest_time - event_time          AS lag\nFROM events\nORDER BY ingest_time;",
+      "expected_output": "event_id | event_type | event_at | arrived_at | lag\n1 | page_view | 09:00:05 | 09:00:06 | 0:00:01\n2 | page_view | 09:01:10 | 09:01:11 | 0:00:01\n3 | click | 09:02:00 | 09:02:01 | 0:00:01\n4 | click | 09:02:30 | 09:02:31 | 0:00:01\n3 | click | 09:02:00 | 09:02:45 | 0:00:45\n5 | page_view | 09:03:15 | 09:03:16 | 0:00:01\n7 | click | 09:05:20 | 09:05:21 | 0:00:01\n8 | purchase | 09:06:40 | 09:06:41 | 0:00:01\n6 | purchase | 09:04:00 | 09:21:40 | 0:17:40",
+      "verified": true
+    },
+    {
+      "lang": "sql",
+      "dialect": "duckdb",
+      "setup": "CREATE TABLE events (\n  event_id INTEGER, user_id INTEGER, event_type VARCHAR,\n  event_time TIMESTAMP, ingest_time TIMESTAMP\n);\nINSERT INTO events VALUES\n  (1, 101, 'page_view', '2026-10-19 09:00:05', '2026-10-19 09:00:06'),\n  (2, 102, 'page_view', '2026-10-19 09:01:10', '2026-10-19 09:01:11'),\n  (3, 102, 'click',     '2026-10-19 09:02:00', '2026-10-19 09:02:01'),\n  (4, 101, 'click',     '2026-10-19 09:02:30', '2026-10-19 09:02:31'),\n  (5, 103, 'page_view', '2026-10-19 09:03:15', '2026-10-19 09:03:16'),\n  (6, 101, 'purchase',  '2026-10-19 09:04:00', '2026-10-19 09:21:40'),\n  (3, 102, 'click',     '2026-10-19 09:02:00', '2026-10-19 09:02:45'),\n  (7, 103, 'click',     '2026-10-19 09:05:20', '2026-10-19 09:05:21'),\n  (8, 102, 'purchase',  '2026-10-19 09:06:40', '2026-10-19 09:06:41');",
+      "code": "-- Illustration of the watermark rule, not Spark itself\nWITH seen AS (\n  SELECT *, MAX(event_time) OVER (ORDER BY ingest_time) AS max_seen\n  FROM events\n)\nSELECT event_id,\n       strftime(event_time, '%H:%M:%S') AS event_at,\n       strftime(max_seen, '%H:%M:%S')   AS max_seen_at,\n       max_seen - event_time            AS behind,\n       CASE WHEN max_seen - event_time < INTERVAL 10 MINUTE\n            THEN 'guaranteed' ELSE 'best effort' END AS t_10min,\n       CASE WHEN max_seen - event_time < INTERVAL 2 MINUTE\n            THEN 'guaranteed' ELSE 'best effort' END AS t_2min\nFROM seen\nORDER BY ingest_time;",
+      "expected_output": "event_id | event_at | max_seen_at | behind | t_10min | t_2min\n1 | 09:00:05 | 09:00:05 | 0:00:00 | guaranteed | guaranteed\n2 | 09:01:10 | 09:01:10 | 0:00:00 | guaranteed | guaranteed\n3 | 09:02:00 | 09:02:00 | 0:00:00 | guaranteed | guaranteed\n4 | 09:02:30 | 09:02:30 | 0:00:00 | guaranteed | guaranteed\n3 | 09:02:00 | 09:02:30 | 0:00:30 | guaranteed | guaranteed\n5 | 09:03:15 | 09:03:15 | 0:00:00 | guaranteed | guaranteed\n7 | 09:05:20 | 09:05:20 | 0:00:00 | guaranteed | guaranteed\n8 | 09:06:40 | 09:06:40 | 0:00:00 | guaranteed | guaranteed\n6 | 09:04:00 | 09:06:40 | 0:02:40 | guaranteed | best effort",
+      "verified": true
+    },
+    {
+      "lang": "sql",
+      "dialect": "duckdb",
+      "setup": "CREATE TABLE events (\n  event_id INTEGER, user_id INTEGER, event_type VARCHAR,\n  event_time TIMESTAMP, ingest_time TIMESTAMP\n);\nINSERT INTO events VALUES\n  (1, 101, 'page_view', '2026-10-19 09:00:05', '2026-10-19 09:00:06'),\n  (2, 102, 'page_view', '2026-10-19 09:01:10', '2026-10-19 09:01:11'),\n  (3, 102, 'click',     '2026-10-19 09:02:00', '2026-10-19 09:02:01'),\n  (4, 101, 'click',     '2026-10-19 09:02:30', '2026-10-19 09:02:31'),\n  (5, 103, 'page_view', '2026-10-19 09:03:15', '2026-10-19 09:03:16'),\n  (6, 101, 'purchase',  '2026-10-19 09:04:00', '2026-10-19 09:21:40'),\n  (3, 102, 'click',     '2026-10-19 09:02:00', '2026-10-19 09:02:45'),\n  (7, 103, 'click',     '2026-10-19 09:05:20', '2026-10-19 09:05:21'),\n  (8, 102, 'purchase',  '2026-10-19 09:06:40', '2026-10-19 09:06:41');",
+      "code": "CREATE TABLE events_clean (\n  event_id INTEGER PRIMARY KEY, user_id INTEGER,\n  event_type VARCHAR, event_time TIMESTAMP, ingest_time TIMESTAMP\n);\n-- load once, then retry the exact same load\nINSERT INTO events_clean\nSELECT * FROM events ORDER BY ingest_time\nON CONFLICT (event_id) DO NOTHING;\nINSERT INTO events_clean\nSELECT * FROM events ORDER BY ingest_time\nON CONFLICT (event_id) DO NOTHING;\nSELECT COUNT(*)                 AS rows_in_table,\n       COUNT(DISTINCT event_id) AS unique_events\nFROM events_clean;",
+      "expected_output": "rows_in_table | unique_events\n8 | 8",
+      "verified": true
+    },
+    {
+      "lang": "sql",
+      "dialect": "duckdb",
+      "setup": "CREATE TABLE events (\n  event_id INTEGER, user_id INTEGER, event_type VARCHAR,\n  event_time TIMESTAMP, ingest_time TIMESTAMP\n);\nINSERT INTO events VALUES\n  (1, 101, 'page_view', '2026-10-19 09:00:05', '2026-10-19 09:00:06'),\n  (2, 102, 'page_view', '2026-10-19 09:01:10', '2026-10-19 09:01:11'),\n  (3, 102, 'click',     '2026-10-19 09:02:00', '2026-10-19 09:02:01'),\n  (4, 101, 'click',     '2026-10-19 09:02:30', '2026-10-19 09:02:31'),\n  (5, 103, 'page_view', '2026-10-19 09:03:15', '2026-10-19 09:03:16'),\n  (6, 101, 'purchase',  '2026-10-19 09:04:00', '2026-10-19 09:21:40'),\n  (3, 102, 'click',     '2026-10-19 09:02:00', '2026-10-19 09:02:45'),\n  (7, 103, 'click',     '2026-10-19 09:05:20', '2026-10-19 09:05:21'),\n  (8, 102, 'purchase',  '2026-10-19 09:06:40', '2026-10-19 09:06:41');",
+      "code": "-- bronze = events exactly as they arrived\nSELECT event_type, COUNT(*) AS bronze_rows\nFROM events\nGROUP BY event_type\nORDER BY event_type;",
+      "expected_output": "event_type | bronze_rows\nclick | 4\npage_view | 3\npurchase | 2",
+      "verified": true
+    },
+    {
+      "lang": "sql",
+      "dialect": "duckdb",
+      "setup": "CREATE TABLE events (\n  event_id INTEGER, user_id INTEGER, event_type VARCHAR,\n  event_time TIMESTAMP, ingest_time TIMESTAMP\n);\nINSERT INTO events VALUES\n  (1, 101, 'page_view', '2026-10-19 09:00:05', '2026-10-19 09:00:06'),\n  (2, 102, 'page_view', '2026-10-19 09:01:10', '2026-10-19 09:01:11'),\n  (3, 102, 'click',     '2026-10-19 09:02:00', '2026-10-19 09:02:01'),\n  (4, 101, 'click',     '2026-10-19 09:02:30', '2026-10-19 09:02:31'),\n  (5, 103, 'page_view', '2026-10-19 09:03:15', '2026-10-19 09:03:16'),\n  (6, 101, 'purchase',  '2026-10-19 09:04:00', '2026-10-19 09:21:40'),\n  (3, 102, 'click',     '2026-10-19 09:02:00', '2026-10-19 09:02:45'),\n  (7, 103, 'click',     '2026-10-19 09:05:20', '2026-10-19 09:05:21'),\n  (8, 102, 'purchase',  '2026-10-19 09:06:40', '2026-10-19 09:06:41');",
+      "code": "SELECT event_id, user_id, event_type,\n       strftime(event_time, '%H:%M:%S') AS event_at\nFROM (\n  SELECT *,\n         ROW_NUMBER() OVER (\n           PARTITION BY event_id ORDER BY ingest_time\n         ) AS rn\n  FROM events\n)\nWHERE rn = 1\nORDER BY event_id;",
+      "expected_output": "event_id | user_id | event_type | event_at\n1 | 101 | page_view | 09:00:05\n2 | 102 | page_view | 09:01:10\n3 | 102 | click | 09:02:00\n4 | 101 | click | 09:02:30\n5 | 103 | page_view | 09:03:15\n6 | 101 | purchase | 09:04:00\n7 | 103 | click | 09:05:20\n8 | 102 | purchase | 09:06:40",
+      "verified": true
+    },
+    {
+      "lang": "sql",
+      "dialect": "duckdb",
+      "setup": "CREATE TABLE events (\n  event_id INTEGER, user_id INTEGER, event_type VARCHAR,\n  event_time TIMESTAMP, ingest_time TIMESTAMP\n);\nINSERT INTO events VALUES\n  (1, 101, 'page_view', '2026-10-19 09:00:05', '2026-10-19 09:00:06'),\n  (2, 102, 'page_view', '2026-10-19 09:01:10', '2026-10-19 09:01:11'),\n  (3, 102, 'click',     '2026-10-19 09:02:00', '2026-10-19 09:02:01'),\n  (4, 101, 'click',     '2026-10-19 09:02:30', '2026-10-19 09:02:31'),\n  (5, 103, 'page_view', '2026-10-19 09:03:15', '2026-10-19 09:03:16'),\n  (6, 101, 'purchase',  '2026-10-19 09:04:00', '2026-10-19 09:21:40'),\n  (3, 102, 'click',     '2026-10-19 09:02:00', '2026-10-19 09:02:45'),\n  (7, 103, 'click',     '2026-10-19 09:05:20', '2026-10-19 09:05:21'),\n  (8, 102, 'purchase',  '2026-10-19 09:06:40', '2026-10-19 09:06:41');\nCREATE TABLE silver_events AS\nSELECT event_id, user_id, event_type, event_time,\n       CAST(event_time AS DATE) AS event_date\nFROM (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY ingest_time) AS rn\n  FROM events\n)\nWHERE rn = 1;",
+      "code": "SELECT event_date, event_type,\n       COUNT(*)                AS events,\n       COUNT(DISTINCT user_id) AS users\nFROM silver_events\nGROUP BY event_date, event_type\nORDER BY event_date, event_type;",
+      "expected_output": "event_date | event_type | events | users\n2026-10-19 | click | 3 | 3\n2026-10-19 | page_view | 3 | 3\n2026-10-19 | purchase | 2 | 2",
+      "verified": true
+    },
+    {
+      "lang": "sql",
+      "dialect": "duckdb",
+      "setup": "CREATE TABLE events (\n  event_id INTEGER, user_id INTEGER, event_type VARCHAR,\n  event_time TIMESTAMP, ingest_time TIMESTAMP\n);\nINSERT INTO events VALUES\n  (1, 101, 'page_view', '2026-10-19 09:00:05', '2026-10-19 09:00:06'),\n  (2, 102, 'page_view', '2026-10-19 09:01:10', '2026-10-19 09:01:11'),\n  (3, 102, 'click',     '2026-10-19 09:02:00', '2026-10-19 09:02:01'),\n  (4, 101, 'click',     '2026-10-19 09:02:30', '2026-10-19 09:02:31'),\n  (5, 103, 'page_view', '2026-10-19 09:03:15', '2026-10-19 09:03:16'),\n  (6, 101, 'purchase',  '2026-10-19 09:04:00', '2026-10-19 09:21:40'),\n  (3, 102, 'click',     '2026-10-19 09:02:00', '2026-10-19 09:02:45'),\n  (7, 103, 'click',     '2026-10-19 09:05:20', '2026-10-19 09:05:21'),\n  (8, 102, 'purchase',  '2026-10-19 09:06:40', '2026-10-19 09:06:41');\nCREATE TABLE silver_events AS\nSELECT event_id, user_id, event_type, event_time,\n       CAST(event_time AS DATE) AS event_date\nFROM (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY ingest_time) AS rn\n  FROM events\n)\nWHERE rn = 1;",
+      "code": "-- Conceptual: in BigQuery or Hive-partitioned files, partitioned\n-- by event_date, this filter lets the engine skip other days.\nSELECT user_id, COUNT(*) AS purchases\nFROM silver_events\nWHERE event_date = DATE '2026-10-19'   -- partition column\n  AND event_type = 'purchase'\nGROUP BY user_id\nORDER BY user_id;",
+      "expected_output": "user_id | purchases\n101 | 1\n102 | 1",
+      "needs_manual_check": true,
+      "verified": true
+    }
+  ],
+  "music": {
+    "bed": "steady",
+    "gain_db": -10,
+    "duck_db": 4,
+    "sync": false,
+    "rationale": "9-min no-voice longform (48 cues/min): new steady bed, drumless mallet eighths and felt piano in four 32 s sections over a 128 s loop, so it keeps a pulse without fatigue. 120 BPM: all 46 scene starts and most guess ticks land on beats. sync off; -10 dB, no voice to clear.",
+    "track": "pieces/qu-005.wav"
+  },
+  "render": {
+    "longform_url": "https://media.queryunstuck.in/qu-005/longform.mp4",
+    "duration_sec": 943,
+    "srt_path": "captions.srt"
+  },
+  "thumbnail": {
+    "frame": 60,
+    "url": "https://media.queryunstuck.in/qu-005/thumbnail.png"
+  },
+  "viewer": {
+    "final": {
+      "at": "2026-10-22T01:09:21+05:30",
+      "verdict": "FAIL",
+      "overall": 3.3,
+      "hook": 4.0,
+      "pacing": 2.3,
+      "novelty": 4.0,
+      "clarity": 5.7,
+      "payoff": 5.0,
+      "shareability": 2.3,
+      "would_finish": "0/3",
+      "longest_static_sec": 26.4,
+      "drop_offs": [
+        "00:25 working DE: s01 defines clickstream after a 25 s agenda cold open; no hook, nothing new",
+        "01:16 fresher: s02 9-row table held still about 20 s twice; 1:16 in and still no pipeline",
+        "02:01 all: s04/s05 Kafka partition grids static 20 s and 22 s; no voice to explain",
+        "05:34 switcher: s13 single interview-tip Callout static 26.4 s",
+        "11:01 best hook (4 clicks, there were 3) arrives after every persona has left"
+      ]
+    }
+  }
+}

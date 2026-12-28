@@ -20,7 +20,10 @@ VALIDATOR = Draft202012Validator(SCHEMA)
 ORDER = ["idea", "researched", "scripted", "fact-checked", "storyboarded", "rendered",
          "qa-passed", "copy-ready", "in-review", "approved", "scheduled", "published"]
 
-DURATION = {"reel-animated": (20, 60), "reel-list": (10, 45), "short": (10, 60), "longform": (300, 1500)}
+DURATION = {"reel-animated": (20, 90), "reel-list": (10, 90), "short": (10, 60), "longform": (300, 1500)}
+
+
+VIEWER_GATE_FROM = "2026-10-22"  # creative.md + viewer.md required for pieces started on/after this date
 
 
 def at_least(status: str, stage: str) -> bool:
@@ -49,6 +52,15 @@ def check_piece(folder: Path) -> list[str]:
         errs.append(f"{spec_path}: {loc}: {e.message}")
     if errs:
         return errs  # structural errors first
+
+    # Spotlight items stand for an on-screen line "<n>. <term>: <def>" (that's what gets fact-checked).
+    # Warning only: the line is still drawn, just in the title zone instead of the spotlight.
+    for sc in spec.get("scenes", []):
+        sp = (sc.get("props") or {}).get("spotlight") or {}
+        for it in sp.get("items", []):
+            line = f"{it.get('n')}. {it.get('term')}: {it.get('def')}"
+            if line not in sc.get("on_screen_text", []):
+                print(f"WARN {spec_path}: scene {sc['id']}: spotlight item has no on_screen_text line {line!r}")
 
     sid, status, fmt = spec["id"], spec["status"], spec["format"]
     expected_name = f"{sid}-{spec['slug']}"
@@ -111,6 +123,17 @@ def check_piece(folder: Path) -> list[str]:
         qa = folder / "qa.md"
         if qa.exists() and last_line(qa) != "QA: PASS":
             errs.append(f"{qa}: last line must be 'QA: PASS' for status '{status}'")
+
+    # Audience-panel gate (studio v2). Pieces started before it existed are exempt.
+    started = min((h.get("at", "") for h in spec.get("history", [])), default="")
+    if started >= VIEWER_GATE_FROM:
+        need("creative.md", "scripted")
+        need("viewer.md", "rendered")
+        vw = folder / "viewer.md"
+        if vw.exists() and not last_line(vw).startswith("VIEWER: "):
+            errs.append(f"{vw}: last line must be 'VIEWER: PASS' or 'VIEWER: FAIL'")
+        if at_least(status, "copy-ready") and vw.exists() and last_line(vw) != "VIEWER: PASS":
+            errs.append(f"{vw}: last line must be 'VIEWER: PASS' for status '{status}'")
 
     if at_least(status, "copy-ready"):
         cap = folder / "caption.md"

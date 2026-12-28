@@ -339,6 +339,91 @@ def rainy() -> np.ndarray:
     return highpass(lowpass(mix, 7000, 1.5), 70)
 
 
+def pulse() -> np.ndarray:
+    """Quiz pulse: muted plucked eighths and a soft mallet answer over a low pad; no drums. 120 BPM, 8 bars.
+
+    Built for fast guess-the-output reels: the 0.5 s beat matches whole-second countdown ticks and
+    0.5 s scene boundaries, and the eighth-note grid is 0.25 s.
+    """
+    tr = Track(120, 8, seed=909)
+    chords = [(45, [57, 60, 64]), (41, [57, 60, 65]), (48, [55, 60, 64]), (43, [55, 59, 62])]  # Am F C G
+    pattern = [0, 1, 2, 1, 0, 1, 2, 1]
+    for bar in range(8):
+        root, notes = chords[bar % 4]
+        b0 = bar * 4
+        for e in range(8):  # muted pluck eighths, accent on each beat
+            m = notes[pattern[e]] + 12
+            tr.add(pluck(hz(m), 0.22, tr.rng, 0.3), b0 + e * 0.5, 0.09 if e % 2 == 0 else 0.06, pan=-0.25 if e % 2 else 0.25)
+        for beat in (1.5, 3.5):  # mallet answer on the off-beats of 2 and 4
+            tr.add(mallet(hz(notes[2] + 24), 0.5, 0.6), b0 + beat, 0.05, pan=0.4)
+        for m in notes:
+            tr.add(pad(hz(m), 4 * tr.beat + 0.4, cutoff=1800), b0, 0.03, pan=tr.rng.uniform(-0.4, 0.4))
+        tr.add(sine_bass(hz(root + 12), 0.9), b0, 0.06)
+        tr.add(sine_bass(hz(root + 12), 0.9), b0 + 2, 0.045)
+    mix = circular_reverb(tr.buf, 1.2, 0.2, tr.rng)
+    return highpass(lowpass(mix, 7000, 1.5), 90)
+
+
+def steady() -> np.ndarray:
+    """Long-form bed: soft mallet eighths with felt piano over pads, four 32 s sections; no drums. 120 BPM, 64 bars.
+
+    Built for no-voice long-form (several minutes) and dense reels: the 128 s loop has four
+    sections (pulse / broken chords / breath / countermelody) so a 9-minute piece hears each
+    passage only about four times. 0.5 s beats land on whole- and half-second scene starts and
+    countdown ticks. All notes are in A minor / C major, so the SFX pentatonic notes stay in key.
+    """
+    tr = Track(120, 64, seed=1010)
+    prog_a = [(45, [57, 60, 64]), (41, [57, 60, 65]), (48, [55, 60, 64]), (43, [55, 59, 62])]  # Am F C G
+    prog_b = [(41, [57, 60, 65]), (43, [55, 59, 62]), (40, [55, 59, 64]), (45, [57, 60, 64])]  # F G Em Am
+    prog_c = [(38, [57, 60, 62, 65]), (45, [55, 57, 60, 64]), (41, [57, 60, 64, 65]), (43, [55, 59, 62, 67])]  # Dm7 Am7 Fmaj7 G
+    melody = [69, 72, 74, 76, 74, 72, 69, 67]  # A C D E D C A G (pentatonic), one note per beat-pair
+    pattern = [0, 2, 1, 2, 0, 2, 1, 2]
+
+    def mallet_eighths(b0: float, notes: list, accent: float, soft: float) -> None:
+        for e in range(8):
+            g = accent if e % 4 == 0 else soft
+            tr.add(mallet(hz(notes[pattern[e] % len(notes)] + 12), 0.6, 0.7), b0 + e * 0.5, g, pan=-0.3 if e % 2 else 0.3)
+
+    def pads(b0: float, notes: list, beats: float, gain: float) -> None:
+        for m in notes[:3]:
+            tr.add(pad(hz(m), beats * tr.beat + 0.6, cutoff=1900), b0, gain, pan=tr.rng.uniform(-0.4, 0.4))
+
+    for bar in range(64):
+        b0 = bar * 4
+        sec, i = divmod(bar, 16)
+        if sec == 0:  # A: the pulse
+            root, notes = prog_a[i % 4]
+            mallet_eighths(b0, notes, 0.11, 0.075)
+            pads(b0, notes, 4, 0.03)
+            tr.add(sine_bass(hz(root + 12), 1.6), b0, 0.05)
+        elif sec == 1:  # B: felt-piano broken chords, mallet on 1 and 3
+            root, notes = prog_b[i % 4]
+            for q, k in enumerate([0, 1, 2, 1]):
+                tr.add(felt_piano(hz(notes[k] + 12), 1.6, 0.7), b0 + q, 0.085, pan=-0.2 + 0.13 * q)
+            for beat in (0, 2):
+                tr.add(mallet(hz(notes[2] + 12), 0.6, 0.6), b0 + beat + 0.5, 0.06, pan=0.35)
+            pads(b0, notes, 4, 0.03)
+            tr.add(sine_bass(hz(root + 12), 1.6), b0, 0.045)
+        elif sec == 2:  # C: breath, two bars per chord, quiet eighths keep the beat
+            root, notes = prog_c[(i // 2) % 4]
+            mallet_eighths(b0, notes, 0.065, 0.045)
+            if i % 2 == 0:
+                pads(b0, notes, 8, 0.035)
+                tr.add(sine_bass(hz(root + 12), 3.0), b0, 0.04)
+                tr.add(felt_piano(hz(notes[-1] + 12), 3.5, 0.55), b0 + 2, 0.10, pan=tr.rng.uniform(-0.4, 0.4))
+            else:
+                tr.add(felt_piano(hz(notes[1] + 12), 3.0, 0.5), b0 + 1, 0.08, pan=tr.rng.uniform(-0.4, 0.4))
+        else:  # D: the pulse returns with a slow pentatonic countermelody
+            root, notes = prog_a[i % 4]
+            mallet_eighths(b0, notes, 0.10, 0.07)
+            pads(b0, notes, 4, 0.03)
+            tr.add(sine_bass(hz(root + 12), 1.6), b0, 0.05)
+            for h in range(2):
+                tr.add(felt_piano(hz(melody[(2 * i + h) % 8]), 2.2, 0.6), b0 + 2 * h, 0.09, pan=-0.35)
+    mix = circular_reverb(tr.buf, 1.8, 0.28, tr.rng)
+    return highpass(lowpass(mix, 7000, 1.5), 90)
+
+
 # name -> (generator, bpm, one-line character). bpm/beats are used by the engine's beat grid.
 MOODS = {
     "focus": (focus, 78, "lo-fi electric piano, soft swung drums, light vinyl"),
@@ -349,6 +434,8 @@ MOODS = {
     "drift": (drift, 60, "ambient drone, slow chord colours, rare bells; no drums"),
     "night": (night, 64, "slow lo-fi electric piano, brushes, round bass"),
     "rain": (rainy, 60, "soft rain over warm pads and sparse piano; no drums"),
+    "pulse": (pulse, 120, "muted plucked eighths, soft mallet off-beats, low pad; no drums"),
+    "steady": (steady, 120, "soft mallet eighths, felt-piano chords, pads; 4 sections over 128 s; no drums"),
 }
 TARGET_RMS_DB = -20.0  # loops are stored at a consistent loudness; the mix sets the bed level
 

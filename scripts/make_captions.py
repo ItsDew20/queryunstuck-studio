@@ -41,7 +41,7 @@ def main() -> int:
     by_id = {s["id"]: s for s in tl["scenes"]}
     cues: list[tuple[float, float, list[str]]] = []
     for scene in spec.get("scenes", []):
-        lines = [l for l in scene.get("on_screen_text", []) if l.strip()]
+        lines = [l.replace("\n", " ") for l in scene.get("on_screen_text", []) if l.strip()]
         if not lines:
             continue
         t = by_id[scene["id"]]
@@ -57,7 +57,7 @@ def main() -> int:
 
     # Verify before writing: completeness, order, windows, durations, overlaps.
     flat = [l for _, _, c in cues for l in c]
-    expected = [l for s in spec.get("scenes", []) for l in s.get("on_screen_text", []) if l.strip()]
+    expected = [l.replace("\n", " ") for s in spec.get("scenes", []) for l in s.get("on_screen_text", []) if l.strip()]
     assert flat == expected, "caption text does not match on_screen_text"
     for i, (a, b, c) in enumerate(cues):
         assert b - a >= MIN_CUE - 1e-6 and len(c) <= MAX_LINES

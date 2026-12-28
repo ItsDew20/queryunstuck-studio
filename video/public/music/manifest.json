@@ -39,6 +39,14 @@
     "rms_db": -20.0,
     "phone_share": 1.0
   },
+  "pulse": {
+    "bpm": 120,
+    "beats_per_bar": 4,
+    "character": "muted plucked eighths, soft mallet off-beats, low pad; no drums",
+    "seconds": 16.0,
+    "rms_db": -20.0,
+    "phone_share": 0.67
+  },
   "rain": {
     "bpm": 60,
     "beats_per_bar": 4,
@@ -46,6 +54,14 @@
     "seconds": 32.0,
     "rms_db": -20.0,
     "phone_share": 0.89
+  },
+  "steady": {
+    "bpm": 120,
+    "beats_per_bar": 4,
+    "character": "soft mallet eighths, felt-piano chords, pads; 4 sections over 128 s; no drums",
+    "seconds": 128.0,
+    "rms_db": -20.0,
+    "phone_share": 0.84
   },
   "study": {
     "bpm": 72,

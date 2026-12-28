@@ -32,7 +32,7 @@ Sources: [Rewarding original creators](https://creators.instagram.com/blog/rewar
 
 - Original content is prioritised; reposts and content with noticeable watermarks are less likely to
   be recommended. Everything we publish is original (visuals, code, audio).
-- Reels must be **3 minutes or less** to be recommended (our reels are 15–45 s).
+- Reels must be **3 minutes or less** to be recommended (our reels are 15–90 s).
 - **Search:** put relevant keywords in the caption, **bio**, and hashtags (copywriter keeps captions
   keyword-first; the bio should read like "SQL · Data Engineering · AI, visualized" + queryunstuck.in).
 - **Collabs:** a Collab post is shared to both creators' followers and can be recommended. Use it
