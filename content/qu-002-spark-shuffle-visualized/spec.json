@@ -4,9 +4,9 @@
   "title": "How a Spark Shuffle Works, Visualized",
   "format": "reel-animated",
   "pillar": "data-engineering",
-  "status": "storyboarded",
+  "status": "in-review",
   "audience_level": "intermediate",
-  "hook": "Interview Q: who moves the rows in a Spark shuffle?",
+  "hook": "Customer A's rows are in 3 different partitions.",
   "hook_options": [
     "Interview Q: who moves the rows in a Spark shuffle?",
     "Slow JOIN or GROUP BY? Check the shuffle.",
@@ -14,16 +14,26 @@
     "One groupBy, and every row in your cluster changes machines.",
     "What actually happens between Spark stages? Watch the rows move."
   ],
-  "target_duration_sec": 39.0,
-  "scheduled_for": "2026-10-22T19:00:00+05:30",
+  "target_duration_sec": 38,
+  "scheduled_for": "2026-12-29T19:00:00+05:30",
   "render": {
-    "reel_url": "https://media.queryunstuck.in/qu-002/reel.mp4",
-    "duration_sec": 43,
+    "reel_url": "https://media.queryunstuck.in/qu-002/reel-v3.mp4",
+    "duration_sec": 37.5,
     "srt_path": "captions.srt"
   },
   "thumbnail": {
     "frame": 60,
-    "url": "https://media.queryunstuck.in/qu-002/thumbnail.png"
+    "url": "https://media.queryunstuck.in/qu-002/cover-v2.jpg",
+    "options": [
+      {
+        "text": "Who really moves your rows?",
+        "accent": "moves your rows",
+        "badge": "SPARK SHUFFLE",
+        "frame_sec": 11.2,
+        "focus": 0.57
+      }
+    ],
+    "cover_url": "https://media.queryunstuck.in/qu-002/cover-v2.jpg"
   },
   "history": [
     {
@@ -223,6 +233,90 @@
       "agent": "visual-director",
       "action": "storyboard fix loop 1 (v2): M1-M4, O2, O3, O5 applied; status unchanged (storyboarded)",
       "note": "M1 s3 retimed (A edges 0.4/0.8/1.2, B 1.9/2.3/2.7, C 3.4/3.8/4.2, clear 4.6); stamps 'Reduce pulls ✓' on option 1 at 5.4 then large centre 'Both.' at 5.5, held 2.0 s. M2 s1/s6/s8 fullBleed + fit content: cover grid full, teaser line visible. M3 s6 pulse A/B/C 2.6-3.4 plus again 5.2-6.0 (fills the 3.6 s gap after the merge); muted coalesced columns, Illustrative chip stays. M4 s8 fullBleed + enter none, starts grouped R0-R2, rewinds with maxInFlight 2 (moveAt 0.4, span 0.8, relabel 0.2), afterLabel '9 orders, 3 partitions', A pulse dropped so the last frame is clean; chip order, colours, size and caption match frame 0. OPEN (engine): last frame's grid sits ~116 px higher than frame 0 because PartitionGrid clamps `top` for the 2 transit rows (fit content + maxInFlight); animator should ease top back to the centred end-state value after the last landing. O3 s4 step labels dropped. O2 s5 reducers show their chips. O5 stale beats fixed (s5 spill under R2, s6 flash). Stats: 39 s, 72 events = 110.8/min, longest gap 2.3 s, run 2. Length unchanged, music not re-rendered."
+    },
+    {
+      "at": "2026-10-22T19:13:02+05:30",
+      "agent": "audience-panel",
+      "action": "viewer preview loop 2 (v2): VIEWER FAIL",
+      "note": "Preview loop 2 of 2 (last). Fresh muted throwaway render; stills/montages/seam in viewer/preview2. Mean overall 6.7 (loop 1 6.3), hook 7.7 (Fresher 8, Working DE 7, Switcher 8), stops 3/3, finish 2/3. Pacing passes (110.8 events/min, gap 2.3 s, static 2.1 s at n=0.001; 3.6 s at n=0.003 in s6 31.4-35.0). Fixed: M1 'BOTH.' centre stamp, M4/s8 seamless loop from grouped state (seam matches frame 0), broadcast cut, teaser on cover, M3 muted merge, title crossfade. Blocker: s6 signature after expand (3 hairlines in an empty box, no A/B/C, 3.6 s near-static tail). Fix 1 animator lit-column width/labels, fix 2 trim/fill tail; polish: earlier 200 beat, anim-zone ghosting, s2 crop. Last loop: reported to orchestrator for Dew. Status unchanged."
+    },
+    {
+      "at": "2026-12-27T01:04:31+05:30",
+      "agent": "orchestrator",
+      "action": "v3 fixes and loudness-normalised render (local)",
+      "note": "Readable A/B/C partitions after expand, s6 7.5->6.5 s, s2 camera push removed, caption/YouTube copy rewritten. Status unchanged; not re-reviewed by fact-checker, audience-panel or QA."
+    },
+    {
+      "at": "2026-12-27T02:11:07+05:30",
+      "agent": "orchestrator",
+      "action": "revised opening",
+      "note": "Dew approved: opening now states the problem (rows of one customer in 3 partitions)."
+    },
+    {
+      "at": "2026-12-27T02:19:15+05:30",
+      "agent": "orchestrator",
+      "action": "rescheduled",
+      "note": "Dew asked to schedule qu-002, 003, 004 with 005 in between: 2026-12-29T19:00:00+05:30."
+    },
+    {
+      "at": "2026-12-27T02:20:53+05:30",
+      "agent": "orchestrator",
+      "action": "fixed check findings",
+      "note": "Ending now holds the grouped grid (was playing the shuffle backwards); counter reads 'Configured N ='."
+    },
+    {
+      "at": "2026-12-27T02:23:55+05:30",
+      "agent": "orchestrator",
+      "action": "corrected qu-002 ending",
+      "note": "Previous entry was wrong on two points: the held ending showed the pre-shuffle grid, and the 'Configured N =' label had not been applied. Both fixed now (1 label)."
+    },
+    {
+      "at": "2026-12-27T02:24:47+05:30",
+      "agent": "orchestrator",
+      "action": "recorded checks",
+      "note": "fact-checker: PASS on the current render. audience-panel: FAIL (6.7/10, bar 7.0) on the render before the fact fixes; not re-run."
+    },
+    {
+      "at": "2026-12-27T02:26:17+05:30",
+      "agent": "orchestrator",
+      "action": "audience-panel fixes",
+      "note": "Thinner map scene, shorter result scene with a pointer to the cost, more time for the 200-partitions beat, shorter stamps so they stop overlapping, disk moved off R2."
+    },
+    {
+      "at": "2026-12-27T02:30:20+05:30",
+      "agent": "orchestrator",
+      "action": "recorded checks",
+      "note": "fact-checker: PASS on the latest render and cover. audience-panel re-watch pending."
+    },
+    {
+      "at": "2026-12-27T02:31:00+05:30",
+      "agent": "orchestrator",
+      "action": "recorded checks",
+      "note": "audience-panel re-watch: PASS (7.0/10, bar 7.0). Cover crop fixed afterwards. Two panel rounds used on v3; further rounds are Dew's call."
+    },
+    {
+      "at": "2026-12-27T02:34:21+05:30",
+      "agent": "orchestrator",
+      "action": "uploaded v3",
+      "note": "Uploaded reel-v3.mp4 and cover-v2.jpg under new keys; spec pointed at them."
+    },
+    {
+      "at": "2026-12-27T02:34:21+05:30",
+      "agent": "qa-reviewer",
+      "action": "qa passed",
+      "note": "QA: PASS on the v3 render and cover."
+    },
+    {
+      "at": "2026-12-27T02:34:21+05:30",
+      "agent": "orchestrator",
+      "action": "copy ready",
+      "note": "caption.md and youtube.md checked by the fact-checker; audience panel PASS 7.0."
+    },
+    {
+      "at": "2026-12-27T02:34:21+05:30",
+      "agent": "orchestrator",
+      "action": "opened for review",
+      "note": "PR from content/qu-002."
     }
   ],
   "sources": [
@@ -316,12 +410,12 @@
       "id": "s1-hook-guess",
       "duration_sec": 6,
       "on_screen_text": [
-        "Interview Q: who moves the rows in a Spark shuffle?",
-        "GROUP BY customer_id",
-        "Then: Spark SQL default: 200"
+        "Customer A's rows are in 3 different partitions.",
+        "To total them, they must meet. Who moves them?",
+        "Spark shuffle · GROUP BY customer_id"
       ],
       "beat": "Hook + guess freeze. Series badge 'INTERVIEW Q'. Full-bleed grid P0-P2 with 9 chips drawn on frame 0, jitter from 0.1; A/B/C pulse at 0.4/1.1/1.8; dashed 'must meet' links on the A chips at 2.3. Grid caption '9 orders, 3 partitions' then 'All A rows must meet'. At 3.0 guess overlay dims the grid to 40%: 'Pause and guess' / 'Map tasks?' / 'Reduce tasks?', 3-2-1 ring (ticks 3/4/5), pop at 5.9.",
-      "narration": "Interview question: who moves the rows in a Spark shuffle? Every A row has to meet. Pause and guess. Map tasks, or reduce tasks?",
+      "narration": "Customer A's rows are in three different partitions. To total them, they must meet. Who moves them? Pause and guess: map tasks, or reduce tasks?",
       "component": "PartitionGrid",
       "props": {
         "badge": "INTERVIEW Q",
@@ -439,7 +533,7 @@
     },
     {
       "id": "s2-map",
-      "duration_sec": 5,
+      "duration_sec": 6,
       "on_screen_text": [
         "Map side: route rows by key",
         "Each map task groups rows by target, writes one file"
@@ -447,36 +541,14 @@
       "beat": "Reveal half 1 (grid continuation, code_blocks[0] panel, GROUP BY line active). No row leaves its column: 0.3-2.3 each chip gets a ->R0/R1/R2 badge and recolours; 2.6 group by target in each column; 3.1 'map output' outline snaps around each stack; 3.6 camera push-in on P0's file, back by 4.6; 4.0 stamp 'Map writes ✓' on 'Map tasks?'. Grid caption 'target = hash(key) mod N' then 'Illustrative: A→R0, B→R1, C→R2'.",
       "narration": "Map side first. Each map task tags its rows by key, groups them by target, and writes one file.",
       "component": "PartitionGrid",
-      "code_block": 0,
       "props": {
         "badge": "INTERVIEW Q",
-        "codeHighlight": {
-          "activeLines": [
-            3
-          ]
-        },
         "stamp": {
-          "at": 4.0,
-          "text": "Map writes ✓",
+          "at": 4.6,
+          "text": "Map ✓",
           "tone": "match",
           "option": 0
         },
-        "camera": [
-          {
-            "at": 3.6,
-            "to": {
-              "x": 0.2,
-              "y": 0.45,
-              "scale": 1.15
-            }
-          },
-          {
-            "at": 4.4,
-            "to": {
-              "scale": 1
-            }
-          }
-        ],
         "partitions": [
           "P0",
           "P1",
@@ -739,7 +811,7 @@
         "stamp": [
           {
             "at": 5.4,
-            "text": "Reduce pulls ✓",
+            "text": "Reduce ✓",
             "tone": "match",
             "option": 1
           },
@@ -753,10 +825,10 @@
     },
     {
       "id": "s4-result",
-      "duration_sec": 4,
+      "duration_sec": 3,
       "on_screen_text": [
         "Now each key is in one place",
-        "A = 21 · B = 32 · C = 23"
+        "A = 21 · B = 32 · C = 23 · Next: the cost"
       ],
       "beat": "Payoff. Layout codeTop: code_blocks[0] above the result table. Rows A/B/C tick in at 0.3/0.6/0.9 (no step-label chips, the table and subtitle carry the numbers); code steps 'SUM per key' at 1.2 and 'ORDER BY' at 2.4; total column pulses at 3.2.",
       "narration": "Now each key is in one place. A is 21, B 32, C 23.",
@@ -794,14 +866,14 @@
                 3
               ],
               "note": "SUM per key",
-              "at": 1.2
+              "at": 0.8
             },
             {
               "lines": [
                 4
               ],
               "note": "ORDER BY",
-              "at": 2.4
+              "at": 1.6
             }
           ]
         },
@@ -828,7 +900,7 @@
             "state": "match"
           },
           {
-            "at": 3.2,
+            "at": 2.0,
             "label": "total",
             "cells": [
               {
@@ -924,7 +996,7 @@
             "id": "disk",
             "label": "disk",
             "icon": "disk",
-            "x": 0.88,
+            "x": 0.5,
             "y": 1.0,
             "hidden": true,
             "style": "dashed"
@@ -1041,11 +1113,11 @@
     },
     {
       "id": "s6-check-200",
-      "duration_sec": 7.5,
+      "duration_sec": 6,
       "on_screen_text": [
         "What to check: shuffle partitions",
         "Spark SQL default: 200",
-        "AQE merges small shuffle partitions"
+        "Adaptive Query Execution (AQE) merges small ones"
       ],
       "beat": "Signature '3 of 200' (full-bleed, fit content, grid above the lower third). Opens on R0-R2 with grouped chips; 1.0 camera pulls back, columns multiply to 200, counter 'N = 3 → 200', the 3 filled columns land at scattered illustrative slots as dots; 2.6-3.4 the 3 lit columns (A/B/C) pulse; 5.2-6.0 the three pulse again over the muted merged columns; 3.4 AQE coalesce merges runs of empty neighbours into muted columns (no merged count shown, 'Illustrative' stays). Captions 'Our example: N = 3', '3 keys fill at most 3 · Illustrative'.",
       "narration": "What to check: Spark SQL uses 200 shuffle partitions by default. Our three keys fill at most three. AQE merges the small ones.",
@@ -1054,8 +1126,8 @@
         "badge": "INTERVIEW Q",
         "layout": "fullBleed",
         "lineAt": [
-          1.0,
-          3.4
+          0.5,
+          3.0
         ],
         "partitions": [
           "R0",
@@ -1111,22 +1183,22 @@
         ],
         "beforeLabel": "Our example: N = 3",
         "afterLabel": "3 keys fill at most 3 · Illustrative",
-        "moveAt": 1.0,
+        "moveAt": 0.5,
         "fit": "content",
         "idle": "jitter",
         "expand": {
-          "at": 1.0,
+          "at": 0.5,
           "total": 200,
           "slots": [
             37,
             118,
             171
           ],
-          "counterLabel": "N =",
-          "dur": 1.2
+          "counterLabel": "Configured N =",
+          "dur": 1.0
         },
         "coalesce": {
-          "at": 3.4,
+          "at": 3.0,
           "groups": [
             [
               0,
@@ -1149,33 +1221,18 @@
         "pulse": [
           {
             "key": "A",
-            "at": 2.6,
-            "until": 3.4
+            "at": 4.2,
+            "until": 5.2
           },
           {
             "key": "B",
-            "at": 2.6,
-            "until": 3.4
+            "at": 4.2,
+            "until": 5.2
           },
           {
             "key": "C",
-            "at": 2.6,
-            "until": 3.4
-          },
-          {
-            "key": "A",
-            "at": 5.2,
-            "until": 6.0
-          },
-          {
-            "key": "B",
-            "at": 5.2,
-            "until": 6.0
-          },
-          {
-            "key": "C",
-            "at": 5.2,
-            "until": 6.0
+            "at": 4.2,
+            "until": 5.2
           }
         ]
       }
@@ -1188,7 +1245,7 @@
         "Shuffle = rows regrouped across partitions",
         "Save this for your next interview"
       ],
-      "beat": "Takeaway + loop. fullBleed, enter none: grid is drawn on frame 0 in the grouped R0-R2 state (caption 'Grouped by key'); 0.2 headers flip R->P; 0.4-3.5 the 6 moved chips rewind to their s1 slots (maxInFlight 2, no overlap); caption '9 orders, 3 partitions' as in s1. Lower third + 2 caption chips, so the last frame equals s1 frame 0. Transition 'cut' so the reel loops.",
+      "beat": "Takeaway over the held grouped grid: each R partition holds one key.",
       "narration": "Map writes. Reduce pulls. Save this for your next interview.",
       "component": "PartitionGrid",
       "props": {
@@ -1210,13 +1267,13 @@
             "label": "A·7",
             "key": "A",
             "from": 0,
-            "to": 1
+            "to": 0
           },
           {
             "label": "B·20",
             "key": "B",
             "from": 1,
-            "to": 0
+            "to": 1
           },
           {
             "label": "B·3",
@@ -1228,25 +1285,25 @@
             "label": "B·9",
             "key": "B",
             "from": 1,
-            "to": 2
+            "to": 1
           },
           {
             "label": "A·4",
             "key": "A",
             "from": 0,
-            "to": 2
+            "to": 0
           },
           {
             "label": "C·5",
             "key": "C",
             "from": 2,
-            "to": 0
+            "to": 2
           },
           {
             "label": "C·12",
             "key": "C",
             "from": 2,
-            "to": 1
+            "to": 2
           },
           {
             "label": "C·6",
@@ -1255,22 +1312,29 @@
             "to": 2
           }
         ],
-        "relabelAt": 0.2,
-        "relabelTo": [
-          "P0",
-          "P1",
-          "P2"
-        ],
-        "moveAt": 0.4,
-        "moveSpan": 0.8,
-        "maxInFlight": 2,
         "fit": "content",
         "idle": "jitter",
         "layout": "fullBleed",
         "enter": "none",
         "beforeLabel": "Grouped by key",
-        "afterLabel": "9 orders, 3 partitions",
-        "bandHeight": 400
+        "bandHeight": 400,
+        "pulse": [
+          {
+            "key": "A",
+            "at": 0.6,
+            "until": 1.2999999999999998
+          },
+          {
+            "key": "B",
+            "at": 1.4,
+            "until": 2.0999999999999996
+          },
+          {
+            "key": "C",
+            "at": 2.2,
+            "until": 2.9000000000000004
+          }
+        ]
       }
     }
   ],
@@ -1314,23 +1378,23 @@
       ]
     },
     "preview": {
-      "at": "2026-10-22T12:24:42+05:30",
+      "at": "2026-10-22T19:13:02+05:30",
       "verdict": "FAIL",
-      "overall": 6.3,
-      "hook": 7.3,
+      "overall": 6.7,
+      "hook": 7.7,
       "pacing": 6.7,
       "novelty": 6.7,
-      "clarity": 6.0,
-      "payoff": 6.3,
-      "shareability": 4.3,
+      "clarity": 7.0,
+      "payoff": 6.7,
+      "shareability": 5.0,
       "would_finish": "2/3",
-      "longest_static_sec": 1.6,
+      "longest_static_sec": 2.1,
       "drop_offs": [
-        "00:03 s1 guess freeze: Working DE already knows it's both; nothing on screen promises more, so they swipe during the 3-2-1",
-        "00:16 s3: the hook's answer 'Both.' is a ~25 px sticker on screen for 0.8 s; easy to miss with sound off",
-        "00:28 s6: 200 columns are 3 px slivers in a 300 px band, then 4 bold empty boxes read as '4 (or 7) partitions after AQE'",
-        "00:31 s7: 'Small side? Broadcast it' with no join on screen in a GROUP BY reel; viewers can't tell what it fixes",
-        "00:35 s8: grouped state never shown, chips overlap and fly straight between partitions under 'Map writes. Reduce pulls.'; end frame doesn't match frame 0"
+        "00:20 s4-s5: Working DE stopped for the 'Spark SQL default: 200' teaser, then sits through two known beats (result table, cost) and bails before the 200 beat at 0:27.5",
+        "00:29 s6: after the 3->200 expand the 9 chips vanish; the 3 used partitions are 3 px hairlines in an ~880 px empty box, nothing labels A/B/C, and the merge leaves 4 muted boxes",
+        "00:31 s6: 3.6 s (31.4-35.0) where the only change is a glint on the three hairlines; Fresher scrolls here",
+        "00:06 / 00:11 / 00:18 boxed cuts: previous scene's anim zone ghosts ~0.2 s (PAUSE AND GUESS ring over s2, BOTH. under the table)",
+        "00:10 s2: camera push crops P2 (A·4 tag cut off) as 'Map writes' stamp lands"
       ]
     }
   }
