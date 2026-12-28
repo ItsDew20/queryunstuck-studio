@@ -5,7 +5,7 @@
   "label": "Interview question · RAG",
   "format": "reel-animated",
   "pillar": "ai-ml",
-  "status": "in-review",
+  "status": "approved",
   "audience_level": "intermediate",
   "hook": "The bot said 30 days. The docs say 5.",
   "hook_options": [
@@ -458,6 +458,12 @@
       "agent": "orchestrator",
       "action": "sent for review",
       "note": "Updated PR #13 with the rebuilt reel (v12)."
+    },
+    {
+      "at": "2026-12-28T15:17:50+00:00",
+      "agent": "github-actions",
+      "action": "approved",
+      "note": "PR #13 merged"
     }
   ],
   "sources": [
