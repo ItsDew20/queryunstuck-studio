@@ -342,7 +342,7 @@ export const Spotlight: React.FC<{ spec: SpotlightSpec; frames: number[]; rect: 
           {it.def}
         </div>
         {it.note ? (
-          <div style={{ fontFamily: fonts.body, fontWeight: 500, fontSize: 32, color: colors.textMuted }}>{it.note}</div>
+          <div style={{ fontFamily: fonts.body, fontWeight: 600, fontSize: 38, lineHeight: 1.2, color: colors.textMuted, opacity: progress(since, Math.round(1 * fps), SPOT_FRAMES) }}>{it.note}</div>
         ) : null}
       </div>
     );

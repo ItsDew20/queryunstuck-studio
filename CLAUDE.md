@@ -73,9 +73,9 @@ Clear, confident, zero fluff. Explain like a senior engineer helping a friend be
 Short sentences. One idea per scene. Hooks are concrete ("Your JOIN isn't slow. Your shuffle is.").
 
 ## Formats
-- `reel-animated`: 25–45 s, 1080×1920, title + one-line definition on top, animation centre,
+- `reel-animated`: 25–90 s, 1080×1920, title + one-line definition on top, animation centre,
   synced code/SQL panel bottom, watermark `queryunstuck`.
-- `reel-list`: "N Must-Know X" single dense cheat-sheet, 15–30 s, full list repeated in caption.
+- `reel-list`: "N Must-Know X" single dense cheat-sheet, 15–90 s (use the length the explanation needs, no padding), full list repeated in caption.
 - `longform`: 8–20 min, 1920×1080, chaptered, built from reusable scenes; formula titles like
   "Data Engineering was HARD until I learned these 20 concepts".
 - `short`: YouTube Shorts cut of a reel (same render, different copy).

@@ -21,6 +21,8 @@ export interface StorageStep extends Timed {
   read?: Array<string | number> | null;
   /** Move the strip to the "on disk" or "in memory" lane. */
   tier?: "disk" | "memory";
+  /** Real text of the format, shown in place of the source table; `null` brings the table back. */
+  sample?: string[] | null;
 }
 
 export interface StorageLayoutProps {
@@ -296,7 +298,12 @@ export const StorageLayout: React.FC<StorageLayoutProps> = (props) => {
   // The upper lane is where the table sits: lifting the strip "into memory" fades the source table.
   const memP =
     cur.tier === "memory" ? (prev.tier !== "memory" ? tierP : 1) : prev.tier === "memory" ? 1 - tierP : 0;
-  const tableOpacity = showTable ? 1 - memP : 0;
+  // Text sample: the latest step that sets one wins; it stands where the table stands.
+  const sampleAt = steps.map((st, i) => ({ st, i })).filter((x) => x.i <= si && x.st.sample !== undefined);
+  const last = sampleAt[sampleAt.length - 1];
+  const sample = last?.st.sample ?? null;
+  const sampleP = sample && last ? progress(frame, starts[last.i], 8) : 0;
+  const tableOpacity = showTable ? (1 - memP) * (sample ? 0 : 1) : 0;
   const cellRect = (id: number) => {
     const r = Math.floor(id / C);
     const c = id % C;
@@ -347,6 +354,38 @@ export const StorageLayout: React.FC<StorageLayoutProps> = (props) => {
             );
           })
         : null}
+
+      {sample ? (
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            width,
+            top: g.tableY,
+            height: g.tableH,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            opacity: sampleP,
+          }}
+        >
+          <div
+            style={{
+              padding: `${18 * s}px ${26 * s}px`,
+              borderRadius: radius.card,
+              background: colors.surface,
+              border: `2px solid ${colors.accent}`,
+              fontFamily: fonts.code,
+              fontSize: Math.min(36 * s, (width - 80 * s) / (Math.max(...sample.map((l) => l.length)) * 0.6)),
+              lineHeight: 1.5,
+              color: colors.text,
+              whiteSpace: "pre",
+            }}
+          >
+            {sample.join("\n")}
+          </div>
+        </div>
+      ) : null}
 
       {/* Mini source table */}
       {showTable && tableOpacity > 0 ? (

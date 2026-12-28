@@ -33,6 +33,8 @@ export interface FileAnnotation {
 export interface FileLayerStep extends Timed {
   label?: string;
   note?: string;
+  /** Rename the layer box from this step on (e.g. "Delta Lake" then "Iceberg"). */
+  layerLabel?: string;
   addFiles?: string[];
   /** Switch the current snapshot: every arrow changes in the same frame. */
   snapshot?: string;
@@ -208,6 +210,8 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
   const prev = states[Math.max(0, si)];
   const stepF = si >= 0 ? starts[si] : -100000;
   const t = frame / fps;
+  // The layer box can be renamed by a step; the latest name wins.
+  const layerText = [...steps.slice(0, si + 1)].reverse().find((st) => st.layerLabel)?.layerLabel ?? layer.label;
 
   // ---- geometry (design units x s, fitted to the box) ----
   const perRow = Math.min(5, Math.max(1, Math.ceil(files.length / Math.ceil(files.length / 5))));
@@ -574,8 +578,8 @@ export const FileLayer: React.FC<FileLayerProps> = (props) => {
             />
           </svg>
           <div style={{ position: "absolute", left: 32 * s, top: 26 * s, right: log ? layerW * 0.38 : 32 * s }}>
-            <div style={{ fontFamily: fonts.heading, fontWeight: 900, fontSize: fs(layer.label + (teaser ? " ?" : ""), 50 * (C ? Math.min(s, 1.3 * s0) : s), layerW * (log ? 0.55 : 0.85), 0.7), color: colors.text, whiteSpace: "nowrap" }}>
-              {layer.label}
+            <div style={{ fontFamily: fonts.heading, fontWeight: 900, fontSize: fs(layerText + (teaser ? " ?" : ""), 50 * (C ? Math.min(s, 1.3 * s0) : s), layerW * (log ? 0.55 : 0.85), 0.7), color: colors.text, whiteSpace: "nowrap" }}>
+              {layerText}
               {teaser ? (
                 <span
                   style={{

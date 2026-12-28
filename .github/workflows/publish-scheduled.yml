@@ -1,0 +1,75 @@
+# Posts approved pieces once their scheduled_for time has passed. The publisher scripts do the
+# refusing (approval, fact-check, QA, due time, no repeat post). Nothing is posted unless the
+# repository variable PUBLISH_LIVE is "true"; otherwise every run is a dry run.
+# Long-form videos are not handled: there is no publisher for them yet.
+name: publish-scheduled
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # GitHub may start scheduled runs late
+  workflow_dispatch:
+concurrency:
+  group: publish-scheduled
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v3
+        id: app-token
+        with:
+          client-id: ${{ vars.QU_APP_CLIENT_ID }}
+          private-key: ${{ secrets.QU_APP_PRIVATE_KEY }}
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ steps.app-token.outputs.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Publish what is due
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          META_GRAPH_VERSION: ${{ secrets.META_GRAPH_VERSION }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          LIVE: ${{ vars.PUBLISH_LIVE == 'true' && '--live' || '' }}
+        run: |
+          due=$(python - <<'PY'
+          import glob, json, os
+          from datetime import datetime, timezone
+          for p in sorted(glob.glob("content/*/spec.json")):
+              s = json.load(open(p))
+              when = s.get("scheduled_for")
+              if (s["status"] not in ("approved", "scheduled", "published") or s["format"] == "longform"
+                      or not when or datetime.fromisoformat(when) > datetime.now(timezone.utc)):
+                  continue
+              for platform, script in (("instagram", "instagram"), ("youtube_short", "youtube")):
+                  if not s.get("publish", {}).get(platform, {}).get("post_id"):
+                      print(script, os.path.dirname(p))
+          PY
+          )
+          [ -z "$due" ] && { echo "nothing due"; exit 0; }
+          failed=0
+          while read -r script piece; do
+            echo "== $script $piece"
+            python "scripts/publish_${script}.py" "$piece" $LIVE || failed=1
+          done <<< "$due"
+          exit $failed
+      - name: Record what was posted
+        if: always() && steps.app-token.outcome == 'success'
+        env:
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          if git diff --quiet; then echo "nothing to commit"; exit 0; fi
+          uid=$(gh api "/users/${APP_SLUG}[bot]" --jq .id)
+          git config user.name "${APP_SLUG}[bot]"
+          git config user.email "${uid}+${APP_SLUG}[bot]@users.noreply.github.com"
+          git commit -am "publish: record scheduled posts"
+          git pull --rebase
+          git push

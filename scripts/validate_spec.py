@@ -20,7 +20,7 @@ VALIDATOR = Draft202012Validator(SCHEMA)
 ORDER = ["idea", "researched", "scripted", "fact-checked", "storyboarded", "rendered",
          "qa-passed", "copy-ready", "in-review", "approved", "scheduled", "published"]
 
-DURATION = {"reel-animated": (20, 60), "reel-list": (10, 45), "short": (10, 60), "longform": (300, 1500)}
+DURATION = {"reel-animated": (20, 90), "reel-list": (10, 90), "short": (10, 60), "longform": (300, 1500)}
 
 
 VIEWER_GATE_FROM = "2026-10-22"  # creative.md + viewer.md required for pieces started on/after this date
