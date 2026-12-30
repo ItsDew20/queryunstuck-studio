@@ -5,7 +5,7 @@ workers_dev = false
 
 [triggers]
 # UTC. 19:01, 19:16 and 19:31 IST, after the 19:00 IST publishing slot. The later two are retries.
-crons = ["1,16,31 13 * * *"]
+crons = ["31,46 13 * * *", "1 14 * * *"]
 
 [observability]
 enabled = true
