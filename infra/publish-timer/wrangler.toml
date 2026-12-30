@@ -1,0 +1,11 @@
+name = "queryunstuck-publish-timer"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[triggers]
+# UTC. 19:01, 19:16 and 19:31 IST, after the 19:00 IST publishing slot. The later two are retries.
+crons = ["1,16,31 13 * * *"]
+
+[observability]
+enabled = true
