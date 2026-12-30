@@ -464,6 +464,12 @@
       "agent": "github-actions",
       "action": "approved",
       "note": "PR #13 merged"
+    },
+    {
+      "at": "2026-12-29T00:56:52+05:30",
+      "agent": "copywriter",
+      "action": "caption-fix",
+      "note": "Removed the carousel caption section from caption.md; the publisher would have posted it with the reel."
     }
   ],
   "sources": [
