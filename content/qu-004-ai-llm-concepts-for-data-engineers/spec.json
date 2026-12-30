@@ -5,7 +5,7 @@
   "label": "Interview question · RAG",
   "format": "reel-animated",
   "pillar": "ai-ml",
-  "status": "approved",
+  "status": "published",
   "audience_level": "intermediate",
   "hook": "The bot said 30 days. The docs say 5.",
   "hook_options": [
@@ -470,6 +470,18 @@
       "agent": "copywriter",
       "action": "caption-fix",
       "note": "Removed the carousel caption section from caption.md; the publisher would have posted it with the reel."
+    },
+    {
+      "at": "2026-12-30T19:03:37+05:30",
+      "agent": "publisher",
+      "action": "published to Instagram",
+      "note": "post_id 17889352887628900"
+    },
+    {
+      "at": "2026-12-30T19:03:39+05:30",
+      "agent": "publisher",
+      "action": "published to YouTube",
+      "note": "video id ePrvawnU8Fs, privacy public"
     }
   ],
   "sources": [
@@ -1184,6 +1196,16 @@
         "00:00-00:04 s1 dead middle band between the title and the two 30/5 cards (Polish)",
         "no voice track: the reel is read, not watched"
       ]
+    }
+  },
+  "publish": {
+    "instagram": {
+      "post_id": "17889352887628900",
+      "published_at": "2026-12-30T19:03:37+05:30"
+    },
+    "youtube_short": {
+      "post_id": "ePrvawnU8Fs",
+      "published_at": "2026-12-30T19:03:39+05:30"
     }
   }
 }
